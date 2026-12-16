@@ -1,0 +1,61 @@
+{
+  "specPatterns": [
+    "**/presentational/",
+    "src/frontend/src/components/shadcn/",
+    "src/frontend/src/styles/",
+    "src/frontend/src/stories/",
+    "**/*.int.test.ts",
+    "**/*.int.test.tsx",
+    "**/*.oracle.test.ts",
+    "src/frontend/src/test/helpers/",
+    "src/frontend/src/test/handlers/",
+    "src/frontend/src/test/setup.ts",
+    "src/frontend/.storybook/",
+    "drizzle/",
+    "docs/er-diagram.md",
+    "openapi.yaml",
+    "vitest.config.ts"
+  ],
+  "baseRef": "origin/main",
+  "testNaming": {
+    "patterns": ["**/*.test.ts", "**/*.test.tsx"],
+    "allowed": [
+      "**/*.int.test.ts",
+      "**/*.int.test.tsx",
+      "**/*.unit.test.ts",
+      "**/*.unit.test.tsx",
+      "**/*.oracle.test.ts"
+    ]
+  },
+  "forbiddenPatterns": [
+    {
+      "paths": ["**/*.ts", "**/*.tsx"],
+      "regex": "\\b(test|it|describe)\\.(skip|only|todo)\\b|\\b(xit|xtest|xdescribe)\\(",
+      "message": "テストを無効化しない。実装を直してテストを通す"
+    },
+    {
+      "paths": ["**/*.ts", "**/*.tsx"],
+      "regex": "@ts-(ignore|nocheck|expect-error)|eslint-disable",
+      "message": "型エラー・lint エラーを抑止しない。原因を直す"
+    },
+    {
+      "paths": ["**/*.unit.test.ts", "**/*.unit.test.tsx"],
+      "regex": "(\\bfrom\\s+|\\bimport\\s*\\(?\\s*)[\"'](msw(/[^\"']*)?|[^\"']*/(test/handlers|factories|db)(/[^\"']*)?)[\"']",
+      "message": "単体テストでファクトリ・DB・API のモックを使わない。使うなら受け入れテスト（*.int.test.ts(x)）にする"
+    }
+  ],
+  "checks": {
+    "typecheck": "npx tsc --noEmit",
+    "lint": "npx eslint .",
+    "build": "npm run build",
+    "test:unit": "npx vitest run --project unit",
+    "test:int": "npx vitest run --project int",
+    "test:oracle": "npx vitest run --project oracle",
+    "test:storybook": "npx vitest run --project storybook",
+    "audit": "npm audit --audit-level=high"
+  },
+  "always": ["typecheck", "lint", "build", "test:unit", "test:int", "test:oracle", "test:storybook"],
+  "riskRules": [
+    { "paths": ["**/package.json", "**/package-lock.json"], "require": ["audit"] }
+  ]
+}
