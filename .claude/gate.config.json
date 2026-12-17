@@ -1,19 +1,20 @@
 {
   "specPatterns": [
     "**/presentational/",
-    "src/frontend/src/components/shadcn/",
-    "src/frontend/src/styles/",
-    "src/frontend/src/stories/",
+    "resources/js/components/ui/",
+    "resources/css/",
+    "resources/js/stories/",
     "**/*.int.test.ts",
     "**/*.int.test.tsx",
     "**/*.oracle.test.ts",
-    "src/frontend/src/test/helpers/",
-    "src/frontend/src/test/handlers/",
-    "src/frontend/src/test/setup.ts",
-    "src/frontend/.storybook/",
-    "drizzle/",
+    "resources/js/test/helpers/",
+    "resources/js/test/pages/",
+    "resources/js/test/setup.ts",
+    ".storybook/",
+    "database/migrations/",
     "docs/er-diagram.md",
-    "openapi.yaml",
+    "resources/js/generated/generated.d.ts",
+    "tests/Feature/",
     "vitest.config.ts"
   ],
   "baseRef": "origin/main",
@@ -50,12 +51,15 @@
     "build": "npm run build",
     "test:unit": "npx vitest run --project unit",
     "test:int": "npx vitest run --project int",
-    "test:oracle": "npx vitest run --project oracle",
-    "test:storybook": "npx vitest run --project storybook",
-    "audit": "npm audit --audit-level=high"
+    "test:oracle": "npx vitest run --project oracle --passWithNoTests",
+    "test:storybook": "npx vitest run --project storybook --passWithNoTests",
+    "test:php": "php artisan test",
+    "audit": "npm audit --audit-level=high",
+    "audit:php": "composer audit --locked"
   },
-  "always": ["typecheck", "lint", "build", "test:unit", "test:int", "test:oracle", "test:storybook"],
+  "always": ["typecheck", "lint", "build", "test:unit", "test:int", "test:oracle", "test:storybook", "test:php"],
   "riskRules": [
-    { "paths": ["**/package.json", "**/package-lock.json"], "require": ["audit"] }
+    { "paths": ["**/package.json", "**/package-lock.json"], "require": ["audit"] },
+    { "paths": ["composer.json", "composer.lock"], "require": ["audit:php"] }
   ]
 }
