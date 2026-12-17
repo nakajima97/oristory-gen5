@@ -1,30 +1,43 @@
 # バックエンドの構成
 
-<!--
-導入するときに:
-- プロジェクトの構成を書く。バックエンドは規模・フレームワーク・デプロイ先で構成が変わるので、決め打ちにしない
-- 仕様の役割の置き場所に [仕様: …] を付ける（例: `openapi.yaml  # [仕様: API 契約]`）。同じ場所を .claude/gate.config.json の specPatterns にも入れる。ずれると保護されない
-- docs/architecture/ を CODEOWNERS に入れる（例: `/docs/architecture/ @<owner>`）
-- プロジェクトにない役割は、末尾の一覧に「なし」と書く
--->
-
-<フレームワーク>。<分け方（モジュールごと、レイヤーごと など）>。
-
 ```
-<ツリー図>
+.
+├── app/
+│   ├── Console/
+│   │   └── Commands/           # Artisan コマンド
+│   ├── Data/                   # ページの props・フォーム入力の形（laravel-data）。TS の型の生成元
+│   │   └── FeatureName/        # 例: Post/, User/
+│   ├── Exceptions/             # ドメイン固有の例外
+│   │   └── FeatureName/        # 例: Post/, User/ など機能ごとに分類
+│   ├── Http/
+│   │   ├── Controllers/        # HTTP オーケストレーションのみ担当（Inertia::render を返す）
+│   │   ├── Middleware/         # ミドルウェア
+│   │   └── Requests/           # フォームバリデーション・認可（FormRequest）
+│   │       └── FeatureName/    # 例: Post/, User/
+│   ├── Models/                 # Eloquent モデル（DBテーブルの操作を定義）
+│   ├── Policies/               # 認可（作品の持ち主かどうかの確認を集約。FormRequest の authorize や Controller から呼ぶ）
+│   ├── Providers/              # サービスプロバイダ
+│   ├── Services/               # 複数 UseCase で再利用するロジック（パーサ・外部入力解析等）
+│   └── UseCases/               # ビジネスロジック（1アクション1クラス）
+│       └── FeatureName/        # 例: Post/, User/
+│           ├── StoreAction.php
+│           ├── UpdateAction.php
+│           └── DestroyAction.php
+├── routes/
+│   └── web.php                 # ルート定義（Inertia.js のページコンポーネントと対応）
+├── resources/
+│   ├── js/                     # フロントエンド（React + Inertia.js）
+│   │   └── generated/
+│   │       └── generated.d.ts  # [仕様: API 契約] app/Data から生成した TS の型（php artisan typescript:transform で生成。編集しない）
+│   └── views/
+│       └── app.blade.php       # Inertia.js エントリーポイント
+├── database/
+│   ├── migrations/             # [仕様: DB] マイグレーション（make:migration で作り手で書く。本番に出したものは書き換えず、新しい migration を足す）
+│   ├── seeders/                # シーダー
+│   └── factories/              # ファクトリ
+└── tests/
+    ├── Feature/                # [仕様: 受け入れテスト] HTTP リクエストから通しで確かめる。DB を使う
+    │   └── FeatureName/        # 例: Post/, User/（UseCases と同じ分け方）
+    ├── Unit/                   # 単体テスト（純粋関数だけ）。アプリを起動しないので DB は使えない
+    └── TestCase.php
 ```
-
-## 仕様の役割の置き場所
-
-| 役割 | 置き場所 |
-|---|---|
-| API 契約 | <例: `openapi.yaml`。生成する場合は、生成元のファイルと生成した契約のファイル> |
-| DB | <migration の置き場所。migration の生成元があればそれも> と ER 図（`docs/er-diagram.md`） |
-| 受け入れテスト | <例: `**/*.int.test.ts`、`tests/Feature/`> |
-| テストデータ | <例: ファクトリ・fixture の置き場所> |
-| オラクル | <置き場所、または「なし」> |
-| テストの設定 | <例: `vitest.config.ts`、`phpunit.xml`> |
-
-- API 契約の生成: <コマンド。手で書く場合は「生成しない」>
-- migration の生成: <コマンド。手で書く場合は「生成しない」>
-- 単体テストは純粋関数だけに書く。ファクトリ・DB を使うテストは受け入れテストにする
