@@ -1,25 +1,28 @@
 {
   "specPatterns": [
-    "**/presentational/",
-    "resources/js/components/ui/",
-    "resources/css/",
-    "resources/js/stories/",
-    "**/*.int.test.ts",
-    "**/*.int.test.tsx",
-    "**/*.oracle.test.ts",
-    "resources/js/test/helpers/",
-    "resources/js/test/pages/",
-    "resources/js/test/setup.ts",
-    ".storybook/",
-    "database/migrations/",
+    "src/**/presentational/",
+    "src/resources/js/components/ui/",
+    "src/resources/css/",
+    "src/resources/js/stories/",
+    "src/**/*.int.test.ts",
+    "src/**/*.int.test.tsx",
+    "src/**/*.oracle.test.ts",
+    "src/resources/js/test/helpers/",
+    "src/resources/js/test/pages/",
+    "src/resources/js/test/setup.ts",
+    "src/.storybook/",
+    "src/database/migrations/",
     "docs/er-diagram.md",
-    "resources/js/generated/generated.d.ts",
-    "tests/Feature/",
-    "vitest.config.ts"
+    "src/resources/js/generated/generated.d.ts",
+    "src/tests/Feature/",
+    "src/vite.config.ts"
   ],
   "baseRef": "origin/main",
   "testNaming": {
-    "patterns": ["**/*.test.ts", "**/*.test.tsx"],
+    "patterns": [
+      "**/*.test.ts",
+      "**/*.test.tsx"
+    ],
     "allowed": [
       "**/*.int.test.ts",
       "**/*.int.test.tsx",
@@ -30,36 +33,71 @@
   },
   "forbiddenPatterns": [
     {
-      "paths": ["**/*.ts", "**/*.tsx"],
+      "paths": [
+        "**/*.ts",
+        "**/*.tsx"
+      ],
       "regex": "\\b(test|it|describe)\\.(skip|only|todo)\\b|\\b(xit|xtest|xdescribe)\\(",
       "message": "テストを無効化しない。実装を直してテストを通す"
     },
     {
-      "paths": ["**/*.ts", "**/*.tsx"],
-      "regex": "@ts-(ignore|nocheck|expect-error)|eslint-disable",
+      "paths": [
+        "**/*.ts",
+        "**/*.tsx"
+      ],
+      "regex": "@ts-(ignore|nocheck|expect-error)|(eslint|oxlint)-disable",
       "message": "型エラー・lint エラーを抑止しない。原因を直す"
     },
     {
-      "paths": ["**/*.unit.test.ts", "**/*.unit.test.tsx"],
+      "paths": [
+        "**/*.unit.test.ts",
+        "**/*.unit.test.tsx"
+      ],
       "regex": "(\\bfrom\\s+|\\bimport\\s*\\(?\\s*)[\"'](msw(/[^\"']*)?|[^\"']*/(test/handlers|factories|db)(/[^\"']*)?)[\"']",
       "message": "単体テストでファクトリ・DB・API のモックを使わない。使うなら受け入れテスト（*.int.test.ts(x)）にする"
     }
   ],
   "checks": {
-    "typecheck": "npx tsc --noEmit",
-    "lint": "npx eslint .",
-    "build": "npm run build",
-    "test:unit": "npx vitest run --project unit",
-    "test:int": "npx vitest run --project int",
-    "test:oracle": "npx vitest run --project oracle --passWithNoTests",
-    "test:storybook": "npx vitest run --project storybook --passWithNoTests",
-    "test:php": "php artisan test",
-    "audit": "npm audit --audit-level=high",
-    "audit:php": "composer audit --locked"
+    "typecheck": "cd src && pnpm run types:check",
+    "lint": "cd src && pnpm run check",
+    "build": "cd src && pnpm run build",
+    "test:unit": "cd src && pnpm exec vp test run --project unit",
+    "test:int": "cd src && pnpm exec vp test run --project int",
+    "test:oracle": "cd src && pnpm exec vp test run --project oracle --passWithNoTests",
+    "test:storybook": "cd src && pnpm exec vp test run --project storybook --passWithNoTests",
+    "test:php": "cd src && php artisan test",
+    "audit": "cd src && pnpm audit --audit-level high",
+    "audit:php": "cd src && composer audit --locked"
   },
-  "always": ["typecheck", "lint", "build", "test:unit", "test:int", "test:oracle", "test:storybook", "test:php"],
+  "always": [
+    "typecheck",
+    "lint",
+    "build",
+    "test:unit",
+    "test:int",
+    "test:oracle",
+    "test:storybook",
+    "test:php"
+  ],
   "riskRules": [
-    { "paths": ["**/package.json", "**/package-lock.json"], "require": ["audit"] },
-    { "paths": ["composer.json", "composer.lock"], "require": ["audit:php"] }
+    {
+      "paths": [
+        "src/package.json",
+        "src/pnpm-lock.yaml",
+        "src/pnpm-workspace.yaml"
+      ],
+      "require": [
+        "audit"
+      ]
+    },
+    {
+      "paths": [
+        "src/composer.json",
+        "src/composer.lock"
+      ],
+      "require": [
+        "audit:php"
+      ]
+    }
   ]
 }

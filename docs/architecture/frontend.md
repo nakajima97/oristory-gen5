@@ -1,5 +1,7 @@
 # フロントエンドの構成
 
+以下のパスは `src/` からの相対パス。
+
 React（Inertia.js）。Laravel の React スターターキットの構成を土台にする。データはサーバーからページの props として受け取るので、データを取得する container は持たず、ページコンポーネントがその役割を担う。ページは props とフォームの操作（`useForm`・`router`）を presentational に渡すだけにし、presentational をディレクトリごと仕様として保護する。stories が描画するのは presentational だけにする。
 
 ```
@@ -47,6 +49,6 @@ resources/
 | 受け入れテスト | `**/*.int.test.tsx`（ページの結合テストは `resources/js/test/pages/`） |
 | テストデータ | `resources/js/test/helpers/` |
 | オラクル | なし |
-| テストの設定 | `vitest.config.ts`、`resources/js/test/setup.ts`、`.storybook/` |
+| テストの設定 | `vite.config.ts`（`test` のブロック。Vite+ は `vitest.config.ts` を勧めていない）、`resources/js/test/setup.ts`、`.storybook/` |
 
 - 単体テスト（`*.unit.test.ts(x)`）は純粋関数だけに書く。ファクトリ・DB・API のモックを使うテストは受け入れテストにする

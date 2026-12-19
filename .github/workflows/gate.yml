@@ -14,6 +14,26 @@ jobs:
   gate:
     name: ゲート
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: password
+          MYSQL_DATABASE: testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -ppassword"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    # phpunit.xml は DB_CONNECTION を指定しないので、.env の値ではなくここで MySQL のサービスに向ける
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: password
     steps:
       - name: 対象かを判定する
         id: target
@@ -35,16 +55,34 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
-      - uses: actions/setup-node@v7
+      # デプロイ先が PHP 8.3.38 のため 8.3 に合わせる
+      - uses: shivammathur/setup-php@v2
         if: steps.target.outputs.issue != ''
         with:
-          node-version: 24
+          php-version: '8.3'
+          extensions: mbstring, dom, xml, curl, pdo_mysql
+          tools: composer:v2
+          coverage: none
 
-      # ここに、gate.config.json の checks のコマンドを動かすための準備を足す
-      # 例: Playwright のブラウザ（npx playwright install --with-deps）、DB のサービスコンテナ、環境変数
-      - name: 依存を入れる
+      # Node と pnpm の版はリポジトリのルートの mise.toml で決まる。gate.mjs も、この Node で動かす
+      - uses: jdx/mise-action@v5
         if: steps.target.outputs.issue != ''
-        run: npm ci
+
+      - name: PHP の依存を入れる
+        if: steps.target.outputs.issue != ''
+        working-directory: src
+        run: |
+          composer install --no-interaction --prefer-dist
+          cp .env.example .env
+          php artisan key:generate --ansi
+
+      # build で Wayfinder が php artisan を呼ぶので、PHP の依存より後に入れる
+      - name: フロントの依存を入れる
+        if: steps.target.outputs.issue != ''
+        working-directory: src
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
 
       - name: タグの版のゲートを実行する
         if: steps.target.outputs.issue != ''
