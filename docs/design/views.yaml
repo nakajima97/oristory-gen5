@@ -1,0 +1,266 @@
+# ビュー一覧
+# タスクを完遂するために必要なUIの塊
+#
+# スキーマ:
+#   id      : ビューID (v_N)
+#   title   : ビューの名称
+#   task    : 対応するタスクID (tasks.yaml)
+#   objects : 扱う概念オブジェクトのID (conceptual-objects.yaml)
+
+- id: v_1
+  title: ログイン
+  task:
+    - t_53
+  objects:
+    - obj_1
+
+- id: v_2
+  title: ログアウト
+  task:
+    - t_54
+  objects:
+    - obj_1
+
+- id: v_3
+  title: 作品一覧
+  task:
+    - t_2
+  objects:
+    - obj_2
+
+- id: v_4
+  title: 新規作品作成
+  task:
+    - t_1
+  objects:
+    - obj_2
+
+- id: v_5
+  title: 作品詳細
+  task:
+    - t_3
+    - t_4
+  objects:
+    - obj_2
+
+- id: v_6
+  title: テーマ
+  task:
+    - t_5
+    - t_6
+  objects:
+    - obj_3
+
+- id: v_7
+  title: モチーフ一覧
+  task:
+    - t_7
+    - t_14
+  objects:
+    - obj_4
+
+- id: v_8
+  title: モチーフ追加
+  task:
+    - t_8
+  objects:
+    - obj_4
+
+- id: v_9
+  title: モチーフ詳細
+  task:
+    - t_9
+    - t_10
+  objects:
+    - obj_4
+
+- id: v_10
+  title: 時代背景
+  task:
+    - t_15
+    - t_16
+  objects:
+    - obj_5
+
+- id: v_11
+  title: 舞台一覧
+  task:
+    - t_17
+  objects:
+    - obj_6
+
+- id: v_12
+  title: 舞台追加
+  task:
+    - t_18
+  objects:
+    - obj_6
+
+- id: v_13
+  title: 舞台詳細
+  task:
+    - t_19
+    - t_20
+  objects:
+    - obj_6
+
+- id: v_14
+  title: 登場人物一覧
+  task:
+    - t_21
+  objects:
+    - obj_7
+
+- id: v_15
+  title: 登場人物追加
+  task:
+    - t_23
+  objects:
+    - obj_7
+
+- id: v_16
+  title: 登場人物詳細
+  task:
+    - t_22
+    - t_24
+    - t_25
+  objects:
+    - obj_7
+
+- id: v_17
+  title: 用語集
+  task:
+    - t_26
+  objects:
+    - obj_9
+
+- id: v_18
+  title: 用語追加
+  task:
+    - t_27
+  objects:
+    - obj_9
+
+- id: v_19
+  title: 用語詳細
+  task:
+    - t_28
+    - t_29
+  objects:
+    - obj_9
+
+- id: v_20
+  title: 参考文献一覧
+  task:
+    - t_30
+  objects:
+    - obj_10
+
+- id: v_21
+  title: 参考文献追加
+  task:
+    - t_31
+  objects:
+    - obj_10
+
+- id: v_22
+  title: 参考文献詳細
+  task:
+    - t_32
+    - t_33
+  objects:
+    - obj_10
+
+- id: v_23
+  title: 構成
+  task:
+    - t_34
+    - t_39
+    - t_45
+    - t_48
+  objects:
+    - obj_11
+    - obj_12
+    - obj_13
+    - obj_15
+    - obj_7
+    - obj_8
+    - obj_6
+
+- id: v_24
+  title: ライン追加
+  task:
+    - t_35
+  objects:
+    - obj_11
+
+- id: v_25
+  title: シークエンス追加
+  task:
+    - t_36
+  objects:
+    - obj_12
+
+- id: v_26
+  title: シーン追加
+  task:
+    - t_37
+  objects:
+    - obj_13
+
+- id: v_27
+  title: 構成の単位詳細
+  task:
+    - t_38
+    - t_40
+    - t_11
+    - t_12
+    - t_13
+    - t_42
+    - t_43
+  objects:
+    - obj_11
+    - obj_12
+    - obj_13
+    - obj_4
+    - obj_14
+
+- id: v_28
+  title: マーカー追加
+  task:
+    - t_41
+  objects:
+    - obj_14
+
+- id: v_29
+  title: 変化追加
+  task:
+    - t_44
+  objects:
+    - obj_15
+    - obj_7
+    - obj_8
+    - obj_6
+
+- id: v_30
+  title: 変化詳細
+  task:
+    - t_46
+    - t_47
+  objects:
+    - obj_15
+    - obj_7
+    - obj_8
+    - obj_6
+
+- id: v_31
+  title: 相関図
+  task:
+    - t_49
+    - t_50
+    - t_51
+    - t_52
+  objects:
+    - obj_7
+    - obj_8
+    - obj_15
