@@ -13,7 +13,19 @@
       "Read(**/.env*)",
       "Read(./secrets/**)",
       "Edit(.github/workflows/**)",
-      "Edit(.git/hooks/*)"
+      "Edit(.git/hooks/*)",
+      "Bash(docker:*)",
+      "Edit(src/compose.yaml)",
+      "Bash(scripts/sail up:*)",
+      "Bash(scripts/sail down:*)",
+      "Bash(scripts/sail shell:*)",
+      "Bash(scripts/sail root-shell:*)",
+      "Bash(./vendor/bin/sail up:*)",
+      "Bash(./vendor/bin/sail down:*)",
+      "Bash(./vendor/bin/sail shell:*)",
+      "Bash(./vendor/bin/sail root-shell:*)",
+      "Edit(scripts/sail)",
+      "Edit(src/vendor/bin/sail)"
     ]
   },
   "sandbox": {
@@ -21,7 +33,9 @@
     "allowUnsandboxedCommands": false,
     "excludedCommands": [
       "git *",
-      "gh *"
+      "gh *",
+      "scripts/sail *",
+      "./vendor/bin/sail *"
     ]
   },
   "hooks": {

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Sail は今いる場所の .env と compose.yaml を読むので、src/ に移ってから呼ぶ
+set -euo pipefail
+cd "$(dirname "$0")/../src"
+exec ./vendor/bin/sail "$@"
