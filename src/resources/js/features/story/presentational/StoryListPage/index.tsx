@@ -2,17 +2,23 @@ import { Button } from '@/components/ui/button';
 
 type Props = {
     stories: App.Data.Story.StoryListItemData[];
+    onCreate: () => void;
     onLogout: () => void;
 };
 
-export function StoryListPage({ stories, onLogout }: Props) {
+export function StoryListPage({ stories, onCreate, onLogout }: Props) {
     return (
         <div className="mx-auto flex min-h-svh w-full max-w-3xl flex-col gap-6 p-6 md:p-10">
             <header className="flex items-center justify-between gap-4">
                 <h1 className="text-xl font-medium">作品一覧</h1>
-                <Button type="button" variant="outline" onClick={onLogout}>
-                    ログアウト
-                </Button>
+                <div className="flex items-center gap-2">
+                    <Button type="button" onClick={onCreate}>
+                        新しい作品
+                    </Button>
+                    <Button type="button" variant="outline" onClick={onLogout}>
+                        ログアウト
+                    </Button>
+                </div>
             </header>
             <main>
                 {stories.length === 0 ? (

@@ -6,6 +6,7 @@ const meta = {
     title: 'Story/StoryListPage',
     component: StoryListPage,
     args: {
+        onCreate: fn(),
         onLogout: fn(),
     },
 } satisfies Meta<typeof StoryListPage>;
