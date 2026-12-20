@@ -66,6 +66,7 @@
     "test:oracle": "cd src && pnpm exec vp test run --project oracle --passWithNoTests",
     "test:storybook": "cd src && pnpm exec vp test run --project storybook --passWithNoTests",
     "test:php": "cd src && php artisan test",
+    "deptrac": "cd src && php vendor/bin/deptrac analyse --config-file=deptrac.yaml --fail-on-uncovered --no-progress",
     "audit": "cd src && pnpm audit --audit-level high",
     "audit:php": "cd src && composer audit --locked"
   },
@@ -77,7 +78,8 @@
     "test:int",
     "test:oracle",
     "test:storybook",
-    "test:php"
+    "test:php",
+    "deptrac"
   ],
   "riskRules": [
     {

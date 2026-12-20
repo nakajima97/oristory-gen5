@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Settings;
 
+use App\Application\User\UpdateProfileInput;
 use App\Concerns\ProfileValidationRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -29,5 +30,14 @@ class ProfileUpdateRequest extends FormRequest
     public function rules(): array
     {
         return $this->profileRules($this->user()->id);
+    }
+
+    public function toInput(): UpdateProfileInput
+    {
+        return new UpdateProfileInput(
+            userId: $this->user()->id,
+            name: $this->string('name')->value(),
+            email: $this->string('email')->value(),
+        );
     }
 }

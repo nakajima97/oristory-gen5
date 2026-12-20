@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Settings;
 
+use App\Application\User\DeleteAccountInput;
 use App\Concerns\PasswordValidationRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -20,5 +21,10 @@ class ProfileDeleteRequest extends FormRequest
         return [
             'password' => $this->currentPasswordRules(),
         ];
+    }
+
+    public function toInput(): DeleteAccountInput
+    {
+        return new DeleteAccountInput(userId: $this->user()->id);
     }
 }

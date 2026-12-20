@@ -4,7 +4,7 @@
 - Laravel 13
 - 認証: Laravel 組み込みの認証（Fortify。React スターターキットのもの）
 - テスト: Pest
-- 静的解析・整形: Larastan（PHPStan）、Pint
+- 静的解析・整形: Larastan（PHPStan）、Pint、deptrac（層の依存の検査）
 
 ## フロント
 - Inertia.js（SSR は使わない）
