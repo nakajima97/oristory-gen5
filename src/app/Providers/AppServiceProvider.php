@@ -3,11 +3,15 @@
 namespace App\Providers;
 
 use App\Application\Shared\TransactionExecutor;
+use App\Application\Story\CreateStoryInteractor;
+use App\Application\Story\CreateStoryUseCase;
 use App\Application\Story\ListStoriesInteractor;
 use App\Application\Story\ListStoriesUseCase;
 use App\Application\Story\StoryListQueryService;
+use App\Domain\Story\StoryRepository;
 use App\Infrastructure\Shared\LaravelTransactionExecutor;
 use App\Infrastructure\Story\EloquentStoryListQueryService;
+use App\Infrastructure\Story\EloquentStoryRepository;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +27,8 @@ class AppServiceProvider extends ServiceProvider
         TransactionExecutor::class => LaravelTransactionExecutor::class,
         ListStoriesUseCase::class => ListStoriesInteractor::class,
         StoryListQueryService::class => EloquentStoryListQueryService::class,
+        CreateStoryUseCase::class => CreateStoryInteractor::class,
+        StoryRepository::class => EloquentStoryRepository::class,
     ];
 
     /**
