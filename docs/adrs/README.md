@@ -4,7 +4,7 @@
 
 <プロジェクト名> の設計判断を記録した ADR の作成方針・Status 運用ルールと、ADR の[一覧](#一覧)。
 
-ADR を新規作成する・直す前に「[ADR の作成方針](#adr-の作成方針)」を確認すること。書き終えた後は [.claude/rules/adr.md](../../.claude/rules/adr.md) のチェックリストと照合する。新規作成は [docs/adr/template.md](template.md) を `docs/adr/NNNN-short-kebab-title.md` としてコピーして行う（命名は「[ファイル命名](#ファイル命名)」）。
+ADR を新規作成する・直す前に「[ADR の作成方針](#adr-の作成方針)」を確認すること。書き終えた後は [.claude/rules/adr.md](../../.claude/rules/adr.md) のチェックリストと照合する。新規作成は [docs/adrs/template.md](template.md) を `docs/adrs/NNNN-short-kebab-title.md` としてコピーして行う（命名は「[ファイル命名](#ファイル命名)」）。
 
 ## ADR の作成方針
 
@@ -28,12 +28,12 @@ ADR は「決定した時点の理由を残す記録」であり、仕様・実�
 
 ### ファイル命名
 
-`docs/adr/NNNN-short-kebab-title.md`
+`docs/adrs/NNNN-short-kebab-title.md`
 
 - `NNNN`: 4桁の連番（`0001` から開始）
 - `short-kebab-title`: 内容を短く表すケバブケース
 
-例: `docs/adr/0001-no-direct-fk-between-tickets-and-entries.md`
+例: `docs/adrs/0001-no-direct-fk-between-tickets-and-entries.md`
 
 ### 1 本の ADR に記録する決定
 

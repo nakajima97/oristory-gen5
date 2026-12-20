@@ -43,3 +43,4 @@
 
 - ローカル開発にはlaravel sailを用いる
 - sailへのアクセスは `scripts/sail` を通じて行い、単体で実行する
+- 用語は docs/glossary.md にあるものを使う。適切な用語が無い場合は追記する。
