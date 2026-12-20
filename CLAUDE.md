@@ -41,4 +41,5 @@
 
 ## 注意点
 
-- `scripts/sail` は単体で実行する
+- ローカル開発にはlaravel sailを用いる
+- sailへのアクセスは `scripts/sail` を通じて行い、単体で実行する
