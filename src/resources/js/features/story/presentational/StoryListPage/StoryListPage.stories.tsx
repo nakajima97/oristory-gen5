@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import { StoryListPage } from '.';
 
 const meta = {
@@ -22,26 +22,69 @@ export const Default: Story = {
             { id: 2, title: '灰色の王国', updatedAt: '2026/11/02 23:59' },
         ],
     },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+
+        await expect(
+            canvas.getByRole('heading', { name: '作品一覧' }),
+        ).toBeVisible();
+
+        const list = canvas.getByRole('list', { name: '作品' });
+        const rows = within(list).getAllByRole('listitem');
+
+        await expect(rows).toHaveLength(args.stories.length);
+        for (const [i, story] of args.stories.entries()) {
+            await expect(rows[i]).toHaveTextContent(story.title);
+            await expect(rows[i]).toHaveTextContent(
+                `最終更新: ${story.updatedAt}`,
+            );
+        }
+        await expect(within(list).queryAllByRole('link')).toHaveLength(0);
+
+        await userEvent.click(
+            canvas.getByRole('button', { name: 'ログアウト' }),
+        );
+        await expect(args.onLogout).toHaveBeenCalledTimes(1);
+    },
 };
 
 export const Empty: Story = {
     args: {
         stories: [],
     },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+
+        await expect(canvas.getByText('作品がありません')).toBeVisible();
+        await expect(
+            canvas.queryByRole('list', { name: '作品' }),
+        ).not.toBeInTheDocument();
+    },
 };
+
+const longTitle =
+    'とても長いタイトルの作品が、どのように折り返されて表示されるのかを確かめるための作品タイトルです。'.repeat(
+        4,
+    );
 
 export const LongTitle: Story = {
     args: {
         stories: [
-            {
-                id: 1,
-                title: 'とても長いタイトルの作品が、どのように折り返されて表示されるのかを確かめるための作品タイトルです。'.repeat(
-                    4,
-                ),
-                updatedAt: '2026/12/20 18:05',
-            },
+            { id: 1, title: longTitle, updatedAt: '2026/12/20 18:05' },
             { id: 2, title: '短い', updatedAt: '2026/12/18 09:30' },
         ],
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const title = canvas.getByText(longTitle);
+        const style = getComputedStyle(title);
+        const lineHeight = Number.parseFloat(style.lineHeight);
+
+        await expect(title).toHaveAttribute('title', longTitle);
+        await expect(title.scrollHeight).toBeGreaterThan(title.clientHeight);
+        await expect(title.getBoundingClientRect().height).toBeLessThanOrEqual(
+            lineHeight * 2 + 1,
+        );
     },
 };
 
@@ -52,5 +95,10 @@ export const Many: Story = {
             title: `作品 ${i + 1}`,
             updatedAt: `2026/12/${String(30 - i).padStart(2, '0')} 12:00`,
         })),
+    },
+    play: async ({ canvasElement }) => {
+        const list = within(canvasElement).getByRole('list', { name: '作品' });
+
+        await expect(within(list).getAllByRole('listitem')).toHaveLength(30);
     },
 };

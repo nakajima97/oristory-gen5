@@ -9,12 +9,12 @@ test('guests are redirected to the login screen', function () {
     $response->assertRedirect(route('login'));
 });
 
-test('authenticated users can visit the home screen', function () {
+test('authenticated users visiting home are redirected to the stories list', function () {
     $user = User::factory()->create();
 
     $response = $this->actingAs($user)->get(route('home'));
 
-    $response->assertOk();
+    $response->assertRedirect('/stories');
 });
 
 test('login screen can be rendered', function () {
@@ -32,7 +32,7 @@ test('users can authenticate using the login screen', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('home', absolute: false));
+    $response->assertRedirect('/stories');
 });
 
 test('users can not authenticate with invalid password', function () {
