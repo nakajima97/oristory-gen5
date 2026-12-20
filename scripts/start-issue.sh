@@ -7,6 +7,7 @@
 #   既存のブランチ・worktree があれば作り直さずに使う。
 #   worktree は <リポジトリ>/../<リポジトリ名>-wt/issue-<番号> に作り、
 #   作ったときに scripts/wt-setup.sh があれば `scripts/wt-setup.sh <issue番号> <worktreeのパス>` を実行する。
+#   Claude を起動する前に、worktree ごとにコンテナを起動して（sail up -d --wait）migrate する。
 set -euo pipefail
 
 SLUG_MAX=40
@@ -109,6 +110,19 @@ launch() {
   fi
 }
 
+start_app() {
+  local path="$1" n="$2" sail="$1/scripts/sail"
+  # .env が無いと Compose のプロジェクト名が本体と同じになり、本体のコンテナを起動・migrate してしまう
+  if [[ ! -x "$path/src/vendor/bin/sail" ]] || ! grep -q '^COMPOSE_PROJECT_NAME=oristory-gen5-wt[0-9]' "$path/src/.env" 2>/dev/null; then
+    echo "注意: #$n の worktree 用の .env か sail が無いので、コンテナの起動と migrate は飛ばす" >&2
+    return 0
+  fi
+  info "#$n: コンテナを起動する"
+  "$sail" up -d --wait
+  info "#$n: migrate する"
+  "$sail" artisan migrate --no-interaction
+}
+
 declare -a REFACTOR_PATHS=() REFACTOR_ISSUES=() TAG_COMMANDS=() TAG_NAMES=() TAG_SHAS=()
 declare -A ISSUES=()
 declare -a ORDER=()
@@ -165,6 +179,8 @@ for n in "${ORDER[@]}"; do
       (cd "$path" && bash scripts/wt-setup.sh "$n" "$path")
     fi
   fi
+
+  start_app "$path" "$n"
 
   if [[ "$kind" == feature ]]; then
     launch "$path" "claude \"$skill $n\"" "$n"

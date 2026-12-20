@@ -83,9 +83,7 @@ cat <<EOF
   Vite:     ${VITE_PORT}
   MySQL:    127.0.0.1:${FORWARD_DB_PORT}
 
-起動:
-  scripts/sail up -d
-  scripts/sail artisan migrate
+起動（コンテナの起動と migrate は scripts/start-issue.sh が済ませる）:
   scripts/sail pnpm dev
 
 片付け（worktree を消す前に）:
