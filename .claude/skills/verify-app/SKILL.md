@@ -28,7 +28,7 @@ description: このプロジェクトのアプリを起動し、状態を用意�
 
 | 面 | 手段 |
 |---|---|
-| 画面 | Playwright MCP でブラウザを操作する。開く URL: http://localhost> |
+| 画面 | Playwright MCP でブラウザを操作する。開く URL: `http://localhost:<ポート>`。ポートはワークツリーごとに違うので、`scripts/sail ps` の `laravel.test` の行で `->80/tcp` の左側を使う（例: `0.0.0.0:8001->80/tcp` なら `http://localhost:8001`） |
 | そのほか |なし |
 
 ## 証跡の取り方
