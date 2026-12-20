@@ -13,33 +13,31 @@ Presentation / Application / Domain / Infrastructure の 4 層に分ける。層
 │   │   ├── Controllers/            # FormRequest から Input を作り、UseCase を呼び、Inertia::render かリダイレクトを返す
 │   │   ├── Middleware/
 │   │   └── Requests/               # バリデーションと、Input への変換（toInput()）
-│   │       └── FeatureName/        # 例: Settings/, Story/
+│   │       └── FeatureName/        # 例: Story/
 │   ├── Data/                       # Presentation。ページの props の形（laravel-data）。TS の型の生成元
 │   │   └── FeatureName/
-│   ├── Concerns/                   # Presentation。FormRequest と Fortify の Actions が共有するバリデーションルール
 │   ├── Console/                    # Presentation。Artisan コマンド
 │   ├── Application/                # Application
 │   │   ├── Shared/                 # 層をまたぐポート（TransactionExecutor など）
-│   │   └── FeatureName/            # 例: User/, Story/
-│   │       ├── UpdateProfileUseCase.php      # interface。Controller はこれに依存する
-│   │       ├── UpdateProfileInteractor.php   # UseCase の実装
-│   │       ├── UpdateProfileInput.php        # 入力（readonly class）
-│   │       └── UpdateProfileOutput.php       # 出力が要るときだけ作る（readonly class）
+│   │   └── FeatureName/            # 例: Story/
+│   │       ├── CreateStoryUseCase.php        # interface。Controller はこれに依存する
+│   │       ├── CreateStoryInteractor.php     # UseCase の実装
+│   │       ├── CreateStoryInput.php          # 入力（readonly class）
+│   │       └── CreateStoryOutput.php         # 出力が要るときだけ作る（readonly class）
 │   ├── Domain/                     # Domain。フレームワークに依存しない素の PHP
 │   │   └── FeatureName/
-│   │       ├── User.php            # Entity（readonly class）
-│   │       ├── UserId.php          # ID などの Value Object
-│   │       ├── UserRepository.php  # Repository の interface
+│   │       ├── Story.php           # Entity（readonly class）
+│   │       ├── StoryId.php         # ID などの Value Object
+│   │       ├── StoryRepository.php # Repository の interface
 │   │       ├── *Policy.php         # 認可などのルール（例: 作品の持ち主かどうか）
 │   │       └── *Exception.php      # ドメインの例外
 │   ├── Infrastructure/             # Infrastructure
 │   │   ├── Shared/                 # Application/Shared のポートの実装
 │   │   └── FeatureName/
-│   │       ├── EloquentUserRepository.php    # Repository の実装。Eloquent Model と Entity を変換する
+│   │       ├── EloquentStoryRepository.php   # Repository の実装。Eloquent Model と Entity を変換する
 │   │       └── *QueryService.php             # 一覧など読み取り専用の取得。Entity を経由せず Output を返す
 │   ├── Models/                     # Infrastructure。Eloquent モデル
-│   ├── Providers/                  # 層の外（組み立て）。interface と実装の結びつけは AppServiceProvider の $bindings に書く
-│   └── Actions/Fortify/            # 層の外（組み立て）。スターターキットの Fortify の Actions
+│   └── Providers/                  # 層の外（組み立て）。interface と実装の結びつけは AppServiceProvider の $bindings に書く
 ├── bootstrap/
 │   └── app.php                     # ドメインの例外から HTTP ステータスへの対応づけ（withExceptions）
 ├── deptrac.yaml                    # 層の依存ルール
@@ -74,12 +72,12 @@ Presentation / Application / Domain / Infrastructure の 4 層に分ける。層
 | Domain | Entity、Value Object、Repository の interface、Policy、例外 | ビジネスルール（状態の変え方・不変条件・認可） | フレームワーク・ライブラリのクラスを使う |
 | Infrastructure | Repository・QueryService・ポートの実装、Eloquent Model | DB などの技術的な詳細。Model と Entity の変換 | ビジネスルールを書く |
 
-- 1 アクションを 1 つの UseCase にする（例: `UpdateProfileUseCase`、`DeleteAccountUseCase`）
+- 1 アクションを 1 つの UseCase にする（例: `CreateStoryUseCase`、`DeleteStoryUseCase`）
 - Controller は UseCase の interface に依存する。Interactor を直接使わない
 - Input・Output・Entity・Value Object は `readonly class` で書く（PHP 8.3 なので Property Hooks や `private(set)` は使えない）。状態を変えるメソッドは、新しいインスタンスを返す
 - 認可は Domain の Policy に書き、Interactor から呼ぶ。違反したらドメインの例外を投げ、HTTP ステータスへの対応づけは `bootstrap/app.php` でする
 - 一覧画面など読み取りだけの処理は、Entity を組み立てずに Infrastructure の QueryService から Output を返してよい（interface は Application に置く）
-- 雛形: `ProfileController` の `update` と `destroy`（`app/Application/User/`、`app/Domain/User/`、`app/Infrastructure/User/`）
+- 雛形: まだ無い。最初に実装する作品（story）の機能を雛形にし、ここに場所を書く
 
 ## 依存のルール（deptrac）
 
@@ -91,7 +89,7 @@ Presentation / Application / Domain / Infrastructure の 4 層に分ける。層
 | Application | Domain |
 | Domain | なし（PHP の組み込みクラスだけ） |
 | Infrastructure | Application、Domain、Eloquent、Framework、External |
-| Bootstrap（Providers、Actions） | すべて |
+| Bootstrap（Providers） | すべて |
 
 ライブラリの層:
 

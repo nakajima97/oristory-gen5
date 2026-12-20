@@ -3,13 +3,7 @@
 namespace App\Providers;
 
 use App\Application\Shared\TransactionExecutor;
-use App\Application\User\DeleteAccountInteractor;
-use App\Application\User\DeleteAccountUseCase;
-use App\Application\User\UpdateProfileInteractor;
-use App\Application\User\UpdateProfileUseCase;
-use App\Domain\User\UserRepository;
 use App\Infrastructure\Shared\LaravelTransactionExecutor;
-use App\Infrastructure\User\EloquentUserRepository;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -23,9 +17,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public array $bindings = [
         TransactionExecutor::class => LaravelTransactionExecutor::class,
-        UserRepository::class => EloquentUserRepository::class,
-        UpdateProfileUseCase::class => UpdateProfileInteractor::class,
-        DeleteAccountUseCase::class => DeleteAccountInteractor::class,
     ];
 
     /**

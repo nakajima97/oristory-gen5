@@ -12,20 +12,7 @@ erDiagram
     string email UK
     timestamp email_verified_at "nullable"
     string password
-    text two_factor_secret "nullable"
-    text two_factor_recovery_codes "nullable"
-    timestamp two_factor_confirmed_at "nullable"
     string remember_token "nullable"
-    timestamp created_at "nullable"
-    timestamp updated_at "nullable"
-  }
-  passkeys {
-    bigint id PK
-    bigint user_id FK "on delete cascade"
-    string name
-    string credential_id UK
-    json credential
-    timestamp last_used_at "nullable"
     timestamp created_at "nullable"
     timestamp updated_at "nullable"
   }
@@ -43,7 +30,6 @@ erDiagram
     timestamp created_at "nullable"
   }
 
-  users ||--o{ passkeys : "has"
   users |o--o{ sessions : "has"
 ```
 
