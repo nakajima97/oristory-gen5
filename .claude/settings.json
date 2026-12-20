@@ -28,16 +28,6 @@
       "Edit(src/vendor/bin/sail)"
     ]
   },
-  "sandbox": {
-    "enabled": true,
-    "allowUnsandboxedCommands": false,
-    "excludedCommands": [
-      "git *",
-      "gh *",
-      "scripts/sail *",
-      "./vendor/bin/sail *"
-    ]
-  },
   "hooks": {
     "PreToolUse": [
       {
@@ -50,5 +40,18 @@
         ]
       }
     ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "excludedCommands": [
+      "git *",
+      "gh *",
+      "scripts/sail *",
+      "./vendor/bin/sail *"
+    ]
+  },
+  "enabledPlugins": {
+    "playwright@anthropic-plugin-directory": true
   }
 }
