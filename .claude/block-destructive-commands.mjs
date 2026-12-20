@@ -167,6 +167,48 @@ const COMPILED_RULES = RULES.map((rule) => ({
   regexp: new RegExp(CMD_PREFIX + rule.pattern, "m"),
 }));
 
+// sandbox.excludedCommands の "scripts/sail *" に当たるのはコマンド全体がこの形のときだけ。
+// 区切り・リダイレクト・置換が混ざると sandbox 内で動き、Sail に届かない
+const SAIL_INVOCATION = new RegExp(
+  CMD_PREFIX + "(?:[A-Za-z_]\\w*=\\S*\\s+)*(?:(?:bash|sh)\\s+)?(?:\\S*/)?(?:scripts|vendor/bin)/sail(?=\\s|$|[;&|)])",
+  "m",
+);
+const SAIL_STANDALONE = /^scripts\/sail\s+[^;&|<>`()\n]+$/;
+
+const SAIL_RULE = {
+  id: "sail-malformed",
+  category: "sail",
+  summary: "scripts/sail 単独の形になっていない Sail の呼び出し（./ や絶対パス、vendor/bin/sail、cd や && | ; > との組み合わせなど）",
+};
+
+const HOST_PHP_RULE = {
+  id: "host-php",
+  category: "sail",
+  summary: "ホストでの php・composer・artisan・pest・pint・deptrac・vendor/bin/* の実行",
+  regexp: new RegExp(
+    CMD_PREFIX +
+      "(?:[A-Za-z_]\\w*=\\S*\\s+)*(?:\\S*/)?(?:vendor/bin/\\S+|(?:php[\\d.]*|composer|artisan|pest|pint|deptrac|phpunit|phpstan|paratest)(?=\\s|$|[;&|)]))",
+    "m",
+  ),
+};
+
+/**
+ * 引用符の中身を取り除く。ダブルクォート内のコマンド置換は残す（外の区切りと同じく sandbox 除外を外すため）
+ */
+function stripQuoted(command) {
+  return command
+    .replace(/'[^']*'/g, "''")
+    .replace(/"((?:[^"\\]|\\.)*)"/g, (m, inner) => (/\$\(|`/.test(inner) ? m : '""'));
+}
+
+function findSailRule(command) {
+  const unquoted = stripQuoted(command.trim());
+  if (SAIL_INVOCATION.test(unquoted)) {
+    return SAIL_STANDALONE.test(unquoted) ? null : SAIL_RULE;
+  }
+  return HOST_PHP_RULE.regexp.test(unquoted) ? HOST_PHP_RULE : null;
+}
+
 // カテゴリごとの定型メッセージ（理由と代替手順）
 const CATEGORY_MESSAGES = {
   forbidden: [
@@ -188,6 +230,11 @@ const CATEGORY_MESSAGES = {
     "理由: .claude/ の下（ゲート・設定・スキル・エージェントの定義・フック・権限の設定）は合否の物差しのため、dev・refactor のサブエージェントからは書き換えられません。",
     "代替手順: 書き換えが必要なら作業を止め、理由を起動元（dev・refactor）に返してください（dev で仕様や判定を変える必要があるなら、ステップ 2 に戻す）。",
     "フラグ・表現・実行経路を変えた再実行を試みないでください。",
+  ],
+  sail: [
+    "理由: PHP まわりはホストでは動かさず Sail のコンテナで動かします。また sandbox の除外は `scripts/sail <サブコマンド>` 単独の形にしか当たりません。",
+    "代替手順: `scripts/sail <サブコマンド> [引数]` だけを 1 コマンドとして実行してください（例: `scripts/sail artisan test`、`scripts/sail composer install`、`scripts/sail pint`）。cd・&&・|・;・リダイレクトは付けず、出力の絞り込みが必要なら実行後に別のコマンドで行ってください。",
+    "「Sail is not running」が出たら作業を止め、ユーザーに `scripts/sail up -d` を頼んでください。",
   ],
 };
 
@@ -239,7 +286,7 @@ function main() {
   if (payload?.tool_name === "Bash") {
     const command = payload?.tool_input?.command;
     if (typeof command !== "string" || command === "") return;
-    rule = findMatchedRule(command);
+    rule = findMatchedRule(command) ?? findSailRule(command);
   } else if (FILE_TOOLS.includes(payload?.tool_name)) {
     const raw = payload?.tool_input?.file_path ?? payload?.tool_input?.notebook_path;
     if (typeof raw !== "string" || raw === "") return;
