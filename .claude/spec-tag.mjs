@@ -63,6 +63,14 @@ function hasStaged(cwd) {
   return spawnSync("git", ["-C", cwd, "diff", "--cached", "--quiet"]).status === 1;
 }
 
+// コミット済みのファイルは add に渡さない。削除をコミットしたファイルは pathspec に当たらず、git add が失敗するため
+function uncommittedFiles(cwd) {
+  const split = (s) => s.split("\0").filter((f) => f.length > 0);
+  const tracked = split(git(cwd, ["diff", "--name-only", "-z", "--no-renames", "HEAD"]));
+  const untracked = split(git(cwd, ["ls-files", "--others", "--exclude-standard", "-z"]));
+  return new Set([...tracked, ...untracked]);
+}
+
 export function specTag({ cwd, config, issue, dryRun }) {
   const ref = `${specTagPrefix(issue)}${(specTagNumbers(cwd, issue).at(-1) ?? 0) + 1}`;
   const tag = ref.slice("refs/tags/".length);
@@ -84,13 +92,17 @@ export function specTag({ cwd, config, issue, dryRun }) {
   if (!lint.ok) return report("コミットできない", false);
   if (dryRun) return report(`試し実行（${tag} を打つ準備ができる）`, true);
 
-  if (protectedFiles.length > 0) {
-    git(cwd, ["add", "-A", "--", ...protectedFiles.map((f) => `:(literal)${f}`)]);
+  const pending = uncommittedFiles(cwd);
+  const protectedPending = protectedFiles.filter((f) => pending.has(f));
+  const unprotectedPending = unprotectedFiles.filter((f) => pending.has(f));
+
+  if (protectedPending.length > 0) {
+    git(cwd, ["add", "-A", "--", ...protectedPending.map((f) => `:(literal)${f}`)]);
     if (hasStaged(cwd)) git(cwd, ["commit", "-q", "-m", `#${issue} 仕様を確定する`]);
   }
   const specCommit = git(cwd, ["rev-parse", "HEAD"]).trim();
-  if (unprotectedFiles.length > 0) {
-    git(cwd, ["add", "-A", "--", ...unprotectedFiles.map((f) => `:(literal)${f}`)]);
+  if (unprotectedPending.length > 0) {
+    git(cwd, ["add", "-A", "--", ...unprotectedPending.map((f) => `:(literal)${f}`)]);
     if (hasStaged(cwd)) git(cwd, ["commit", "-q", "-m", `#${issue} 仕様に伴う変更をコミットする`]);
   }
   const result = report(`${tag} を打つ準備ができた（${specCommit.slice(0, 7)}）`, true);
