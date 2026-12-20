@@ -43,9 +43,16 @@ export const Default: Story = {
         await expect(within(list).queryAllByRole('link')).toHaveLength(0);
 
         await userEvent.click(
+            canvas.getByRole('button', { name: '新しい作品' }),
+        );
+        await expect(args.onCreate).toHaveBeenCalledTimes(1);
+        await expect(args.onLogout).not.toHaveBeenCalled();
+
+        await userEvent.click(
             canvas.getByRole('button', { name: 'ログアウト' }),
         );
         await expect(args.onLogout).toHaveBeenCalledTimes(1);
+        await expect(args.onCreate).toHaveBeenCalledTimes(1);
     },
 };
 
@@ -53,13 +60,18 @@ export const Empty: Story = {
     args: {
         stories: [],
     },
-    play: async ({ canvasElement }) => {
+    play: async ({ args, canvasElement }) => {
         const canvas = within(canvasElement);
 
         await expect(canvas.getByText('作品がありません')).toBeVisible();
         await expect(
             canvas.queryByRole('list', { name: '作品' }),
         ).not.toBeInTheDocument();
+
+        await userEvent.click(
+            canvas.getByRole('button', { name: '新しい作品' }),
+        );
+        await expect(args.onCreate).toHaveBeenCalledTimes(1);
     },
 };
 
