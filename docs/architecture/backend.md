@@ -13,14 +13,14 @@ Presentation / Application / Domain / Infrastructure の 4 層に分ける。層
 │   │   ├── Controllers/            # FormRequest から Input を作り、UseCase を呼び、Inertia::render かリダイレクトを返す
 │   │   ├── Middleware/
 │   │   └── Requests/               # バリデーションと、Input への変換（toInput()）
-│   │       └── FeatureName/        # 例: Settings/, Work/
+│   │       └── FeatureName/        # 例: Settings/, Story/
 │   ├── Data/                       # Presentation。ページの props の形（laravel-data）。TS の型の生成元
 │   │   └── FeatureName/
 │   ├── Concerns/                   # Presentation。FormRequest と Fortify の Actions が共有するバリデーションルール
 │   ├── Console/                    # Presentation。Artisan コマンド
 │   ├── Application/                # Application
 │   │   ├── Shared/                 # 層をまたぐポート（TransactionExecutor など）
-│   │   └── FeatureName/            # 例: User/, Work/
+│   │   └── FeatureName/            # 例: User/, Story/
 │   │       ├── UpdateProfileUseCase.php      # interface。Controller はこれに依存する
 │   │       ├── UpdateProfileInteractor.php   # UseCase の実装
 │   │       ├── UpdateProfileInput.php        # 入力（readonly class）

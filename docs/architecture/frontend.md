@@ -10,7 +10,7 @@ resources/
 └── js/
     ├── app.tsx                          # 実装。Inertia のエントリーポイント
     ├── pages/                           # 実装。Inertia のページ（Inertia::render の名前と対応）
-    │   └── <FeatureName>/               # 例: Work/Index.tsx, Character/Show.tsx
+    │   └── <FeatureName>/               # 例: Story/Index.tsx, Character/Show.tsx
     ├── layouts/                         # 実装。ページ共通のレイアウト
     ├── components/
     │   ├── ui/                          # [仕様: 画面] shadcn/ui の基本コンポーネント
