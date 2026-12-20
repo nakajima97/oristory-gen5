@@ -41,6 +41,8 @@
 
 ## 注意点
 
-- ローカル開発にはlaravel sailを用いる
-- sailへのアクセスは `scripts/sail` を通じて行い、単体で実行する
-- 用語は docs/glossary.md にあるものを使う。適切な用語が無い場合は追記する。
+- ローカル開発ではlaravel sailを活用して、sailの操作には`scripts/sail <サブコマンド>`で行う
+  - `&&`で繋げたり `| tail` などを使うことせずに `scripts/sail <サブコマンド>` 単独で実行する
+  - 理由：サンドボックスの除外が、この形にしか当たらないため
+- php・composer・artisan・pest・pint・deptrac は、手元で実行しない
+- 「Sail is not running」が出たら止めて、人間に scripts/sail up -d を頼む
