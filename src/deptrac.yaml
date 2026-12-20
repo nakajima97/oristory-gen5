@@ -5,7 +5,7 @@ deptrac:
     - name: Presentation
       collectors:
         - type: classLike
-          value: ^App\\(Http|Data|Concerns|Console)\\.*
+          value: ^App\\(Http|Data|Console)\\.*
     - name: Application
       collectors:
         - type: classLike
@@ -21,7 +21,7 @@ deptrac:
     - name: Bootstrap
       collectors:
         - type: classLike
-          value: ^App\\(Providers|Actions)\\.*
+          value: ^App\\Providers\\.*
     - name: Eloquent
       collectors:
         - type: classLike
