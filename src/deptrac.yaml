@@ -1,58 +1,58 @@
 deptrac:
-  paths:
-    - ./app
-  layers:
-    - name: Presentation
-      collectors:
-        - type: classLike
-          value: ^App\\(Http|Data|Console)\\.*
-    - name: Application
-      collectors:
-        - type: classLike
-          value: ^App\\Application\\.*
-    - name: Domain
-      collectors:
-        - type: classLike
-          value: ^App\\Domain\\.*
-    - name: Infrastructure
-      collectors:
-        - type: classLike
-          value: ^App\\(Infrastructure|Models)\\.*
-    - name: Bootstrap
-      collectors:
-        - type: classLike
-          value: ^App\\Providers\\.*
-    - name: Eloquent
-      collectors:
-        - type: classLike
-          value: ^Illuminate\\Database\\.*
-    - name: Framework
-      collectors:
-        - type: classLike
-          value: ^(Illuminate\\(?!Database\\)|Laravel\\|Inertia\\|Spatie\\|Symfony\\).*
-    - name: External
-      collectors:
-        - type: classLike
-          value: ^(?!App\\|Illuminate\\|Laravel\\|Inertia\\|Spatie\\|Symfony\\)[A-Za-z0-9_]+\\.*
-  ruleset:
-    Presentation:
-      - Application
-      - Framework
-      - External
-    Application:
-      - Domain
-    Domain: ~
-    Infrastructure:
-      - Application
-      - Domain
-      - Eloquent
-      - Framework
-      - External
-    Bootstrap:
-      - Presentation
-      - Application
-      - Domain
-      - Infrastructure
-      - Eloquent
-      - Framework
-      - External
+    paths:
+        - ./app
+    layers:
+        - name: Presentation
+          collectors:
+              - type: classLike
+                value: ^App\\(Http|Data|Console)\\.*
+        - name: Application
+          collectors:
+              - type: classLike
+                value: ^App\\Application\\.*
+        - name: Domain
+          collectors:
+              - type: classLike
+                value: ^App\\Domain\\.*
+        - name: Infrastructure
+          collectors:
+              - type: classLike
+                value: ^App\\(Infrastructure|Models)\\.*
+        - name: Bootstrap
+          collectors:
+              - type: classLike
+                value: ^App\\Providers\\.*
+        - name: Eloquent
+          collectors:
+              - type: classLike
+                value: ^Illuminate\\Database\\.*
+        - name: Framework
+          collectors:
+              - type: classLike
+                value: ^(Illuminate\\(?!Database\\)|Laravel\\|Inertia\\|Spatie\\|Symfony\\).*
+        - name: External
+          collectors:
+              - type: classLike
+                value: ^(?!App\\|Illuminate\\|Laravel\\|Inertia\\|Spatie\\|Symfony\\)[A-Za-z0-9_]+\\.*
+    ruleset:
+        Presentation:
+            - Application
+            - Framework
+            - External
+        Application:
+            - Domain
+        Domain: ~
+        Infrastructure:
+            - Application
+            - Domain
+            - Eloquent
+            - Framework
+            - External
+        Bootstrap:
+            - Presentation
+            - Application
+            - Domain
+            - Infrastructure
+            - Eloquent
+            - Framework
+            - External

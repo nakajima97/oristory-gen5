@@ -1,0 +1,18 @@
+type StoryListItem = App.Data.Story.StoryListItemData;
+
+export function makeStoryListItem(
+    overrides: Partial<StoryListItem> = {},
+): StoryListItem {
+    return {
+        id: 1,
+        title: '星降る街の記録',
+        updatedAt: '2026/12/20 18:05',
+        ...overrides,
+    };
+}
+
+export function makeStoryIndexProps(
+    stories: StoryListItem[],
+): App.Data.Story.StoryIndexPageData {
+    return { stories };
+}

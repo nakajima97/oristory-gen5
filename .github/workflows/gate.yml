@@ -84,6 +84,11 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm exec playwright install --with-deps chromium
 
+      - name: Wayfinder の型を生成する
+        if: steps.target.outputs.issue != ''
+        working-directory: src
+        run: php artisan wayfinder:generate --with-form
+
       - name: タグの版のゲートを実行する
         if: steps.target.outputs.issue != ''
         env:
