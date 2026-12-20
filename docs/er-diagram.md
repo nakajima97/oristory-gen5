@@ -29,12 +29,21 @@ erDiagram
     string token
     timestamp created_at "nullable"
   }
+  stories {
+    bigint id PK
+    bigint user_id FK "users.id, ON DELETE CASCADE"
+    string title
+    timestamp created_at "nullable"
+    timestamp updated_at "nullable"
+  }
 
   users |o--o{ sessions : "has"
+  users ||--o{ stories : "owns"
 ```
 
 - `sessions.user_id` は外部キー制約を持たない論理的な参照。
 - `password_reset_tokens.email` は `users.email` に対応するが、外部キー制約はない。
+- `stories` は作品。`(user_id, updated_at)` の複合インデックスがあり、外部キー `user_id` のインデックスを兼ねる。ユーザーを削除すると、その作品も削除される。
 
 ## フレームワーク管理テーブル
 

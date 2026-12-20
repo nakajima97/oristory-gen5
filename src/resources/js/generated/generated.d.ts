@@ -1,3 +1,17 @@
+declare namespace App {
+namespace Data {
+namespace Story {
+export type StoryIndexPageData = {
+stories: App.Data.Story.StoryListItemData[],
+};
+export type StoryListItemData = {
+id: number,
+title: string,
+updatedAt: string,
+};
+}
+}
+}
 declare namespace Illuminate {
 export type CursorPaginator<TKey, TValue> = {
 data: TKey extends string ? Record<TKey, TValue> : TValue[],
