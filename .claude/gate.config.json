@@ -65,10 +65,15 @@
     "test:int": "cd src && pnpm exec vp test run --project int",
     "test:oracle": "cd src && pnpm exec vp test run --project oracle --passWithNoTests",
     "test:storybook": "cd src && pnpm exec vp test run --project storybook --passWithNoTests",
-    "test:php": "if [ -n \"$CI\" ]; then cd src && php artisan test; else scripts/sail artisan test; fi",
-    "deptrac": "if [ -n \"$CI\" ]; then cd src && php vendor/bin/deptrac analyse --config-file=deptrac.yaml --fail-on-uncovered --no-progress; else scripts/sail php vendor/bin/deptrac analyse --config-file=deptrac.yaml --fail-on-uncovered --no-progress; fi",
+    "test:php": "cd src && php artisan test",
+    "deptrac": "cd src && php vendor/bin/deptrac analyse --config-file=deptrac.yaml --fail-on-uncovered --no-progress",
     "audit": "cd src && pnpm audit --audit-level high",
     "audit:php": "cd src && composer audit --locked"
+  },
+  "standalone": {
+    "test:php": "scripts/sail artisan test",
+    "deptrac": "scripts/sail php vendor/bin/deptrac analyse --config-file=deptrac.yaml --fail-on-uncovered --no-progress",
+    "audit:php": "scripts/sail composer audit --locked"
   },
   "always": [
     "typecheck",
