@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Application\Story;
+
+use App\Domain\Story\StoryNotFoundException;
+use App\Domain\Story\StoryPolicy;
+use App\Domain\Story\StoryRepository;
+
+class ShowStoryInteractor implements ShowStoryUseCase
+{
+    public function __construct(
+        private StoryRepository $repository,
+        private StoryPolicy $policy,
+    ) {}
+
+    public function execute(ShowStoryInput $input): ShowStoryOutput
+    {
+        $story = $this->repository->find($input->storyId);
+
+        if ($story === null || ! $this->policy->canView($story, $input->userId)) {
+            throw new StoryNotFoundException;
+        }
+
+        return new ShowStoryOutput(
+            title: $story->title,
+            updatedAt: $story->updatedAt,
+        );
+    }
+}

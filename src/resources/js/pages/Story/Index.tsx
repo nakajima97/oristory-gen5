@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { CreateStoryDialog } from '@/features/story/presentational/CreateStoryDialog';
 import { StoryListPage } from '@/features/story/presentational/StoryListPage';
 import { logout } from '@/routes';
-import { store } from '@/routes/stories';
+import { show, store } from '@/routes/stories';
 
 export default function StoryIndex({
     stories,
@@ -31,6 +31,7 @@ export default function StoryIndex({
             <Head title="作品一覧" />
             <StoryListPage
                 stories={stories}
+                storyHref={(id) => show.url(id)}
                 onCreate={() => handleCreateOpenChange(true)}
                 onLogout={() => router.post(logout.url())}
             />

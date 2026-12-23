@@ -6,6 +6,7 @@ const meta = {
     title: 'Story/StoryListPage',
     component: StoryListPage,
     args: {
+        storyHref: (id) => `/stories/${id}`,
         onCreate: fn(),
         onLogout: fn(),
     },
@@ -39,8 +40,19 @@ export const Default: Story = {
             await expect(rows[i]).toHaveTextContent(
                 `最終更新: ${story.updatedAt}`,
             );
+
+            const links = within(rows[i]).getAllByRole('link');
+
+            await expect(links).toHaveLength(1);
+            await expect(links[0]).toHaveAttribute(
+                'href',
+                args.storyHref(story.id),
+            );
+            await expect(links[0].getBoundingClientRect().width).toBeCloseTo(
+                rows[i].getBoundingClientRect().width,
+                0,
+            );
         }
-        await expect(within(list).queryAllByRole('link')).toHaveLength(0);
 
         await userEvent.click(
             canvas.getByRole('button', { name: '新しい作品' }),

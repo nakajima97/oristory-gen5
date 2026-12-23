@@ -68,14 +68,45 @@ describe('作品一覧ページ', () => {
         expect(visits()).toEqual([{ url: '/logout', method: 'post' }]);
     });
 
-    test('作品の行はリンクにならない', () => {
+    test('各行が 1 つのリンクで、行き先はその作品の /stories/{id}', () => {
         render(<StoryIndex {...makeStoryIndexProps(threeStories)} />);
 
-        const list = screen.getByRole('list', { name: '作品' });
+        const rows = within(
+            screen.getByRole('list', { name: '作品' }),
+        ).getAllByRole('listitem');
 
-        expect(within(list).queryAllByRole('link')).toHaveLength(0);
-        expect(list.querySelectorAll('a')).toHaveLength(0);
+        expect(
+            rows.map((row) =>
+                within(row)
+                    .getAllByRole('link')
+                    .map((link) => link.getAttribute('href')),
+            ),
+        ).toEqual([['/stories/3'], ['/stories/1'], ['/stories/2']]);
     });
+
+    test.each(
+        threeStories.flatMap((story) => [
+            { id: story.id, target: 'タイトル', text: story.title },
+            {
+                id: story.id,
+                target: '最終更新',
+                text: `最終更新: ${story.updatedAt}`,
+            },
+        ]),
+    )(
+        'id が $id の作品の「$target」を押すと、その作品の /stories/{id} へ GET で移動する',
+        async ({ id, text }) => {
+            const visits = spyRouterVisits();
+            const user = userEvent.setup();
+            render(<StoryIndex {...makeStoryIndexProps(threeStories)} />);
+
+            await user.click(screen.getByText(text));
+
+            expect(visits()).toEqual([
+                { url: `/stories/${id}`, method: 'get' },
+            ]);
+        },
+    );
 
     test('タイトルは最大 2 行で省略され、title 属性で全文が見える', () => {
         const longTitle =

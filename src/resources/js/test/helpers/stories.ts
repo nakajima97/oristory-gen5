@@ -16,3 +16,15 @@ export function makeStoryIndexProps(
 ): App.Data.Story.StoryIndexPageData {
     return { stories };
 }
+
+export function makeStoryShowProps(
+    overrides: Partial<App.Data.Story.StoryDetailData> = {},
+): App.Data.Story.StoryShowPageData {
+    return {
+        story: {
+            title: '星降る街の記録',
+            updatedAt: '2026/12/20 18:05',
+            ...overrides,
+        },
+    };
+}

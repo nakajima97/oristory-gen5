@@ -1,12 +1,19 @@
+import { Link } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 
 type Props = {
     stories: App.Data.Story.StoryListItemData[];
+    storyHref: (id: number) => string;
     onCreate: () => void;
     onLogout: () => void;
 };
 
-export function StoryListPage({ stories, onCreate, onLogout }: Props) {
+export function StoryListPage({
+    stories,
+    storyHref,
+    onCreate,
+    onLogout,
+}: Props) {
     return (
         <div className="mx-auto flex min-h-svh w-full max-w-3xl flex-col gap-6 p-6 md:p-10">
             <header className="flex items-center justify-between gap-4">
@@ -28,22 +35,24 @@ export function StoryListPage({ stories, onCreate, onLogout }: Props) {
                 ) : (
                     <ul
                         aria-label="作品"
-                        className="divide-y rounded-xl border bg-card"
+                        className="divide-y overflow-hidden rounded-xl border bg-card"
                     >
                         {stories.map((story) => (
-                            <li
-                                key={story.id}
-                                className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-                            >
-                                <span
-                                    className="line-clamp-2 font-medium break-all"
-                                    title={story.title}
+                            <li key={story.id}>
+                                <Link
+                                    href={storyHref(story.id)}
+                                    className="flex flex-col gap-1 px-4 py-3 outline-none hover:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset sm:flex-row sm:items-center sm:justify-between sm:gap-4"
                                 >
-                                    {story.title}
-                                </span>
-                                <span className="shrink-0 text-sm text-muted-foreground">
-                                    最終更新: {story.updatedAt}
-                                </span>
+                                    <span
+                                        className="line-clamp-2 font-medium break-all"
+                                        title={story.title}
+                                    >
+                                        {story.title}
+                                    </span>
+                                    <span className="shrink-0 text-sm text-muted-foreground">
+                                        最終更新: {story.updatedAt}
+                                    </span>
+                                </Link>
                             </li>
                         ))}
                     </ul>
