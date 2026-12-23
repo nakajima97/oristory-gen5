@@ -2,7 +2,9 @@
 // 使い方: node .claude/gate.mjs (--issue <issue番号> | --spec-base <ref>) [--config <path>]
 // --issue は、spec/#<issue番号>/<番号> のうち一番大きい番号のタグを基準にする
 // dev は、作業ツリーの版ではなくタグの版のこのスクリプトを実行する（.claude/skills/dev/SKILL.md）
-// 終了コード: 0 = 合格 / 1 = 不合格 / 2 = 判定できない。2 は合格として扱わない
+// 終了コード: 0 = 合格 / 1 = 不合格 / 2 = 判定できない / 3 = 残りのコマンドの実行待ち。0 以外は合格として扱わない
+// 3 は、設定の standalone に当たるコマンド以外がすべて合格したとき。サンドボックスの除外は単独で実行したコマンドにしか当たらず、
+// ゲートの子プロセスからは Sail に届かないので、呼び出し元が 1 つずつ実行する。CI では standalone を使わず、すべてゲートが実行する
 // 差分は HEAD ではなく作業ツリー（未コミットの変更と追跡外のファイルを含む）と比べる。コミットしていない書き換えも見逃さないため
 // 設定は作業ツリーではなく基準（タグ）の版を読む。実装するエージェントが合否の物差しを書き換えても、判定が変わらないようにするため
 import { spawnSync } from "node:child_process";
@@ -83,7 +85,7 @@ export function parseConfig(raw) {
   } catch (e) {
     throw new GateError(`設定ファイルが JSON として読めない: ${e.message}`);
   }
-  assertKeys(config, ["specPatterns", "baseRef", "testNaming", "forbiddenPatterns", "checks", "always", "riskRules"], "設定");
+  assertKeys(config, ["specPatterns", "baseRef", "testNaming", "forbiddenPatterns", "checks", "standalone", "always", "riskRules"], "設定");
 
   // 空を許すと、保護対象がないまま合格になる
   assertStringArray(config.specPatterns, "specPatterns", { nonEmpty: true });
@@ -128,6 +130,12 @@ export function parseConfig(raw) {
     if (missing.length > 0) throw new GateError(`${where} に checks で定義していない名前がある: ${missing.join(", ")}`);
   };
 
+  const standalone = config.standalone ?? {};
+  assertKeys(standalone, Object.keys(config.checks), "standalone");
+  for (const [name, command] of Object.entries(standalone)) {
+    if (typeof command !== "string" || command.length === 0) throw new GateError(`standalone.${name} は空でないコマンドの文字列にする`);
+  }
+
   assertStringArray(config.always, "always", { nonEmpty: true });
   known(config.always, "always");
 
@@ -141,7 +149,7 @@ export function parseConfig(raw) {
     known(r.require, `${name}.require`);
   });
 
-  return { specPatterns: config.specPatterns, baseRef, testNaming, forbidden, checks: config.checks, always: config.always, riskRules };
+  return { specPatterns: config.specPatterns, baseRef, testNaming, forbidden, checks: config.checks, standalone, always: config.always, riskRules };
 }
 
 function resolveCommit(cwd, ref, hint) {
@@ -311,14 +319,19 @@ function tail(output) {
   return [`（先頭の ${lines.length - OUTPUT_TAIL_LINES} 行を省略）`, ...lines.slice(-OUTPUT_TAIL_LINES)].join("\n");
 }
 
-function runChecks(cwd, config, required, skipReason) {
+function runChecks(cwd, config, required, skipReason, ci) {
   const results = [];
   let failed = false;
   for (const name of required.names) {
-    const command = config.checks[name];
+    const standalone = !ci && Object.hasOwn(config.standalone, name);
+    const command = standalone ? config.standalone[name] : config.checks[name];
     const why = required.reasons[name] ? `（${required.reasons[name]} の変更で必須）` : "";
     if (failed || skipReason !== undefined) {
       results.push({ title: `${name}${why}`, ok: false, skipped: true, lines: [`\`${command}\``, `未実行（${skipReason ?? "前のコマンドが不合格のため"}）`] });
+      continue;
+    }
+    if (standalone) {
+      results.push({ title: `${name}${why}`, ok: false, pending: true, command, lines: [`\`${command}\``] });
       continue;
     }
     const r = spawnSync(command, { cwd, shell: true, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
@@ -343,7 +356,7 @@ export function readConfigAt(cwd, specRef) {
   return r.stdout;
 }
 
-export function runGate({ cwd, config, specRef }) {
+export function runGate({ cwd, config, specRef, ci = Boolean(process.env.CI) }) {
   const specCommit = resolveCommit(cwd, specRef, SPEC_REF_HINT);
   const baseRefCommit = resolveCommit(cwd, config.baseRef, "baseRef を確かめる（事前に git fetch が必要なことがある）");
   const baseCommit = git(cwd, ["merge-base", baseRefCommit, "HEAD"]).trim();
@@ -360,20 +373,33 @@ export function runGate({ cwd, config, specRef }) {
   const staticResults = [spec, checkTestNaming(cwd, baseCommit, config.testNaming), checkForbidden(cwd, baseCommit, config.forbidden)];
   const gateTouched = spec.touched.filter(isGatePath);
   const skipReason = gateTouched.length > 0 ? `合否の物差し（${gateTouched.join("・")}）が変更されているため` : undefined;
-  const commandResults = runChecks(cwd, config, requiredChecks(cwd, baseCommit, config), skipReason);
-  const ok = [...staticResults, ...commandResults].every((r) => r.ok);
-  return { ok, staticResults, commandResults };
+  const commandResults = runChecks(cwd, config, requiredChecks(cwd, baseCommit, config), skipReason, ci);
+  const results = [...staticResults, ...commandResults];
+  const ok = results.every((r) => r.ok);
+  const pending = !ok && results.every((r) => r.ok || r.pending);
+  return { ok, pending, staticResults, commandResults };
 }
 
-export function formatReport({ ok, staticResults, commandResults }) {
-  const mark = (r) => (r.skipped ? "未実行" : r.ok ? "合格" : "不合格");
-  const out = [`# ゲート: ${ok ? "合格" : "不合格"}`, ""];
+export function formatReport({ ok, pending, staticResults, commandResults }) {
+  const mark = (r) => (r.skipped ? "未実行" : r.pending ? "単独での実行待ち" : r.ok ? "合格" : "不合格");
+  const out = [`# ゲート: ${ok ? "合格" : pending ? "残りのコマンドの実行待ち" : "不合格"}`, ""];
   for (const r of staticResults) {
     out.push(`## ${r.title}: ${mark(r)}`, ...r.lines, "");
   }
   out.push("## コマンド", "");
   for (const r of commandResults) {
     out.push(`### ${r.title}: ${mark(r)}`, ...r.lines, "");
+  }
+  if (pending) {
+    out.push(
+      "## 残りのコマンド",
+      "まだ合格ではない。次のコマンドを、リポジトリのルートで 1 つずつ、書き換えずに単独で実行する（`cd`・`&&`・`|`・リダイレクトを付けない）。すべて終了コード 0 なら合格、1 つでも 0 以外なら不合格:",
+      "```",
+      ...commandResults.filter((r) => r.pending).map((r) => r.command),
+      "```",
+      "「Sail is not running」と出たら、不合格ではなく判定できない。人間に `scripts/sail up -d` を頼む",
+      "",
+    );
   }
   return out.join("\n").replace(/\n+$/, "\n");
 }
@@ -415,7 +441,7 @@ function main(argv) {
   const config = parseConfig(raw);
   const result = runGate({ cwd, config, specRef });
   process.stdout.write(formatReport(result));
-  return result.ok ? 0 : 1;
+  return result.ok ? 0 : result.pending ? 3 : 1;
 }
 
 const isMain = (() => {
