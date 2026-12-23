@@ -7,6 +7,8 @@ use App\Application\Story\CreateStoryInteractor;
 use App\Application\Story\CreateStoryUseCase;
 use App\Application\Story\ListStoriesInteractor;
 use App\Application\Story\ListStoriesUseCase;
+use App\Application\Story\ShowStoryInteractor;
+use App\Application\Story\ShowStoryUseCase;
 use App\Application\Story\StoryListQueryService;
 use App\Domain\Story\StoryRepository;
 use App\Infrastructure\Shared\LaravelTransactionExecutor;
@@ -28,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
         ListStoriesUseCase::class => ListStoriesInteractor::class,
         StoryListQueryService::class => EloquentStoryListQueryService::class,
         CreateStoryUseCase::class => CreateStoryInteractor::class,
+        ShowStoryUseCase::class => ShowStoryInteractor::class,
         StoryRepository::class => EloquentStoryRepository::class,
     ];
 
