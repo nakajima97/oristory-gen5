@@ -40,6 +40,18 @@ export const Default: Story = {
             await expect(rows[i]).toHaveTextContent(
                 `最終更新: ${story.updatedAt}`,
             );
+
+            const links = within(rows[i]).getAllByRole('link');
+
+            await expect(links).toHaveLength(1);
+            await expect(links[0]).toHaveAttribute(
+                'href',
+                args.storyHref(story.id),
+            );
+            await expect(links[0].getBoundingClientRect().width).toBeCloseTo(
+                rows[i].getBoundingClientRect().width,
+                0,
+            );
         }
 
         await userEvent.click(
