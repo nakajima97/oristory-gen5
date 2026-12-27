@@ -55,6 +55,15 @@
       ],
       "regex": "(\\bfrom\\s+|\\bimport\\s*\\(?\\s*)[\"'](msw(/[^\"']*)?|[^\"']*/(test/handlers|factories|db)(/[^\"']*)?)[\"']",
       "message": "単体テストでファクトリ・DB・API のモックを使わない。使うなら受け入れテスト（*.int.test.ts(x)）にする"
+    },
+    {
+      "paths": [
+        "src/resources/js/**/*.ts",
+        "src/resources/js/**/*.tsx",
+        "src/resources/views/**/*.blade.php"
+      ],
+      "regex": "-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|mauve|olive|mist|taupe)-(?:50|[1-9]00|950)\\b|(?<!href=)(?<!href=\\{)['\\\"`\\[_:]#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\\b|\\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\\(",
+      "message": "色を直接書かない。src/resources/css/app.css に定義した色（text-destructive など）を使い、なければ app.css に追加する"
     }
   ],
   "checks": {
