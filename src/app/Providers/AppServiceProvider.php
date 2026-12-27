@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Application\Era\SaveEraInteractor;
+use App\Application\Era\SaveEraUseCase;
+use App\Application\Era\ShowEraInteractor;
+use App\Application\Era\ShowEraUseCase;
 use App\Application\Shared\TransactionExecutor;
 use App\Application\Story\CreateStoryInteractor;
 use App\Application\Story\CreateStoryUseCase;
@@ -14,9 +18,11 @@ use App\Application\Theme\SaveThemeInteractor;
 use App\Application\Theme\SaveThemeUseCase;
 use App\Application\Theme\ShowThemeInteractor;
 use App\Application\Theme\ShowThemeUseCase;
+use App\Domain\Era\EraRepository;
 use App\Domain\Story\StoryPublicIdGenerator;
 use App\Domain\Story\StoryRepository;
 use App\Domain\Theme\ThemeRepository;
+use App\Infrastructure\Era\EloquentEraRepository;
 use App\Infrastructure\Shared\LaravelTransactionExecutor;
 use App\Infrastructure\Story\EloquentStoryListQueryService;
 use App\Infrastructure\Story\EloquentStoryRepository;
@@ -44,6 +50,9 @@ class AppServiceProvider extends ServiceProvider
         ShowThemeUseCase::class => ShowThemeInteractor::class,
         SaveThemeUseCase::class => SaveThemeInteractor::class,
         ThemeRepository::class => EloquentThemeRepository::class,
+        ShowEraUseCase::class => ShowEraInteractor::class,
+        SaveEraUseCase::class => SaveEraInteractor::class,
+        EraRepository::class => EloquentEraRepository::class,
     ];
 
     /**

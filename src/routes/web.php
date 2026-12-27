@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Era\EraShowController;
+use App\Http\Controllers\Era\EraUpdateController;
 use App\Http\Controllers\Story\StoryIndexController;
 use App\Http\Controllers\Story\StoryShowController;
 use App\Http\Controllers\Story\StoryStoreController;
@@ -15,4 +17,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/stories/{story}', StoryShowController::class)->name('stories.show');
     Route::get('/stories/{story}/theme', ThemeShowController::class)->name('stories.theme.show');
     Route::put('/stories/{story}/theme', ThemeUpdateController::class)->name('stories.theme.update');
+    Route::get('/stories/{story}/era', EraShowController::class)->name('stories.era.show');
+    Route::put('/stories/{story}/era', EraUpdateController::class)->name('stories.era.update');
 });
