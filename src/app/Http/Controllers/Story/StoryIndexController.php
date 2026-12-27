@@ -26,7 +26,7 @@ class StoryIndexController extends Controller
         $page = new StoryIndexPageData(
             stories: array_map(
                 fn (StoryListItemOutput $output): StoryListItemData => new StoryListItemData(
-                    id: $output->id,
+                    publicId: $output->publicId,
                     title: $output->title,
                     updatedAt: $output->updatedAt->setTimezone($timezone)->format('Y/m/d H:i'),
                 ),

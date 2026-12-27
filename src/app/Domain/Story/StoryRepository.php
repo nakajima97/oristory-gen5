@@ -6,5 +6,5 @@ interface StoryRepository
 {
     public function add(NewStory $story): void;
 
-    public function find(int $id): ?Story;
+    public function findByPublicId(StoryPublicId $publicId): ?Story;
 }

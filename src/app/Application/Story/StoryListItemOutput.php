@@ -7,7 +7,7 @@ use DateTimeImmutable;
 readonly class StoryListItemOutput
 {
     public function __construct(
-        public int $id,
+        public string $publicId,
         public string $title,
         public DateTimeImmutable $updatedAt,
     ) {}

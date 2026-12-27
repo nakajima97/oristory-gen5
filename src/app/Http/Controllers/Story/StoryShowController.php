@@ -18,13 +18,9 @@ class StoryShowController extends Controller
 
     public function __invoke(Request $request, ShowStoryUseCase $showStory, string $story): Response
     {
-        // ルートの制約で弾くと auth より先に 404 になり、未ログインでもログイン画面へ移動しなくなる
-        $storyId = filter_var($story, FILTER_VALIDATE_INT);
-        abort_if($storyId === false, 404);
-
         $output = $showStory->execute(new ShowStoryInput(
             userId: (int) $request->user()?->getAuthIdentifier(),
-            storyId: $storyId,
+            publicId: $story,
         ));
 
         $page = new StoryShowPageData(

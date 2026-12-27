@@ -4,6 +4,7 @@ namespace App\Infrastructure\Story;
 
 use App\Domain\Story\NewStory;
 use App\Domain\Story\Story as StoryEntity;
+use App\Domain\Story\StoryPublicId;
 use App\Domain\Story\StoryRepository;
 use App\Models\Story;
 use DateTimeImmutable;
@@ -13,14 +14,15 @@ class EloquentStoryRepository implements StoryRepository
     public function add(NewStory $story): void
     {
         Story::query()->create([
+            'public_id' => $story->publicId->value,
             'user_id' => $story->ownerId,
             'title' => $story->title,
         ]);
     }
 
-    public function find(int $id): ?StoryEntity
+    public function findByPublicId(StoryPublicId $publicId): ?StoryEntity
     {
-        $story = Story::query()->find($id);
+        $story = Story::query()->where('public_id', $publicId->value)->first();
 
         if ($story === null) {
             return null;

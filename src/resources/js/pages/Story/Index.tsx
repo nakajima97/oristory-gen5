@@ -31,7 +31,7 @@ export default function StoryIndex({
             <Head title="作品一覧" />
             <StoryListPage
                 stories={stories}
-                storyHref={(id) => show.url(id)}
+                storyHref={(publicId) => show.url(publicId)}
                 onCreate={() => handleCreateOpenChange(true)}
                 onLogout={() => router.post(logout.url())}
             />

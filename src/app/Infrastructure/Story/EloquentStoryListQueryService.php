@@ -15,9 +15,9 @@ class EloquentStoryListQueryService implements StoryListQueryService
             ->where('user_id', $userId)
             ->orderByDesc('updated_at')
             ->orderByDesc('id')
-            ->get(['id', 'title', 'updated_at'])
+            ->get(['public_id', 'title', 'updated_at'])
             ->map(fn (Story $story): StoryListItemOutput => new StoryListItemOutput(
-                id: $story->id,
+                publicId: $story->public_id,
                 title: $story->title,
                 updatedAt: DateTimeImmutable::createFromInterface($story->updated_at ?? $story->freshTimestamp()),
             ))
