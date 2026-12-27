@@ -10,12 +10,18 @@ use App\Application\Story\ListStoriesUseCase;
 use App\Application\Story\ShowStoryInteractor;
 use App\Application\Story\ShowStoryUseCase;
 use App\Application\Story\StoryListQueryService;
+use App\Application\Theme\SaveThemeInteractor;
+use App\Application\Theme\SaveThemeUseCase;
+use App\Application\Theme\ShowThemeInteractor;
+use App\Application\Theme\ShowThemeUseCase;
 use App\Domain\Story\StoryPublicIdGenerator;
 use App\Domain\Story\StoryRepository;
+use App\Domain\Theme\ThemeRepository;
 use App\Infrastructure\Shared\LaravelTransactionExecutor;
 use App\Infrastructure\Story\EloquentStoryListQueryService;
 use App\Infrastructure\Story\EloquentStoryRepository;
 use App\Infrastructure\Story\RandomStoryPublicIdGenerator;
+use App\Infrastructure\Theme\EloquentThemeRepository;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -35,6 +41,9 @@ class AppServiceProvider extends ServiceProvider
         ShowStoryUseCase::class => ShowStoryInteractor::class,
         StoryRepository::class => EloquentStoryRepository::class,
         StoryPublicIdGenerator::class => RandomStoryPublicIdGenerator::class,
+        ShowThemeUseCase::class => ShowThemeInteractor::class,
+        SaveThemeUseCase::class => SaveThemeInteractor::class,
+        ThemeRepository::class => EloquentThemeRepository::class,
     ];
 
     /**

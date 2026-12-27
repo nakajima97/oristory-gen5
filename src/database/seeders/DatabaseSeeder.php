@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Database\Factories\StoryFactory;
+use Database\Factories\ThemeFactory;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -23,6 +24,9 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
         ]);
 
-        StoryFactory::new()->count(5)->create(['user_id' => $user->id]);
+        ThemeFactory::new()->count(4)->create([
+            'story_id' => StoryFactory::new()->state(['user_id' => $user->id]),
+        ]);
+        StoryFactory::new()->create(['user_id' => $user->id]);
     }
 }

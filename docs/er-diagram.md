@@ -37,15 +37,25 @@ erDiagram
     timestamp created_at "nullable"
     timestamp updated_at "nullable"
   }
+  themes {
+    bigint id PK
+    bigint story_id FK,UK "stories.id, ON DELETE CASCADE"
+    string summary "nullable"
+    text description "nullable"
+    timestamp created_at "nullable"
+    timestamp updated_at "nullable"
+  }
 
   users |o--o{ sessions : "has"
   users ||--o{ stories : "owns"
+  stories ||--o| themes : "has"
 ```
 
 - `sessions.user_id` は外部キー制約を持たない論理的な参照。
 - `password_reset_tokens.email` は `users.email` に対応するが、外部キー制約はない。
 - `stories` は作品。`(user_id, updated_at)` の複合インデックスがあり、外部キー `user_id` のインデックスを兼ねる。ユーザーを削除すると、その作品も削除される。
 - `stories.public_id` は URL とブラウザに渡すデータで作品を指すためのランダムな値。主キーの `id` はサーバーの外に出さない。
+- `themes` は作品のテーマ。`summary` は一言でのまとめ、`description` は詳しい説明で、未記入の項目は `null`。`story_id` のユニーク制約で、1 作品に最大 1 行になる。作品を削除すると、そのテーマも削除される。
 
 ## フレームワーク管理テーブル
 

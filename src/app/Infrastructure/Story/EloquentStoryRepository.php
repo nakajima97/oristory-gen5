@@ -35,4 +35,9 @@ class EloquentStoryRepository implements StoryRepository
             updatedAt: DateTimeImmutable::createFromInterface($story->updated_at ?? $story->freshTimestamp()),
         );
     }
+
+    public function touch(int $id): void
+    {
+        Story::query()->whereKey($id)->touch();
+    }
 }

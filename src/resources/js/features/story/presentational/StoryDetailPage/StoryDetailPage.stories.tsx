@@ -6,7 +6,11 @@ const meta = {
     title: 'Story/StoryDetailPage',
     component: StoryDetailPage,
     args: {
-        story: { title: '星降る街の記録', updatedAt: '2026/12/20 18:05' },
+        story: {
+            publicId: 'q7RkZ2mWc9TbX4LpVn8Ys',
+            title: '星降る街の記録',
+            updatedAt: '2026/12/20 18:05',
+        },
         storiesHref: '/stories',
         navItems: [],
     },
@@ -66,7 +70,11 @@ export const Default: Story = {
 
 export const LongTitle: Story = {
     args: {
-        story: { title: 'あ'.repeat(100), updatedAt: '2026/12/20 18:05' },
+        story: {
+            publicId: 'q7RkZ2mWc9TbX4LpVn8Ys',
+            title: 'あ'.repeat(100),
+            updatedAt: '2026/12/20 18:05',
+        },
     },
     play: async ({ args, canvasElement }) => {
         await expectFullTitle(canvasElement, args.story.title);
@@ -75,7 +83,11 @@ export const LongTitle: Story = {
 
 export const LongUnbrokenTitle: Story = {
     args: {
-        story: { title: 'W'.repeat(100), updatedAt: '2026/12/20 18:05' },
+        story: {
+            publicId: 'q7RkZ2mWc9TbX4LpVn8Ys',
+            title: 'W'.repeat(100),
+            updatedAt: '2026/12/20 18:05',
+        },
     },
     play: async ({ args, canvasElement }) => {
         await expectFullTitle(canvasElement, args.story.title);
@@ -83,9 +95,16 @@ export const LongUnbrokenTitle: Story = {
 };
 
 const navItems = [
-    { label: 'テーマ', href: '/stories/1/theme', current: false },
-    { label: '登場人物', href: '/stories/1/characters', current: false },
-    { label: '構成', href: '/stories/1/structure', current: false },
+    {
+        label: '作品詳細',
+        href: '/stories/q7RkZ2mWc9TbX4LpVn8Ys',
+        current: true,
+    },
+    {
+        label: 'テーマ',
+        href: '/stories/q7RkZ2mWc9TbX4LpVn8Ys/theme',
+        current: false,
+    },
 ];
 
 export const WithNavItems: Story = {
@@ -106,7 +125,11 @@ export const WithNavItems: Story = {
 
 export const LongTitleWithNavItems: Story = {
     args: {
-        story: { title: 'W'.repeat(100), updatedAt: '2026/12/20 18:05' },
+        story: {
+            publicId: 'q7RkZ2mWc9TbX4LpVn8Ys',
+            title: 'W'.repeat(100),
+            updatedAt: '2026/12/20 18:05',
+        },
         navItems,
     },
     play: async ({ args, canvasElement }) => {

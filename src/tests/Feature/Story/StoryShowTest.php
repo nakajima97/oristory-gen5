@@ -49,7 +49,7 @@ test('自分の作品を開くと Story/Show が描画され、URL の公開 ID 
     }
 });
 
-test('story は title・updatedAt だけを持ち、updatedAt は Asia/Tokyo の YYYY/MM/DD HH:mm', function () {
+test('story は id・title・updatedAt だけを持ち、updatedAt は Asia/Tokyo の YYYY/MM/DD HH:mm', function () {
     $user = User::factory()->create();
     $story = createStoryOwnedBy($user, '星降る街の記録');
 
@@ -58,6 +58,7 @@ test('story は title・updatedAt だけを持ち、updatedAt は Asia/Tokyo の
     $response->assertOk();
     $response->assertInertia(fn (Assert $page) => $page
         ->has('story', fn (Assert $props) => $props
+            ->where('id', $story->id)
             ->where('title', '星降る街の記録')
             ->where('updatedAt', '2026/12/20 18:05')
         )

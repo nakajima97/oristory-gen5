@@ -22,6 +22,7 @@ export function makeStoryShowProps(
 ): App.Data.Story.StoryShowPageData {
     return {
         story: {
+            id: 1,
             title: '星降る街の記録',
             updatedAt: '2026/12/20 18:05',
             ...overrides,
