@@ -86,8 +86,16 @@ describe('テーマページの表示', () => {
                 current: link.getAttribute('aria-current'),
             })),
         ).toEqual([
-            { label: '作品詳細', href: '/stories/1', current: null },
-            { label: 'テーマ', href: '/stories/1/theme', current: 'page' },
+            {
+                label: '作品詳細',
+                href: '/stories/q7RkZ2mWc9TbX4LpVn8Ys',
+                current: null,
+            },
+            {
+                label: 'テーマ',
+                href: '/stories/q7RkZ2mWc9TbX4LpVn8Ys/theme',
+                current: 'page',
+            },
         ]);
     });
 
@@ -101,7 +109,7 @@ describe('テーマページの表示', () => {
 });
 
 describe('テーマの保存', () => {
-    test('「保存」を押すと、入力した値が空白を削らずにそのまま /stories/1/theme へ PUT される', async () => {
+    test('「保存」を押すと、入力した値が空白を削らずにそのまま /stories/{公開 ID}/theme へ PUT される', async () => {
         const visits = controlRouterVisits();
         const user = userEvent.setup();
         render(<ThemeShow {...makeEmptyThemeShowProps()} />);
@@ -112,7 +120,7 @@ describe('テーマの保存', () => {
 
         expect(visits.sent()).toEqual([
             {
-                url: '/stories/1/theme',
+                url: '/stories/q7RkZ2mWc9TbX4LpVn8Ys/theme',
                 method: 'put',
                 data: {
                     summary: '　 語り継ぐこと ',
@@ -133,7 +141,7 @@ describe('テーマの保存', () => {
 
         expect(visits.sent()).toEqual([
             {
-                url: '/stories/1/theme',
+                url: '/stories/q7RkZ2mWc9TbX4LpVn8Ys/theme',
                 method: 'put',
                 data: { summary: '', description: '' },
             },
@@ -149,7 +157,7 @@ describe('テーマの保存', () => {
 
         expect(visits.sent()).toHaveLength(1);
         expect(visits.sent()[0]).toMatchObject({
-            url: '/stories/1/theme',
+            url: '/stories/q7RkZ2mWc9TbX4LpVn8Ys/theme',
             method: 'put',
         });
     });
@@ -164,7 +172,7 @@ describe('テーマの保存', () => {
 
         expect(visits.sent()).toEqual([
             {
-                url: '/stories/1/theme',
+                url: '/stories/q7RkZ2mWc9TbX4LpVn8Ys/theme',
                 method: 'put',
                 data: {
                     summary: '待つこと',

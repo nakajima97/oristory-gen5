@@ -6,6 +6,6 @@ readonly class ShowThemeInput
 {
     public function __construct(
         public int $userId,
-        public int $storyId,
+        public string $storyPublicId,
     ) {}
 }

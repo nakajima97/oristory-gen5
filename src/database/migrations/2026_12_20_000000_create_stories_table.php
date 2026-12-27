@@ -10,6 +10,7 @@ return new class extends Migration
     {
         Schema::create('stories', function (Blueprint $table) {
             $table->id();
+            $table->char('public_id', 21)->charset('ascii')->collation('ascii_bin')->unique();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('title');
             $table->timestamps();

@@ -7,7 +7,7 @@ const meta = {
     component: StoryDetailPage,
     args: {
         story: {
-            id: 1,
+            publicId: 'q7RkZ2mWc9TbX4LpVn8Ys',
             title: '星降る街の記録',
             updatedAt: '2026/12/20 18:05',
         },
@@ -71,7 +71,7 @@ export const Default: Story = {
 export const LongTitle: Story = {
     args: {
         story: {
-            id: 1,
+            publicId: 'q7RkZ2mWc9TbX4LpVn8Ys',
             title: 'あ'.repeat(100),
             updatedAt: '2026/12/20 18:05',
         },
@@ -84,7 +84,7 @@ export const LongTitle: Story = {
 export const LongUnbrokenTitle: Story = {
     args: {
         story: {
-            id: 1,
+            publicId: 'q7RkZ2mWc9TbX4LpVn8Ys',
             title: 'W'.repeat(100),
             updatedAt: '2026/12/20 18:05',
         },
@@ -95,9 +95,21 @@ export const LongUnbrokenTitle: Story = {
 };
 
 const navItems = [
-    { label: '作品詳細', href: '/stories/1', current: true },
-    { label: 'テーマ', href: '/stories/1/theme', current: false },
-    { label: '時代背景', href: '/stories/1/era', current: false },
+    {
+        label: '作品詳細',
+        href: '/stories/q7RkZ2mWc9TbX4LpVn8Ys',
+        current: true,
+    },
+    {
+        label: 'テーマ',
+        href: '/stories/q7RkZ2mWc9TbX4LpVn8Ys/theme',
+        current: false,
+    },
+    {
+        label: '時代背景',
+        href: '/stories/q7RkZ2mWc9TbX4LpVn8Ys/era',
+        current: false,
+    },
 ];
 
 export const WithNavItems: Story = {
@@ -119,7 +131,7 @@ export const WithNavItems: Story = {
 export const LongTitleWithNavItems: Story = {
     args: {
         story: {
-            id: 1,
+            publicId: 'q7RkZ2mWc9TbX4LpVn8Ys',
             title: 'W'.repeat(100),
             updatedAt: '2026/12/20 18:05',
         },

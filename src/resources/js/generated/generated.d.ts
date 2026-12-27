@@ -15,7 +15,7 @@ title: string,
 }
 namespace Story {
 export type StoryDetailData = {
-id: number,
+publicId: string,
 title: string,
 updatedAt: string,
 };
@@ -23,7 +23,7 @@ export type StoryIndexPageData = {
 stories: App.Data.Story.StoryListItemData[],
 };
 export type StoryListItemData = {
-id: number,
+publicId: string,
 title: string,
 updatedAt: string,
 };
@@ -41,7 +41,7 @@ story: App.Data.Theme.ThemeStoryData,
 theme: App.Data.Theme.ThemeData,
 };
 export type ThemeStoryData = {
-id: number,
+publicId: string,
 title: string,
 };
 }

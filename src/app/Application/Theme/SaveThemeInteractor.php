@@ -5,6 +5,7 @@ namespace App\Application\Theme;
 use App\Application\Shared\TransactionExecutor;
 use App\Domain\Story\StoryNotFoundException;
 use App\Domain\Story\StoryPolicy;
+use App\Domain\Story\StoryPublicId;
 use App\Domain\Story\StoryRepository;
 use App\Domain\Theme\Theme;
 use App\Domain\Theme\ThemeRepository;
@@ -20,7 +21,8 @@ class SaveThemeInteractor implements SaveThemeUseCase
 
     public function execute(SaveThemeInput $input): void
     {
-        $story = $this->stories->find($input->storyId);
+        $publicId = StoryPublicId::tryFrom($input->storyPublicId);
+        $story = $publicId === null ? null : $this->stories->findByPublicId($publicId);
 
         if ($story === null || ! $this->policy->canEdit($story, $input->userId)) {
             throw new StoryNotFoundException;

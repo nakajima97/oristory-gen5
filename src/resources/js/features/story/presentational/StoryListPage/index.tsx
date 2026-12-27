@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 
 type Props = {
     stories: App.Data.Story.StoryListItemData[];
-    storyHref: (id: number) => string;
+    storyHref: (publicId: string) => string;
     onCreate: () => void;
     onLogout: () => void;
 };
@@ -38,9 +38,9 @@ export function StoryListPage({
                         className="divide-y overflow-hidden rounded-xl border bg-card"
                     >
                         {stories.map((story) => (
-                            <li key={story.id}>
+                            <li key={story.publicId}>
                                 <Link
-                                    href={storyHref(story.id)}
+                                    href={storyHref(story.publicId)}
                                     className="flex flex-col gap-1 px-4 py-3 outline-none hover:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset sm:flex-row sm:items-center sm:justify-between sm:gap-4"
                                 >
                                     <span
