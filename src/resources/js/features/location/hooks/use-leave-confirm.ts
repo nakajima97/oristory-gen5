@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
+import { interceptPopState } from '@/features/location/browser/popstate-interceptor';
 
 type PendingLeave = { type: 'visit'; url: string } | { type: 'history' };
 
@@ -51,15 +52,12 @@ export function useLeaveConfirm(hasUnsavedChanges: boolean): LeaveConfirm {
             }
         };
 
-        // Inertia も window の popstate でページを切り替える。先に受け取って止めるため、capture で登録する
-        window.addEventListener('popstate', handlePopState, { capture: true });
+        const removePopStateInterceptor = interceptPopState(handlePopState);
         window.addEventListener('beforeunload', handleBeforeUnload);
 
         return () => {
             removeBeforeListener();
-            window.removeEventListener('popstate', handlePopState, {
-                capture: true,
-            });
+            removePopStateInterceptor();
             window.removeEventListener('beforeunload', handleBeforeUnload);
         };
     }, [hasUnsavedChanges]);
