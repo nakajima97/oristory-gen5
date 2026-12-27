@@ -52,7 +52,8 @@
       "git *",
       "gh *",
       "scripts/sail *",
-      "./vendor/bin/sail *"
+      "./vendor/bin/sail *",
+      "node .claude/merge-pr.mjs *"
     ]
   }
 }
