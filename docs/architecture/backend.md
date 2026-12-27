@@ -14,7 +14,7 @@ Presentation / Application / Domain / Infrastructure の 4 層に分ける。層
 │   │   ├── Middleware/
 │   │   └── Requests/               # バリデーションと、Input への変換（toInput()）
 │   │       └── FeatureName/        # 例: Story/
-│   ├── Data/                       # Presentation。ページの props の形（laravel-data）。TS の型の生成元
+│   ├── Data/                       # [仕様: API 契約] Presentation。ページの props の形（laravel-data）。TS の型の生成元
 │   │   └── FeatureName/
 │   ├── Console/                    # Presentation。Artisan コマンド
 │   ├── Application/                # Application
@@ -46,7 +46,7 @@ Presentation / Application / Domain / Infrastructure の 4 層に分ける。層
 ├── resources/
 │   ├── js/                         # フロントエンド（React + Inertia.js）
 │   │   └── generated/
-│   │       └── generated.d.ts      # [仕様: API 契約] app/Data から生成した TS の型（php artisan typescript:transform で生成。編集しない）
+│   │       └── generated.d.ts      # app/Data から生成した TS の型（php artisan typescript:transform で生成。編集しない）
 │   └── views/
 │       └── app.blade.php           # Inertia.js エントリーポイント
 ├── database/

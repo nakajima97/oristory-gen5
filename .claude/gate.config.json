@@ -12,8 +12,7 @@
     "src/resources/js/test/setup.ts",
     "src/.storybook/",
     "src/database/migrations/",
-    "docs/er-diagram.md",
-    "src/resources/js/generated/generated.d.ts",
+    "src/app/Data/",
     "src/tests/Feature/",
     "src/vite.config.ts"
   ],

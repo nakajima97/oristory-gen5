@@ -29,7 +29,7 @@ resources/
     ├── hooks/  lib/  utils/             # 実装。feature をまたいで共有するもの
     ├── types/                           # 実装。手で書く型（props の型は generated/ を使う）
     ├── generated/
-    │   └── generated.d.ts               # [仕様: API 契約] app/Data から生成した props の型（編集しない）
+    │   └── generated.d.ts               # app/Data から生成した props の型（編集しない）
     ├── stories/                         # [仕様: 画面] デザイントークン
     └── test/
         ├── setup.ts                     # [仕様: テストの設定]
@@ -45,10 +45,11 @@ resources/
 | 役割 | 置き場所 |
 |---|---|
 | 画面 | `**/presentational/`、`resources/js/components/ui/`、`resources/css/`、`resources/js/stories/` |
-| API 契約 | `resources/js/generated/generated.d.ts`（生成元は backend.md の `app/Data/`） |
+| API 契約 | `app/Data/`（backend.md を参照）。`resources/js/generated/generated.d.ts` はここから生成するので、仕様として保護しない |
 | 受け入れテスト | `**/*.int.test.tsx`（ページの結合テストは `resources/js/test/pages/`） |
 | テストデータ | `resources/js/test/helpers/` |
 | オラクル | なし |
 | テストの設定 | `vite.config.ts`（`test` のブロック。Vite+ は `vitest.config.ts` を勧めていない）、`resources/js/test/setup.ts`、`.storybook/` |
 
+- 作品内ナビの全項目や並び順を、ページの stories と結合テストに書かない。ページを足す issue がすべて同じ仕様のファイルを変えることになり、並行して進められなくなるため。stories には自分のページとダミーの項目を渡し、結合テストは自分のページの項目があり、それだけが今いるページになることを確かめる
 - 単体テスト（`*.unit.test.ts(x)`）は純粋関数だけに書く。ファクトリ・DB・API のモックを使うテストは受け入れテストにする

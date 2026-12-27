@@ -63,7 +63,7 @@ describe('時代背景ページの表示', () => {
         expect(descriptionInput()).toHaveValue('');
     });
 
-    test('作品内ナビに「作品詳細」「テーマ」「時代背景」の順で並び、「時代背景」が今いるページになる', () => {
+    test('作品内ナビに「時代背景」があり、「時代背景」だけが今いるページになる', () => {
         render(<EraShow {...makeEraShowProps()} />);
 
         const links = within(
@@ -71,23 +71,19 @@ describe('時代背景ページの表示', () => {
         ).getAllByRole('link');
 
         expect(
-            links.map((link) => ({
-                label: link.textContent,
-                href: link.getAttribute('href'),
-                current: link.getAttribute('aria-current'),
-            })),
+            links
+                .filter((link) => link.hasAttribute('aria-current'))
+                .map((link) => ({
+                    label: link.textContent,
+                    href: link.getAttribute('href'),
+                    current: link.getAttribute('aria-current'),
+                })),
         ).toEqual([
             {
-                label: '作品詳細',
-                href: '/stories/q7RkZ2mWc9TbX4LpVn8Ys',
-                current: null,
+                label: '時代背景',
+                href: eraPath,
+                current: 'page',
             },
-            {
-                label: 'テーマ',
-                href: '/stories/q7RkZ2mWc9TbX4LpVn8Ys/theme',
-                current: null,
-            },
-            { label: '時代背景', href: eraPath, current: 'page' },
         ]);
     });
 
