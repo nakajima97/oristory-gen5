@@ -72,7 +72,7 @@ describe('テーマページの表示', () => {
         expect(descriptionInput()).toHaveValue('');
     });
 
-    test('作品内ナビに「作品詳細」「テーマ」の順で並び、「テーマ」が今いるページになる', () => {
+    test('作品内ナビに「作品詳細」「テーマ」「時代背景」の順で並び、「テーマ」が今いるページになる', () => {
         render(<ThemeShow {...makeThemeShowProps()} />);
 
         const links = within(
@@ -95,6 +95,11 @@ describe('テーマページの表示', () => {
                 label: 'テーマ',
                 href: '/stories/q7RkZ2mWc9TbX4LpVn8Ys/theme',
                 current: 'page',
+            },
+            {
+                label: '時代背景',
+                href: '/stories/q7RkZ2mWc9TbX4LpVn8Ys/era',
+                current: null,
             },
         ]);
     });

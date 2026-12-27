@@ -19,6 +19,11 @@ const meta = {
                 href: '/stories/q7RkZ2mWc9TbX4LpVn8Ys/theme',
                 current: true,
             },
+            {
+                label: '時代背景',
+                href: '/stories/q7RkZ2mWc9TbX4LpVn8Ys/era',
+                current: false,
+            },
         ],
         summary: '',
         onSummaryChange: fn(),

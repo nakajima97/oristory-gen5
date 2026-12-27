@@ -1,5 +1,18 @@
 declare namespace App {
 namespace Data {
+namespace Era {
+export type EraData = {
+description: string | null,
+};
+export type EraShowPageData = {
+story: App.Data.Era.EraStoryData,
+era: App.Data.Era.EraData,
+};
+export type EraStoryData = {
+publicId: string,
+title: string,
+};
+}
 namespace Story {
 export type StoryDetailData = {
 publicId: string,

@@ -66,7 +66,7 @@ describe('作品詳細ページ', () => {
         expect(visits()).toEqual([{ url: '/stories', method: 'get' }]);
     });
 
-    test('作品内ナビに「作品詳細」「テーマ」の順で並び、「作品詳細」が今いるページになる', () => {
+    test('作品内ナビに「作品詳細」「テーマ」「時代背景」の順で並び、「作品詳細」が今いるページになる', () => {
         render(
             <StoryShow
                 {...makeStoryShowProps({ publicId: 'B3hNfJ6sUe1GdKw5QaMx0' })}
@@ -92,6 +92,11 @@ describe('作品詳細ページ', () => {
             {
                 label: 'テーマ',
                 href: '/stories/B3hNfJ6sUe1GdKw5QaMx0/theme',
+                current: null,
+            },
+            {
+                label: '時代背景',
+                href: '/stories/B3hNfJ6sUe1GdKw5QaMx0/era',
                 current: null,
             },
         ]);

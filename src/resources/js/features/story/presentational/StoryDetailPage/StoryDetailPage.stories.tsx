@@ -105,6 +105,11 @@ const navItems = [
         href: '/stories/q7RkZ2mWc9TbX4LpVn8Ys/theme',
         current: false,
     },
+    {
+        label: '時代背景',
+        href: '/stories/q7RkZ2mWc9TbX4LpVn8Ys/era',
+        current: false,
+    },
 ];
 
 export const WithNavItems: Story = {
