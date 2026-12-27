@@ -9,7 +9,7 @@ export type StoryIndexPageData = {
 stories: App.Data.Story.StoryListItemData[],
 };
 export type StoryListItemData = {
-id: number,
+publicId: string,
 title: string,
 updatedAt: string,
 };
