@@ -67,7 +67,11 @@ describe('作品詳細ページ', () => {
     });
 
     test('作品内ナビに「作品詳細」「テーマ」の順で並び、「作品詳細」が今いるページになる', () => {
-        render(<StoryShow {...makeStoryShowProps({ id: 7 })} />);
+        render(
+            <StoryShow
+                {...makeStoryShowProps({ publicId: 'B3hNfJ6sUe1GdKw5QaMx0' })}
+            />,
+        );
 
         const links = within(
             screen.getByRole('navigation', { name: '作品内ナビ' }),
@@ -80,8 +84,16 @@ describe('作品詳細ページ', () => {
                 current: link.getAttribute('aria-current'),
             })),
         ).toEqual([
-            { label: '作品詳細', href: '/stories/7', current: 'page' },
-            { label: 'テーマ', href: '/stories/7/theme', current: null },
+            {
+                label: '作品詳細',
+                href: '/stories/B3hNfJ6sUe1GdKw5QaMx0',
+                current: 'page',
+            },
+            {
+                label: 'テーマ',
+                href: '/stories/B3hNfJ6sUe1GdKw5QaMx0/theme',
+                current: null,
+            },
         ]);
     });
 });

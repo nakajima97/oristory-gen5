@@ -4,6 +4,7 @@ use App\Models\User;
 use Database\Factories\StoryFactory;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -154,4 +155,61 @@ test('作った後に作品一覧を開くと、作った作品が先頭に出�
         ->has('stories', 2)
         ->where('stories.0.title', '星降る街の記録')
     );
+});
+
+test('作った作品には、半角英数字 21 文字の公開 ID が付く', function () {
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user)
+        ->from('/stories')
+        ->post('/stories', ['title' => '星降る街の記録']);
+
+    $response->assertRedirect('/stories');
+    $this->assertDatabaseCount('stories', 1);
+    expect(DB::table('stories')->value('public_id'))->toMatch('/\A[A-Za-z0-9]{21}\z/');
+});
+
+test('公開 ID は Str::random(21) が返した値そのもの', function () {
+    $user = User::factory()->create();
+    // セッション ID なども Str::random で作られるので、21 文字のときだけ決まった値を返す
+    Str::createRandomStringsUsing(
+        fn (int $length): string => $length === 21 ? 'q7RkZ2mWc9TbX4LpVn8Ys' : str_repeat('x', $length),
+    );
+
+    $response = $this->actingAs($user)
+        ->from('/stories')
+        ->post('/stories', ['title' => '星降る街の記録']);
+
+    $response->assertRedirect('/stories');
+    expect(DB::table('stories')->pluck('public_id')->all())->toBe(['q7RkZ2mWc9TbX4LpVn8Ys']);
+});
+
+test('同じユーザーが同じタイトルで 2 件作っても、公開 ID は別になる', function () {
+    $user = User::factory()->create();
+
+    foreach (range(1, 2) as $_) {
+        $this->actingAs($user)
+            ->from('/stories')
+            ->post('/stories', ['title' => '星降る街の記録'])
+            ->assertRedirect('/stories');
+    }
+
+    $publicIds = DB::table('stories')->where('title', '星降る街の記録')->pluck('public_id');
+    expect($publicIds)->toHaveCount(2);
+    expect($publicIds->unique())->toHaveCount(2);
+});
+
+test('リクエストの public_id は無視され、サーバーが生成した公開 ID になる', function () {
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user)
+        ->from('/stories')
+        ->post('/stories', ['title' => '星降る街の記録', 'public_id' => 'B3hNfJ6sUe1GdKw5QaMx0']);
+
+    $response->assertRedirect('/stories');
+    $response->assertSessionHasNoErrors();
+    $this->assertDatabaseCount('stories', 1);
+    expect(DB::table('stories')->value('public_id'))
+        ->toMatch('/\A[A-Za-z0-9]{21}\z/')
+        ->not->toBe('B3hNfJ6sUe1GdKw5QaMx0');
 });

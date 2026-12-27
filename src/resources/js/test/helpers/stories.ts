@@ -4,7 +4,7 @@ export function makeStoryListItem(
     overrides: Partial<StoryListItem> = {},
 ): StoryListItem {
     return {
-        id: 1,
+        publicId: 'q7RkZ2mWc9TbX4LpVn8Ys',
         title: '星降る街の記録',
         updatedAt: '2026/12/20 18:05',
         ...overrides,
@@ -22,7 +22,7 @@ export function makeStoryShowProps(
 ): App.Data.Story.StoryShowPageData {
     return {
         story: {
-            id: 1,
+            publicId: 'q7RkZ2mWc9TbX4LpVn8Ys',
             title: '星降る街の記録',
             updatedAt: '2026/12/20 18:05',
             ...overrides,

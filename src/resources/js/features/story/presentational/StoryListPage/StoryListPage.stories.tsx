@@ -6,7 +6,7 @@ const meta = {
     title: 'Story/StoryListPage',
     component: StoryListPage,
     args: {
-        storyHref: (id) => `/stories/${id}`,
+        storyHref: (publicId) => `/stories/${publicId}`,
         onCreate: fn(),
         onLogout: fn(),
     },
@@ -19,9 +19,21 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
     args: {
         stories: [
-            { id: 3, title: '星降る街の記録', updatedAt: '2026/12/20 18:05' },
-            { id: 1, title: '海辺の図書館', updatedAt: '2026/12/18 09:30' },
-            { id: 2, title: '灰色の王国', updatedAt: '2026/11/02 23:59' },
+            {
+                publicId: 'q7RkZ2mWc9TbX4LpVn8Ys',
+                title: '星降る街の記録',
+                updatedAt: '2026/12/20 18:05',
+            },
+            {
+                publicId: 'B3hNfJ6sUe1GdKw5QaMx0',
+                title: '海辺の図書館',
+                updatedAt: '2026/12/18 09:30',
+            },
+            {
+                publicId: 't9PzCv4RyL7oHi2EgFb8D',
+                title: '灰色の王国',
+                updatedAt: '2026/11/02 23:59',
+            },
         ],
     },
     play: async ({ args, canvasElement }) => {
@@ -46,7 +58,7 @@ export const Default: Story = {
             await expect(links).toHaveLength(1);
             await expect(links[0]).toHaveAttribute(
                 'href',
-                args.storyHref(story.id),
+                args.storyHref(story.publicId),
             );
             await expect(links[0].getBoundingClientRect().width).toBeCloseTo(
                 rows[i].getBoundingClientRect().width,
@@ -95,8 +107,16 @@ const longTitle =
 export const LongTitle: Story = {
     args: {
         stories: [
-            { id: 1, title: longTitle, updatedAt: '2026/12/20 18:05' },
-            { id: 2, title: '短い', updatedAt: '2026/12/18 09:30' },
+            {
+                publicId: 'q7RkZ2mWc9TbX4LpVn8Ys',
+                title: longTitle,
+                updatedAt: '2026/12/20 18:05',
+            },
+            {
+                publicId: 'B3hNfJ6sUe1GdKw5QaMx0',
+                title: '短い',
+                updatedAt: '2026/12/18 09:30',
+            },
         ],
     },
     play: async ({ canvasElement }) => {
@@ -116,7 +136,7 @@ export const LongTitle: Story = {
 export const Many: Story = {
     args: {
         stories: Array.from({ length: 30 }, (_, i) => ({
-            id: i + 1,
+            publicId: `q7RkZ2mWc9TbX4LpVn8${String(i + 1).padStart(2, '0')}`,
             title: `作品 ${i + 1}`,
             updatedAt: `2026/12/${String(30 - i).padStart(2, '0')} 12:00`,
         })),

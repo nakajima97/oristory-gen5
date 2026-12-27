@@ -11,12 +11,13 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
+ * @property string $public_id
  * @property int $user_id
  * @property string $title
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['user_id', 'title'])]
+#[Fillable(['public_id', 'user_id', 'title'])]
 class Story extends Model
 {
     /** @use HasFactory<StoryFactory> */

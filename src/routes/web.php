@@ -11,6 +11,7 @@ Route::middleware('auth')->group(function () {
     Route::redirect('/', '/stories')->name('home');
     Route::get('/stories', StoryIndexController::class)->name('stories.index');
     Route::post('/stories', StoryStoreController::class)->name('stories.store');
+    // {story} の形式をルートの制約で弾くと auth より先に 404 になり、未ログインでもログイン画面へ移動しなくなる
     Route::get('/stories/{story}', StoryShowController::class)->name('stories.show');
     Route::get('/stories/{story}/theme', ThemeShowController::class)->name('stories.theme.show');
     Route::put('/stories/{story}/theme', ThemeUpdateController::class)->name('stories.theme.update');

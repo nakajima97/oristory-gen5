@@ -6,7 +6,7 @@ interface StoryRepository
 {
     public function add(NewStory $story): void;
 
-    public function find(int $id): ?Story;
+    public function findByPublicId(StoryPublicId $publicId): ?Story;
 
     /**
      * 作品の最終更新を現在の時刻にする

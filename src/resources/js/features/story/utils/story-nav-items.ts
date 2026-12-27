@@ -5,18 +5,18 @@ import { show as showTheme } from '@/routes/stories/theme';
 type StoryPage = 'detail' | 'theme';
 
 export function storyNavItems(
-    storyId: number,
+    storyPublicId: string,
     currentPage: StoryPage,
 ): StoryNavItem[] {
     return [
         {
             label: '作品詳細',
-            href: show.url(storyId),
+            href: show.url(storyPublicId),
             current: currentPage === 'detail',
         },
         {
             label: 'テーマ',
-            href: showTheme.url(storyId),
+            href: showTheme.url(storyPublicId),
             current: currentPage === 'theme',
         },
     ];
