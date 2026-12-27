@@ -13,6 +13,33 @@ publicId: string,
 title: string,
 };
 }
+namespace Location {
+export type LocationCreatePageData = {
+story: App.Data.Location.LocationStoryData,
+};
+export type LocationData = {
+publicId: string,
+name: string,
+description: string | null,
+};
+export type LocationEditPageData = {
+story: App.Data.Location.LocationStoryData,
+location: App.Data.Location.LocationData,
+};
+export type LocationIndexPageData = {
+story: App.Data.Location.LocationStoryData,
+locations: App.Data.Location.LocationListItemData[],
+};
+export type LocationListItemData = {
+publicId: string,
+name: string,
+descriptionExcerpt: string | null,
+};
+export type LocationStoryData = {
+publicId: string,
+title: string,
+};
+}
 namespace Story {
 export type StoryDetailData = {
 publicId: string,
