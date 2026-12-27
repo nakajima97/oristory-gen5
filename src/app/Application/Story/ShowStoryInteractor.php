@@ -22,6 +22,7 @@ class ShowStoryInteractor implements ShowStoryUseCase
         }
 
         return new ShowStoryOutput(
+            id: $story->id,
             title: $story->title,
             updatedAt: $story->updatedAt,
         );
