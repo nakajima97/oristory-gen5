@@ -29,11 +29,11 @@ class UpdateThemeRequest extends FormRequest
         ];
     }
 
-    public function toInput(int $storyId): SaveThemeInput
+    public function toInput(string $storyPublicId): SaveThemeInput
     {
         return new SaveThemeInput(
             userId: (int) $this->user()?->getAuthIdentifier(),
-            storyId: $storyId,
+            storyPublicId: $storyPublicId,
             summary: $this->textOrNull('summary'),
             description: $this->textOrNull('description'),
         );

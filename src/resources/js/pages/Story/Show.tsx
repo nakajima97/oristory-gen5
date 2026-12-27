@@ -10,7 +10,7 @@ export default function StoryShow({ story }: App.Data.Story.StoryShowPageData) {
             <StoryDetailPage
                 story={story}
                 storiesHref={index.url()}
-                navItems={storyNavItems(story.id, 'detail')}
+                navItems={storyNavItems(story.publicId, 'detail')}
             />
         </>
     );

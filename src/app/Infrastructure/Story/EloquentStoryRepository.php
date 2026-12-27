@@ -30,6 +30,7 @@ class EloquentStoryRepository implements StoryRepository
 
         return new StoryEntity(
             id: $story->id,
+            publicId: new StoryPublicId($story->public_id),
             ownerId: $story->user_id,
             title: $story->title,
             updatedAt: DateTimeImmutable::createFromInterface($story->updated_at ?? $story->freshTimestamp()),

@@ -19,7 +19,7 @@ export default function ThemeShow({
             <ThemePage
                 storyTitle={story.title}
                 storiesHref={index.url()}
-                navItems={storyNavItems(story.id, 'theme')}
+                navItems={storyNavItems(story.publicId, 'theme')}
                 summary={form.data.summary}
                 onSummaryChange={(summary) => form.setData('summary', summary)}
                 description={form.data.description}
@@ -29,7 +29,9 @@ export default function ThemeShow({
                 errors={form.errors}
                 processing={form.processing}
                 onSubmit={() =>
-                    form.put(update.url(story.id), { preserveScroll: true })
+                    form.put(update.url(story.publicId), {
+                        preserveScroll: true,
+                    })
                 }
             />
         </>

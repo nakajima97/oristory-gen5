@@ -6,7 +6,7 @@ readonly class SaveThemeInput
 {
     public function __construct(
         public int $userId,
-        public int $storyId,
+        public string $storyPublicId,
         public ?string $summary,
         public ?string $description,
     ) {}
