@@ -10,20 +10,11 @@ const meta = {
         storiesHref: '/stories',
         navItems: [
             {
-                label: '作品詳細',
-                href: '/stories/q7RkZ2mWc9TbX4LpVn8Ys',
-                current: false,
-            },
-            {
                 label: 'テーマ',
                 href: '/stories/q7RkZ2mWc9TbX4LpVn8Ys/theme',
                 current: true,
             },
-            {
-                label: '時代背景',
-                href: '/stories/q7RkZ2mWc9TbX4LpVn8Ys/era',
-                current: false,
-            },
+            { label: 'ほかのページ', href: '/other', current: false },
         ],
         summary: '',
         onSummaryChange: fn(),
