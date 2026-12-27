@@ -97,6 +97,7 @@ export const LongUnbrokenTitle: Story = {
 const navItems = [
     { label: '作品詳細', href: '/stories/1', current: true },
     { label: 'テーマ', href: '/stories/1/theme', current: false },
+    { label: '時代背景', href: '/stories/1/era', current: false },
 ];
 
 export const WithNavItems: Story = {
