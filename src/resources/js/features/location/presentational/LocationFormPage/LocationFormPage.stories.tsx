@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import { LocationFormPage } from '.';
 
 const meta = {
@@ -32,6 +32,15 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+function fields(canvasElement: HTMLElement) {
+    const canvas = within(canvasElement);
+
+    return {
+        name: canvas.getByRole('textbox', { name: '名前' }),
+        description: canvas.getByRole('textbox', { name: '説明' }),
+    };
+}
+
 const edit = {
     heading: '舞台の編集',
     submitLabel: '保存',
@@ -40,10 +49,66 @@ const edit = {
         '湖に沈んだ町の縁に建つ石造りの建物。\n\n一階は閲覧室で、二階に記録係が寝泊まりしている。',
 };
 
-export const Create: Story = {};
+export const Create: Story = {
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+        const { name, description } = fields(canvasElement);
+
+        await expect(
+            canvas.getByRole('heading', { level: 1, name: '舞台の登録' }),
+        ).toBeVisible();
+        await expect(canvas.getByText(args.storyTitle)).toBeVisible();
+        await expect(
+            canvas.getByRole('link', { name: '舞台一覧に戻る' }),
+        ).toHaveAttribute('href', args.locationsHref);
+        await expect(
+            within(canvas.getByRole('navigation', { name: '作品内ナビ' }))
+                .getAllByRole('link')
+                .map((link) => link.getAttribute('href')),
+        ).toEqual(args.navItems.map((item) => item.href));
+
+        for (const field of [name, description]) {
+            await expect(field).toHaveValue('');
+            await expect(field).not.toHaveAttribute('aria-invalid');
+            await expect(field).not.toHaveAttribute('maxlength');
+        }
+
+        await expect(name).toBeRequired();
+        await expect(description).not.toBeRequired();
+
+        await userEvent.type(name, 'あ');
+        await expect(args.onNameChange).toHaveBeenLastCalledWith('あ');
+
+        await userEvent.type(description, 'い');
+        await expect(args.onDescriptionChange).toHaveBeenLastCalledWith('い');
+
+        await userEvent.type(description, '{Enter}');
+        await expect(args.onDescriptionChange).toHaveBeenLastCalledWith('\n');
+        await expect(args.onSubmit).not.toHaveBeenCalled();
+
+        await userEvent.click(canvas.getByRole('button', { name: '登録' }));
+        await expect(args.onSubmit).toHaveBeenCalledTimes(1);
+    },
+};
 
 export const Edit: Story = {
     args: edit,
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+        const { name, description } = fields(canvasElement);
+
+        await expect(
+            canvas.getByRole('heading', { level: 1, name: '舞台の編集' }),
+        ).toBeVisible();
+        await expect(name).toHaveValue(args.name);
+        await expect(description).toHaveValue(args.description);
+
+        await userEvent.click(canvas.getByRole('button', { name: '保存' }));
+        await expect(args.onSubmit).toHaveBeenCalledTimes(1);
+
+        await userEvent.type(name, '{Enter}');
+        await expect(args.onSubmit).toHaveBeenCalledTimes(2);
+    },
 };
 
 export const LongText: Story = {
@@ -56,11 +121,43 @@ export const LongText: Story = {
                 .repeat(50)
                 .trim(),
     },
+    play: async ({ args, canvasElement }) => {
+        const { description } = fields(canvasElement);
+        const title = within(canvasElement).getByText(args.storyTitle);
+
+        await expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth);
+        await expect(title.scrollHeight).toBeLessThanOrEqual(
+            title.clientHeight,
+        );
+        await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
+            canvasElement.clientWidth,
+        );
+
+        await expect(description.getBoundingClientRect().height).toBeCloseTo(
+            window.innerHeight * 0.6,
+            0,
+        );
+        await expect(description.scrollHeight).toBeGreaterThan(
+            description.clientHeight,
+        );
+    },
 };
 
 export const RequiredError: Story = {
     args: {
         errors: { name: '名前を入力してください' },
+    },
+    play: async ({ canvasElement }) => {
+        const { name, description } = fields(canvasElement);
+
+        await expect(
+            within(canvasElement).getByText('名前を入力してください'),
+        ).toBeVisible();
+        await expect(name).toHaveAttribute('aria-invalid', 'true');
+        await expect(name).toHaveAccessibleDescription(
+            '名前を入力してください',
+        );
+        await expect(description).not.toHaveAttribute('aria-invalid');
     },
 };
 
@@ -74,8 +171,36 @@ export const TooLongError: Story = {
             description: '説明は10,000文字以内で入力してください',
         },
     },
+    play: async ({ args, canvasElement }) => {
+        const { name, description } = fields(canvasElement);
+
+        await expect(name).toHaveValue(args.name);
+        await expect(description).toHaveValue(args.description);
+
+        for (const { field, message } of [
+            { field: name, message: args.errors.name ?? '' },
+            { field: description, message: args.errors.description ?? '' },
+        ]) {
+            const error = within(canvasElement).getByText(message);
+
+            await expect(field).toHaveAttribute('aria-invalid', 'true');
+            await expect(field).toHaveAccessibleDescription(message);
+            await expect(error).toBeVisible();
+            await expect(
+                error.getBoundingClientRect().top,
+            ).toBeGreaterThanOrEqual(field.getBoundingClientRect().bottom);
+        }
+    },
 };
 
 export const Processing: Story = {
     args: { ...edit, processing: true },
+    play: async ({ args, canvasElement }) => {
+        await expect(
+            within(canvasElement).getByRole('button', { name: '保存' }),
+        ).toBeDisabled();
+
+        await userEvent.type(fields(canvasElement).name, '{Enter}');
+        await expect(args.onSubmit).not.toHaveBeenCalled();
+    },
 };
