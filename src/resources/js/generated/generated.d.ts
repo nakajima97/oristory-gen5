@@ -13,6 +13,21 @@ publicId: string,
 title: string,
 };
 }
+namespace Motif {
+export type MotifData = {
+publicId: string,
+name: string,
+description: string | null,
+};
+export type MotifIndexPageData = {
+story: App.Data.Motif.MotifStoryData,
+motifs: App.Data.Motif.MotifData[],
+};
+export type MotifStoryData = {
+publicId: string,
+title: string,
+};
+}
 namespace Story {
 export type StoryDetailData = {
 publicId: string,
