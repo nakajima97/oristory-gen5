@@ -18,17 +18,17 @@ afterEach(() => {
 
 const threeStories = [
     makeStoryListItem({
-        id: 3,
+        publicId: 'q7RkZ2mWc9TbX4LpVn8Ys',
         title: '星降る街の記録',
         updatedAt: '2026/12/20 18:05',
     }),
     makeStoryListItem({
-        id: 1,
+        publicId: 'B3hNfJ6sUe1GdKw5QaMx0',
         title: '海辺の図書館',
         updatedAt: '2026/12/18 09:30',
     }),
     makeStoryListItem({
-        id: 2,
+        publicId: 't9PzCv4RyL7oHi2EgFb8D',
         title: '灰色の王国',
         updatedAt: '2026/11/02 23:59',
     }),
@@ -68,7 +68,7 @@ describe('作品一覧ページ', () => {
         expect(visits()).toEqual([{ url: '/logout', method: 'post' }]);
     });
 
-    test('各行が 1 つのリンクで、行き先はその作品の /stories/{id}', () => {
+    test('各行が 1 つのリンクで、行き先はその作品の /stories/{公開 ID}', () => {
         render(<StoryIndex {...makeStoryIndexProps(threeStories)} />);
 
         const rows = within(
@@ -81,21 +81,29 @@ describe('作品一覧ページ', () => {
                     .getAllByRole('link')
                     .map((link) => link.getAttribute('href')),
             ),
-        ).toEqual([['/stories/3'], ['/stories/1'], ['/stories/2']]);
+        ).toEqual([
+            ['/stories/q7RkZ2mWc9TbX4LpVn8Ys'],
+            ['/stories/B3hNfJ6sUe1GdKw5QaMx0'],
+            ['/stories/t9PzCv4RyL7oHi2EgFb8D'],
+        ]);
     });
 
     test.each(
         threeStories.flatMap((story) => [
-            { id: story.id, target: 'タイトル', text: story.title },
             {
-                id: story.id,
+                publicId: story.publicId,
+                target: 'タイトル',
+                text: story.title,
+            },
+            {
+                publicId: story.publicId,
                 target: '最終更新',
                 text: `最終更新: ${story.updatedAt}`,
             },
         ]),
     )(
-        'id が $id の作品の「$target」を押すと、その作品の /stories/{id} へ GET で移動する',
-        async ({ id, text }) => {
+        '公開 ID が $publicId の作品の「$target」を押すと、その作品の /stories/{公開 ID} へ GET で移動する',
+        async ({ publicId, text }) => {
             const visits = spyRouterVisits();
             const user = userEvent.setup();
             render(<StoryIndex {...makeStoryIndexProps(threeStories)} />);
@@ -103,7 +111,7 @@ describe('作品一覧ページ', () => {
             await user.click(screen.getByText(text));
 
             expect(visits()).toEqual([
-                { url: `/stories/${id}`, method: 'get' },
+                { url: `/stories/${publicId}`, method: 'get' },
             ]);
         },
     );
@@ -116,7 +124,7 @@ describe('作品一覧ページ', () => {
         render(
             <StoryIndex
                 {...makeStoryIndexProps([
-                    makeStoryListItem({ id: 1, title: longTitle }),
+                    makeStoryListItem({ title: longTitle }),
                 ])}
             />,
         );
