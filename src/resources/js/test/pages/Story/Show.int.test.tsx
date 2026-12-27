@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, test, vi } from 'vite-plus/test';
 import StoryShow from '@/pages/Story/Show';
@@ -66,10 +66,22 @@ describe('作品詳細ページ', () => {
         expect(visits()).toEqual([{ url: '/stories', method: 'get' }]);
     });
 
-    test('作品内ナビは表示されない', () => {
-        render(<StoryShow {...makeStoryShowProps()} />);
+    test('作品内ナビに「作品詳細」「テーマ」の順で並び、「作品詳細」が今いるページになる', () => {
+        render(<StoryShow {...makeStoryShowProps({ id: 7 })} />);
 
-        expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
-        expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+        const links = within(
+            screen.getByRole('navigation', { name: '作品内ナビ' }),
+        ).getAllByRole('link');
+
+        expect(
+            links.map((link) => ({
+                label: link.textContent,
+                href: link.getAttribute('href'),
+                current: link.getAttribute('aria-current'),
+            })),
+        ).toEqual([
+            { label: '作品詳細', href: '/stories/7', current: 'page' },
+            { label: 'テーマ', href: '/stories/7/theme', current: null },
+        ]);
     });
 });

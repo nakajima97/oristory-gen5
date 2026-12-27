@@ -2,6 +2,7 @@ declare namespace App {
 namespace Data {
 namespace Story {
 export type StoryDetailData = {
+id: number,
 title: string,
 updatedAt: string,
 };
@@ -15,6 +16,20 @@ updatedAt: string,
 };
 export type StoryShowPageData = {
 story: App.Data.Story.StoryDetailData,
+};
+}
+namespace Theme {
+export type ThemeData = {
+summary: string | null,
+description: string | null,
+};
+export type ThemeShowPageData = {
+story: App.Data.Theme.ThemeStoryData,
+theme: App.Data.Theme.ThemeData,
+};
+export type ThemeStoryData = {
+id: number,
+title: string,
 };
 }
 }
