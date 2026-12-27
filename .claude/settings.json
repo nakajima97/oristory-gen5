@@ -41,6 +41,10 @@
       }
     ]
   },
+  "enabledPlugins": {
+    "playwright@anthropic-plugin-directory": true,
+    "frontend-design@anthropic-plugin-directory": true
+  },
   "sandbox": {
     "enabled": true,
     "allowUnsandboxedCommands": false,
@@ -50,8 +54,5 @@
       "scripts/sail *",
       "./vendor/bin/sail *"
     ]
-  },
-  "enabledPlugins": {
-    "playwright@anthropic-plugin-directory": true
   }
 }
