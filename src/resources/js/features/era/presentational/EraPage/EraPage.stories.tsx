@@ -9,9 +9,21 @@ const meta = {
         storyTitle: '星降る街の記録',
         storiesHref: '/stories',
         navItems: [
-            { label: '作品詳細', href: '/stories/1', current: false },
-            { label: 'テーマ', href: '/stories/1/theme', current: false },
-            { label: '時代背景', href: '/stories/1/era', current: true },
+            {
+                label: '作品詳細',
+                href: '/stories/q7RkZ2mWc9TbX4LpVn8Ys',
+                current: false,
+            },
+            {
+                label: 'テーマ',
+                href: '/stories/q7RkZ2mWc9TbX4LpVn8Ys/theme',
+                current: false,
+            },
+            {
+                label: '時代背景',
+                href: '/stories/q7RkZ2mWc9TbX4LpVn8Ys/era',
+                current: true,
+            },
         ],
         description: '',
         onDescriptionChange: fn(),

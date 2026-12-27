@@ -9,7 +9,7 @@ story: App.Data.Era.EraStoryData,
 era: App.Data.Era.EraData,
 };
 export type EraStoryData = {
-id: number,
+publicId: string,
 title: string,
 };
 }
