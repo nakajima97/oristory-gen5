@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use Database\Factories\EraFactory;
 use Database\Factories\LocationFactory;
+use Database\Factories\MotifFactory;
 use Database\Factories\StoryFactory;
 use Database\Factories\ThemeFactory;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -31,6 +32,8 @@ class DatabaseSeeder extends Seeder
             EraFactory::new()->create(['story_id' => $story->id]);
             LocationFactory::new()->count(2)->create(['story_id' => $story->id]);
             LocationFactory::new()->create(['story_id' => $story->id, 'description' => null]);
+            MotifFactory::new()->count(2)->create(['story_id' => $story->id]);
+            MotifFactory::new()->create(['story_id' => $story->id, 'description' => null]);
         }
         StoryFactory::new()->create(['user_id' => $user->id]);
     }

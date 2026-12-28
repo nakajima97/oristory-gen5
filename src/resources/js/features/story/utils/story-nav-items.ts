@@ -2,9 +2,10 @@ import type { StoryNavItem } from '@/features/story/presentational/StoryNav';
 import { show } from '@/routes/stories';
 import { show as showEra } from '@/routes/stories/era';
 import { index as locationsIndex } from '@/routes/stories/locations';
+import { index as motifsIndex } from '@/routes/stories/motifs';
 import { show as showTheme } from '@/routes/stories/theme';
 
-type StoryPage = 'detail' | 'theme' | 'era' | 'locations';
+type StoryPage = 'detail' | 'theme' | 'motifs' | 'era' | 'locations';
 
 export function storyNavItems(
     storyPublicId: string,
@@ -20,6 +21,11 @@ export function storyNavItems(
             label: 'テーマ',
             href: showTheme.url(storyPublicId),
             current: currentPage === 'theme',
+        },
+        {
+            label: 'モチーフ',
+            href: motifsIndex.url(storyPublicId),
+            current: currentPage === 'motifs',
         },
         {
             label: '時代背景',

@@ -61,12 +61,22 @@ erDiagram
     timestamp created_at "nullable"
     timestamp updated_at "nullable"
   }
+  motifs {
+    bigint id PK
+    char public_id UK "21文字, ascii / ascii_bin"
+    bigint story_id FK "stories.id, ON DELETE CASCADE"
+    string name
+    text description "nullable"
+    timestamp created_at "nullable"
+    timestamp updated_at "nullable"
+  }
 
   users |o--o{ sessions : "has"
   users ||--o{ stories : "owns"
   stories ||--o| themes : "has"
   stories ||--o| eras : "has"
   stories ||--o{ locations : "has"
+  stories ||--o{ motifs : "has"
 ```
 
 - `sessions.user_id` は外部キー制約を持たない論理的な参照。
@@ -76,6 +86,7 @@ erDiagram
 - `themes` は作品のテーマ。`summary` は一言でのまとめ、`description` は詳しい説明で、未記入の項目は `null`。`story_id` のユニーク制約で、1 作品に最大 1 行になる。作品を削除すると、そのテーマも削除される。
 - `eras` は作品の時代背景。`description` は説明で、未記入なら `null`。`story_id` のユニーク制約で、1 作品に最大 1 行になる。作品を削除すると、その時代背景も削除される。
 - `locations` は作品の舞台で、1 作品に複数の行を持てる。`name` は名前、`description` は説明で、説明が未記入なら `null`。同じ作品に同じ名前の舞台があってもよい。`public_id` は `stories.public_id` と同じく、URL とブラウザに渡すデータで舞台を指すためのランダムな値。作品を削除すると、その舞台も削除される。
+- `motifs` は作品のモチーフで、1 作品に複数の行を持てる。`name` は名前、`description` は説明で、説明が未記入なら `null`。同じ作品に同じ名前のモチーフがあってもよい。`public_id` は `stories.public_id` と同じく、URL とブラウザに渡すデータでモチーフを指すためのランダムな値。作品を削除すると、そのモチーフも削除される。
 
 ## フレームワーク管理テーブル
 
