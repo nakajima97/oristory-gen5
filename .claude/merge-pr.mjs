@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 使い方: node .claude/merge-pr.mjs --issue <issue番号> --pr <PR番号>
-// 終了コード: 0 = マージした / 1 = マージしない（CI のゲートが不合格、PR の状態が違う） / 2 = 判定できない
+// 終了コード: 0 = マージした / 1 = マージしない（CI のゲートが不合格、PR の状態が違う） / 2 = 判定できない / 3 = base とコンフリクトしていてマージできない
 //
 // 必須のチェックがないリポジトリ（ブランチを保護できない private リポジトリなど）では、gh pr merge --auto は待たずにその場でマージする。
 // そのため CI のゲートの合格を自分で確かめてからマージする。
@@ -12,6 +12,8 @@ import { spawnSync } from "node:child_process";
 const WORKFLOW = "gate.yml";
 const POLL_MS = Number(process.env.MERGE_PR_POLL_MS ?? 15000);
 const TIMEOUT_MS = Number(process.env.MERGE_PR_TIMEOUT_MS ?? 60 * 60 * 1000);
+const MERGEABLE_POLL_MS = Number(process.env.MERGE_PR_MERGEABLE_POLL_MS ?? 3000);
+const MERGEABLE_ATTEMPTS = 20;
 
 class Stop extends Error {
   constructor(code, lines) {
@@ -45,7 +47,7 @@ function parseArgs(argv) {
 }
 
 function viewPr(pr) {
-  return ghJson(["pr", "view", pr, "--json", "number,state,headRefName,headRefOid,url"]);
+  return ghJson(["pr", "view", pr, "--json", "number,state,headRefName,headRefOid,url,mergeable"]);
 }
 
 function checkPr(pr, issue) {
@@ -53,6 +55,18 @@ function checkPr(pr, issue) {
   if (!new RegExp(`^(?:feature|refactor)/${issue}-`).test(pr.headRefName)) {
     throw new Stop(2, [`PR #${pr.number} のブランチ ${pr.headRefName} は、issue #${issue} のブランチ（feature/${issue}- か refactor/${issue}-）ではない`]);
   }
+}
+
+// GitHub は base が進むとコンフリクトの有無を非同期で計算し直し、その間 mergeable は UNKNOWN になる
+async function viewMergeablePr(prNumber, issue) {
+  for (let i = 0; i < MERGEABLE_ATTEMPTS; i++) {
+    if (i > 0) await sleep(MERGEABLE_POLL_MS);
+    const pr = viewPr(prNumber);
+    checkPr(pr, issue);
+    if (pr.mergeable === "CONFLICTING") throw new Stop(3, [`PR #${pr.number} は base とコンフリクトしているので、マージしない（head ${pr.headRefOid}）`]);
+    if (pr.mergeable === "MERGEABLE") return pr;
+  }
+  throw new Stop(2, [`PR #${prNumber} が base とコンフリクトしているかを、GitHub が計算し終えなかった`]);
 }
 
 function findRun(sha) {
@@ -79,8 +93,8 @@ async function waitRun(id, done) {
 
 async function main() {
   const { issue, pr: prNumber } = parseArgs(process.argv.slice(2));
-  const pr = viewPr(prNumber);
-  checkPr(pr, issue);
+  // コンフリクトしている PR では pull_request の CI が走らないので、CI の実行を探す前に確かめる
+  const pr = await viewMergeablePr(prNumber, issue);
   const sha = pr.headRefOid;
 
   const found = findRun(sha);
@@ -94,13 +108,18 @@ async function main() {
   }
   lines.push("結果: success");
 
-  const now = viewPr(prNumber);
-  checkPr(now, issue);
+  const now = await viewMergeablePr(prNumber, issue);
   if (now.headRefOid !== sha) {
     throw new Stop(1, [...lines, `確かめている間に PR の head が ${now.headRefOid} に変わったので、マージしない`]);
   }
   // --match-head-commit: この時点から gh がマージするまでの間に head が変わったら、GitHub がマージを拒む
-  gh(["pr", "merge", prNumber, "--squash", "--match-head-commit", sha]);
+  try {
+    gh(["pr", "merge", prNumber, "--squash", "--match-head-commit", sha]);
+  } catch (e) {
+    // 上の確認からマージまでの間に base が進んでコンフリクトしたなら、3 で終える
+    await viewMergeablePr(prNumber, issue);
+    throw e;
+  }
   const merged = viewPr(prNumber);
   if (merged.state !== "MERGED") throw new Stop(2, [...lines, `gh pr merge は成功したが、PR #${prNumber} の状態が ${merged.state} のまま`]);
   lines.push(`PR #${prNumber} をマージした: ${merged.url}`);
