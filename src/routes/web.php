@@ -2,6 +2,11 @@
 
 use App\Http\Controllers\Era\EraShowController;
 use App\Http\Controllers\Era\EraUpdateController;
+use App\Http\Controllers\Location\LocationCreateController;
+use App\Http\Controllers\Location\LocationEditController;
+use App\Http\Controllers\Location\LocationIndexController;
+use App\Http\Controllers\Location\LocationStoreController;
+use App\Http\Controllers\Location\LocationUpdateController;
 use App\Http\Controllers\Story\StoryIndexController;
 use App\Http\Controllers\Story\StoryShowController;
 use App\Http\Controllers\Story\StoryStoreController;
@@ -19,4 +24,9 @@ Route::middleware('auth')->group(function () {
     Route::put('/stories/{story}/theme', ThemeUpdateController::class)->name('stories.theme.update');
     Route::get('/stories/{story}/era', EraShowController::class)->name('stories.era.show');
     Route::put('/stories/{story}/era', EraUpdateController::class)->name('stories.era.update');
+    Route::get('/stories/{story}/locations', LocationIndexController::class)->name('stories.locations.index');
+    Route::get('/stories/{story}/locations/create', LocationCreateController::class)->name('stories.locations.create');
+    Route::post('/stories/{story}/locations', LocationStoreController::class)->name('stories.locations.store');
+    Route::get('/stories/{story}/locations/{location}/edit', LocationEditController::class)->name('stories.locations.edit');
+    Route::put('/stories/{story}/locations/{location}', LocationUpdateController::class)->name('stories.locations.update');
 });

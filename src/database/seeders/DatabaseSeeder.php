@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Database\Factories\EraFactory;
+use Database\Factories\LocationFactory;
 use Database\Factories\StoryFactory;
 use Database\Factories\ThemeFactory;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -28,6 +29,8 @@ class DatabaseSeeder extends Seeder
         foreach (StoryFactory::new()->count(4)->create(['user_id' => $user->id]) as $story) {
             ThemeFactory::new()->create(['story_id' => $story->id]);
             EraFactory::new()->create(['story_id' => $story->id]);
+            LocationFactory::new()->count(2)->create(['story_id' => $story->id]);
+            LocationFactory::new()->create(['story_id' => $story->id, 'description' => null]);
         }
         StoryFactory::new()->create(['user_id' => $user->id]);
     }
