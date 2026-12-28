@@ -2,6 +2,10 @@
 
 use App\Http\Controllers\Era\EraShowController;
 use App\Http\Controllers\Era\EraUpdateController;
+use App\Http\Controllers\Motif\MotifDestroyController;
+use App\Http\Controllers\Motif\MotifIndexController;
+use App\Http\Controllers\Motif\MotifStoreController;
+use App\Http\Controllers\Motif\MotifUpdateController;
 use App\Http\Controllers\Story\StoryIndexController;
 use App\Http\Controllers\Story\StoryShowController;
 use App\Http\Controllers\Story\StoryStoreController;
@@ -19,4 +23,8 @@ Route::middleware('auth')->group(function () {
     Route::put('/stories/{story}/theme', ThemeUpdateController::class)->name('stories.theme.update');
     Route::get('/stories/{story}/era', EraShowController::class)->name('stories.era.show');
     Route::put('/stories/{story}/era', EraUpdateController::class)->name('stories.era.update');
+    Route::get('/stories/{story}/motifs', MotifIndexController::class)->name('stories.motifs.index');
+    Route::post('/stories/{story}/motifs', MotifStoreController::class)->name('stories.motifs.store');
+    Route::put('/stories/{story}/motifs/{motif}', MotifUpdateController::class)->name('stories.motifs.update');
+    Route::delete('/stories/{story}/motifs/{motif}', MotifDestroyController::class)->name('stories.motifs.destroy');
 });

@@ -6,6 +6,15 @@ use App\Application\Era\SaveEraInteractor;
 use App\Application\Era\SaveEraUseCase;
 use App\Application\Era\ShowEraInteractor;
 use App\Application\Era\ShowEraUseCase;
+use App\Application\Motif\CreateMotifInteractor;
+use App\Application\Motif\CreateMotifUseCase;
+use App\Application\Motif\DeleteMotifInteractor;
+use App\Application\Motif\DeleteMotifUseCase;
+use App\Application\Motif\ListMotifsInteractor;
+use App\Application\Motif\ListMotifsUseCase;
+use App\Application\Motif\MotifListQueryService;
+use App\Application\Motif\UpdateMotifInteractor;
+use App\Application\Motif\UpdateMotifUseCase;
 use App\Application\Shared\TransactionExecutor;
 use App\Application\Story\CreateStoryInteractor;
 use App\Application\Story\CreateStoryUseCase;
@@ -19,10 +28,15 @@ use App\Application\Theme\SaveThemeUseCase;
 use App\Application\Theme\ShowThemeInteractor;
 use App\Application\Theme\ShowThemeUseCase;
 use App\Domain\Era\EraRepository;
+use App\Domain\Motif\MotifPublicIdGenerator;
+use App\Domain\Motif\MotifRepository;
 use App\Domain\Story\StoryPublicIdGenerator;
 use App\Domain\Story\StoryRepository;
 use App\Domain\Theme\ThemeRepository;
 use App\Infrastructure\Era\EloquentEraRepository;
+use App\Infrastructure\Motif\EloquentMotifListQueryService;
+use App\Infrastructure\Motif\EloquentMotifRepository;
+use App\Infrastructure\Motif\RandomMotifPublicIdGenerator;
 use App\Infrastructure\Shared\LaravelTransactionExecutor;
 use App\Infrastructure\Story\EloquentStoryListQueryService;
 use App\Infrastructure\Story\EloquentStoryRepository;
@@ -53,6 +67,13 @@ class AppServiceProvider extends ServiceProvider
         ShowEraUseCase::class => ShowEraInteractor::class,
         SaveEraUseCase::class => SaveEraInteractor::class,
         EraRepository::class => EloquentEraRepository::class,
+        ListMotifsUseCase::class => ListMotifsInteractor::class,
+        MotifListQueryService::class => EloquentMotifListQueryService::class,
+        CreateMotifUseCase::class => CreateMotifInteractor::class,
+        UpdateMotifUseCase::class => UpdateMotifInteractor::class,
+        DeleteMotifUseCase::class => DeleteMotifInteractor::class,
+        MotifRepository::class => EloquentMotifRepository::class,
+        MotifPublicIdGenerator::class => RandomMotifPublicIdGenerator::class,
     ];
 
     /**
