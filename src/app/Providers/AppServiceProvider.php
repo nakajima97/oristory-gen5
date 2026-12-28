@@ -6,6 +6,15 @@ use App\Application\Era\SaveEraInteractor;
 use App\Application\Era\SaveEraUseCase;
 use App\Application\Era\ShowEraInteractor;
 use App\Application\Era\ShowEraUseCase;
+use App\Application\Location\CreateLocationInteractor;
+use App\Application\Location\CreateLocationUseCase;
+use App\Application\Location\ListLocationsInteractor;
+use App\Application\Location\ListLocationsUseCase;
+use App\Application\Location\LocationListQueryService;
+use App\Application\Location\ShowLocationInteractor;
+use App\Application\Location\ShowLocationUseCase;
+use App\Application\Location\UpdateLocationInteractor;
+use App\Application\Location\UpdateLocationUseCase;
 use App\Application\Motif\CreateMotifInteractor;
 use App\Application\Motif\CreateMotifUseCase;
 use App\Application\Motif\DeleteMotifInteractor;
@@ -28,12 +37,17 @@ use App\Application\Theme\SaveThemeUseCase;
 use App\Application\Theme\ShowThemeInteractor;
 use App\Application\Theme\ShowThemeUseCase;
 use App\Domain\Era\EraRepository;
+use App\Domain\Location\LocationPublicIdGenerator;
+use App\Domain\Location\LocationRepository;
 use App\Domain\Motif\MotifPublicIdGenerator;
 use App\Domain\Motif\MotifRepository;
 use App\Domain\Story\StoryPublicIdGenerator;
 use App\Domain\Story\StoryRepository;
 use App\Domain\Theme\ThemeRepository;
 use App\Infrastructure\Era\EloquentEraRepository;
+use App\Infrastructure\Location\EloquentLocationListQueryService;
+use App\Infrastructure\Location\EloquentLocationRepository;
+use App\Infrastructure\Location\RandomLocationPublicIdGenerator;
 use App\Infrastructure\Motif\EloquentMotifListQueryService;
 use App\Infrastructure\Motif\EloquentMotifRepository;
 use App\Infrastructure\Motif\RandomMotifPublicIdGenerator;
@@ -67,6 +81,13 @@ class AppServiceProvider extends ServiceProvider
         ShowEraUseCase::class => ShowEraInteractor::class,
         SaveEraUseCase::class => SaveEraInteractor::class,
         EraRepository::class => EloquentEraRepository::class,
+        ListLocationsUseCase::class => ListLocationsInteractor::class,
+        LocationListQueryService::class => EloquentLocationListQueryService::class,
+        CreateLocationUseCase::class => CreateLocationInteractor::class,
+        ShowLocationUseCase::class => ShowLocationInteractor::class,
+        UpdateLocationUseCase::class => UpdateLocationInteractor::class,
+        LocationRepository::class => EloquentLocationRepository::class,
+        LocationPublicIdGenerator::class => RandomLocationPublicIdGenerator::class,
         ListMotifsUseCase::class => ListMotifsInteractor::class,
         MotifListQueryService::class => EloquentMotifListQueryService::class,
         CreateMotifUseCase::class => CreateMotifInteractor::class,

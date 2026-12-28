@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Location\LocationNotFoundException;
 use App\Domain\Motif\MotifNotFoundException;
 use App\Domain\Story\StoryNotFoundException;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -30,6 +31,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->map(
             StoryNotFoundException::class,
             fn (StoryNotFoundException $e) => new NotFoundHttpException(previous: $e),
+        );
+
+        $exceptions->map(
+            LocationNotFoundException::class,
+            fn (LocationNotFoundException $e) => new NotFoundHttpException(previous: $e),
         );
 
         $exceptions->map(

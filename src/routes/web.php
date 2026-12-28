@@ -2,6 +2,11 @@
 
 use App\Http\Controllers\Era\EraShowController;
 use App\Http\Controllers\Era\EraUpdateController;
+use App\Http\Controllers\Location\LocationCreateController;
+use App\Http\Controllers\Location\LocationEditController;
+use App\Http\Controllers\Location\LocationIndexController;
+use App\Http\Controllers\Location\LocationStoreController;
+use App\Http\Controllers\Location\LocationUpdateController;
 use App\Http\Controllers\Motif\MotifDestroyController;
 use App\Http\Controllers\Motif\MotifIndexController;
 use App\Http\Controllers\Motif\MotifStoreController;
@@ -23,6 +28,11 @@ Route::middleware('auth')->group(function () {
     Route::put('/stories/{story}/theme', ThemeUpdateController::class)->name('stories.theme.update');
     Route::get('/stories/{story}/era', EraShowController::class)->name('stories.era.show');
     Route::put('/stories/{story}/era', EraUpdateController::class)->name('stories.era.update');
+    Route::get('/stories/{story}/locations', LocationIndexController::class)->name('stories.locations.index');
+    Route::get('/stories/{story}/locations/create', LocationCreateController::class)->name('stories.locations.create');
+    Route::post('/stories/{story}/locations', LocationStoreController::class)->name('stories.locations.store');
+    Route::get('/stories/{story}/locations/{location}/edit', LocationEditController::class)->name('stories.locations.edit');
+    Route::put('/stories/{story}/locations/{location}', LocationUpdateController::class)->name('stories.locations.update');
     Route::get('/stories/{story}/motifs', MotifIndexController::class)->name('stories.motifs.index');
     Route::post('/stories/{story}/motifs', MotifStoreController::class)->name('stories.motifs.store');
     Route::put('/stories/{story}/motifs/{motif}', MotifUpdateController::class)->name('stories.motifs.update');
