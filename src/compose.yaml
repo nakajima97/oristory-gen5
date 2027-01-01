@@ -46,8 +46,10 @@ services:
                 - CMD
                 - mysqladmin
                 - ping
+                - '-h127.0.0.1'
                 - '-p${DB_PASSWORD}'
-            retries: 3
+            interval: 2s
+            retries: 30
             timeout: 5s
 networks:
     sail:
