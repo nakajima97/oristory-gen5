@@ -87,6 +87,16 @@ erDiagram
     timestamp created_at "nullable"
     timestamp updated_at "nullable"
   }
+  terms {
+    bigint id PK
+    char public_id UK "21文字, ascii / ascii_bin"
+    bigint story_id FK "stories.id, ON DELETE CASCADE"
+    string name
+    string reading "nullable"
+    text description "nullable"
+    timestamp created_at "nullable"
+    timestamp updated_at "nullable"
+  }
 
   users |o--o{ sessions : "has"
   users ||--o{ stories : "owns"
@@ -95,6 +105,7 @@ erDiagram
   stories ||--o{ locations : "has"
   stories ||--o{ motifs : "has"
   stories ||--o{ characters : "has"
+  stories ||--o{ terms : "has"
 ```
 
 - `sessions.user_id` は外部キー制約を持たない論理的な参照。
@@ -106,6 +117,7 @@ erDiagram
 - `locations` は作品の舞台で、1 作品に複数の行を持てる。`name` は名前、`description` は説明で、説明が未記入なら `null`。同じ作品に同じ名前の舞台があってもよい。`public_id` は `stories.public_id` と同じく、URL とブラウザに渡すデータで舞台を指すためのランダムな値。作品を削除すると、その舞台も削除される。
 - `motifs` は作品のモチーフで、1 作品に複数の行を持てる。`name` は名前、`description` は説明で、説明が未記入なら `null`。同じ作品に同じ名前のモチーフがあってもよい。`public_id` は `stories.public_id` と同じく、URL とブラウザに渡すデータでモチーフを指すためのランダムな値。作品を削除すると、そのモチーフも削除される。
 - `characters` は作品の登場人物で、1 作品に複数の行を持てる。`name` は名前で、ほかの 9 項目（`age_and_appearance` 〜 `memo`）は未記入なら `null`。同じ作品に同じ名前の登場人物がいてもよい。`public_id` は `stories.public_id` と同じく、URL とブラウザに渡すデータで登場人物を指すためのランダムな値。作品を削除すると、その登場人物も削除される。
+- `terms` は作品の用語で、1 作品に複数の行を持てる。`name` は名前、`reading` は読み、`description` は説明で、読みと説明は未記入なら `null`。同じ作品に同じ名前の用語があってもよい。`public_id` は `stories.public_id` と同じく、URL とブラウザに渡すデータで用語を指すためのランダムな値。作品を削除すると、その用語も削除される。
 
 ## フレームワーク管理テーブル
 

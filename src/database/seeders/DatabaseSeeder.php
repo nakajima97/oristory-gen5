@@ -8,6 +8,7 @@ use Database\Factories\EraFactory;
 use Database\Factories\LocationFactory;
 use Database\Factories\MotifFactory;
 use Database\Factories\StoryFactory;
+use Database\Factories\TermFactory;
 use Database\Factories\ThemeFactory;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -37,6 +38,8 @@ class DatabaseSeeder extends Seeder
             MotifFactory::new()->create(['story_id' => $story->id, 'description' => null]);
             CharacterFactory::new()->count(2)->create(['story_id' => $story->id]);
             CharacterFactory::new()->nameOnly()->create(['story_id' => $story->id]);
+            TermFactory::new()->count(2)->create(['story_id' => $story->id]);
+            TermFactory::new()->nameOnly()->create(['story_id' => $story->id]);
         }
         StoryFactory::new()->create(['user_id' => $user->id]);
     }
