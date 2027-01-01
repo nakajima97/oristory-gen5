@@ -90,6 +90,23 @@ publicId: string,
 title: string,
 };
 }
+namespace Reference {
+export type ReferenceData = {
+publicId: string,
+title: string,
+author: string | null,
+source: string | null,
+memo: string | null,
+};
+export type ReferenceIndexPageData = {
+story: App.Data.Reference.ReferenceStoryData,
+references: App.Data.Reference.ReferenceData[],
+};
+export type ReferenceStoryData = {
+publicId: string,
+title: string,
+};
+}
 namespace Story {
 export type StoryDetailData = {
 publicId: string,
