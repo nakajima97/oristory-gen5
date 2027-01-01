@@ -1,5 +1,40 @@
 declare namespace App {
 namespace Data {
+namespace Character {
+export type CharacterCreatePageData = {
+story: App.Data.Character.CharacterStoryData,
+};
+export type CharacterData = {
+publicId: string,
+name: string,
+ageAndAppearance: string | null,
+personality: string | null,
+goal: string | null,
+motivation: string | null,
+flaw: string | null,
+secret: string | null,
+backstory: string | null,
+speechStyle: string | null,
+memo: string | null,
+};
+export type CharacterIndexPageData = {
+story: App.Data.Character.CharacterStoryData,
+characters: App.Data.Character.CharacterListItemData[],
+};
+export type CharacterListItemData = {
+publicId: string,
+name: string,
+ageAndAppearanceExcerpt: string | null,
+};
+export type CharacterShowPageData = {
+story: App.Data.Character.CharacterStoryData,
+character: App.Data.Character.CharacterData,
+};
+export type CharacterStoryData = {
+publicId: string,
+title: string,
+};
+}
 namespace Era {
 export type EraData = {
 description: string | null,
