@@ -2,6 +2,15 @@
 
 namespace App\Providers;
 
+use App\Application\Character\CharacterListQueryService;
+use App\Application\Character\CreateCharacterInteractor;
+use App\Application\Character\CreateCharacterUseCase;
+use App\Application\Character\ListCharactersInteractor;
+use App\Application\Character\ListCharactersUseCase;
+use App\Application\Character\ShowCharacterInteractor;
+use App\Application\Character\ShowCharacterUseCase;
+use App\Application\Character\UpdateCharacterInteractor;
+use App\Application\Character\UpdateCharacterUseCase;
 use App\Application\Era\SaveEraInteractor;
 use App\Application\Era\SaveEraUseCase;
 use App\Application\Era\ShowEraInteractor;
@@ -36,6 +45,8 @@ use App\Application\Theme\SaveThemeInteractor;
 use App\Application\Theme\SaveThemeUseCase;
 use App\Application\Theme\ShowThemeInteractor;
 use App\Application\Theme\ShowThemeUseCase;
+use App\Domain\Character\CharacterPublicIdGenerator;
+use App\Domain\Character\CharacterRepository;
 use App\Domain\Era\EraRepository;
 use App\Domain\Location\LocationPublicIdGenerator;
 use App\Domain\Location\LocationRepository;
@@ -44,6 +55,9 @@ use App\Domain\Motif\MotifRepository;
 use App\Domain\Story\StoryPublicIdGenerator;
 use App\Domain\Story\StoryRepository;
 use App\Domain\Theme\ThemeRepository;
+use App\Infrastructure\Character\EloquentCharacterListQueryService;
+use App\Infrastructure\Character\EloquentCharacterRepository;
+use App\Infrastructure\Character\RandomCharacterPublicIdGenerator;
 use App\Infrastructure\Era\EloquentEraRepository;
 use App\Infrastructure\Location\EloquentLocationListQueryService;
 use App\Infrastructure\Location\EloquentLocationRepository;
@@ -95,6 +109,13 @@ class AppServiceProvider extends ServiceProvider
         DeleteMotifUseCase::class => DeleteMotifInteractor::class,
         MotifRepository::class => EloquentMotifRepository::class,
         MotifPublicIdGenerator::class => RandomMotifPublicIdGenerator::class,
+        ListCharactersUseCase::class => ListCharactersInteractor::class,
+        CharacterListQueryService::class => EloquentCharacterListQueryService::class,
+        CreateCharacterUseCase::class => CreateCharacterInteractor::class,
+        ShowCharacterUseCase::class => ShowCharacterInteractor::class,
+        UpdateCharacterUseCase::class => UpdateCharacterInteractor::class,
+        CharacterRepository::class => EloquentCharacterRepository::class,
+        CharacterPublicIdGenerator::class => RandomCharacterPublicIdGenerator::class,
     ];
 
     /**
