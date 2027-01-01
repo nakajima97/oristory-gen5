@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, within } from 'storybook/test';
 import { CharacterListPage } from '.';
 
 const meta = {
@@ -25,6 +26,12 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+function rows(canvasElement: HTMLElement) {
+    return within(
+        within(canvasElement).getByRole('list', { name: '登場人物' }),
+    ).getAllByRole('listitem');
+}
+
 export const Default: Story = {
     args: {
         characters: [
@@ -47,11 +54,65 @@ export const Default: Story = {
             },
         ],
     },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+
+        await expect(
+            canvas.getByRole('heading', { level: 1, name: '登場人物' }),
+        ).toBeVisible();
+        await expect(canvas.getByText(args.storyTitle)).toBeVisible();
+        await expect(
+            canvas.getByRole('link', { name: '作品一覧に戻る' }),
+        ).toHaveAttribute('href', args.storiesHref);
+        await expect(
+            canvas.getByRole('link', { name: '登場人物を追加' }),
+        ).toHaveAttribute('href', args.createHref);
+        await expect(
+            within(canvas.getByRole('navigation', { name: '作品内ナビ' }))
+                .getAllByRole('link')
+                .map((link) => link.getAttribute('href')),
+        ).toEqual(args.navItems.map((item) => item.href));
+
+        const items = rows(canvasElement);
+
+        await expect(items).toHaveLength(args.characters.length);
+        for (const [i, character] of args.characters.entries()) {
+            const link = within(items[i]).getByRole('link', {
+                name: character.name,
+            });
+            const excerpt = items[i].querySelector('p');
+
+            await expect(link).toHaveAttribute(
+                'href',
+                args.characterHref(character.publicId),
+            );
+            await expect(excerpt?.textContent ?? null).toBe(
+                character.ageAndAppearanceExcerpt,
+            );
+
+            const row = items[i].getBoundingClientRect();
+
+            await expect(
+                document.elementFromPoint(row.right - 8, row.bottom - 8),
+            ).toBe(link);
+        }
+    },
 };
 
 export const Empty: Story = {
     args: {
         characters: [],
+    },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+
+        await expect(canvas.getByText('まだ登場人物がいません')).toBeVisible();
+        await expect(
+            canvas.queryByRole('list', { name: '登場人物' }),
+        ).not.toBeInTheDocument();
+        await expect(
+            canvas.getByRole('link', { name: '登場人物を追加' }),
+        ).toHaveAttribute('href', args.createHref);
     },
 };
 
@@ -73,6 +134,37 @@ export const LongText: Story = {
             },
         ],
     },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+
+        await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
+            canvasElement.clientWidth,
+        );
+        for (const text of [
+            args.storyTitle,
+            ...args.characters.map((character) => character.name),
+        ]) {
+            const element = canvas.getByText(text);
+
+            await expect(element.scrollWidth).toBeLessThanOrEqual(
+                element.clientWidth,
+            );
+        }
+
+        for (const item of rows(canvasElement)) {
+            const excerpt = item.querySelector('p') as HTMLElement;
+            const lineHeight = Number.parseFloat(
+                getComputedStyle(excerpt).lineHeight,
+            );
+
+            await expect(excerpt.scrollHeight).toBeGreaterThan(
+                excerpt.clientHeight,
+            );
+            await expect(
+                excerpt.getBoundingClientRect().height,
+            ).toBeLessThanOrEqual(lineHeight * 2 + 1);
+        }
+    },
 };
 
 export const Many: Story = {
@@ -82,5 +174,8 @@ export const Many: Story = {
             name: `登場人物 ${i + 1}`,
             ageAndAppearanceExcerpt: `登場人物 ${i + 1} の年齢・外見`,
         })),
+    },
+    play: async ({ canvasElement }) => {
+        await expect(rows(canvasElement)).toHaveLength(30);
     },
 };

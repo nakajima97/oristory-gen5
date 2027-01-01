@@ -10,7 +10,7 @@ import {
 const previousUrl = '/previous';
 const dialogName = '保存していない入力があります';
 
-function field(name: '名前' | '説明') {
+function field(name: string) {
     return screen.getByRole('textbox', { name });
 }
 
@@ -22,8 +22,8 @@ export function queryLeaveDialog() {
     return screen.queryByRole('dialog', { name: dialogName });
 }
 
-export function backLink() {
-    return screen.getByRole('link', { name: '舞台一覧に戻る' });
+export function backLink(name = '舞台一覧に戻る') {
+    return screen.getByRole('link', { name });
 }
 
 function otherNavLink() {
@@ -54,35 +54,43 @@ export function asksBeforeUnload(): boolean {
 type Options = {
     url: string;
     open: () => Promise<InertiaAppPage>;
+    /** 「名前」以外の欄 */
+    textFields?: [string, ...string[]];
+    backLinkName?: string;
 };
 
 /** 登録と編集で共通の、未保存の入力があるときの確認 */
-export function describeUnsavedChanges({ url, open }: Options): void {
-    const expectToStay = async (values: {
-        name: string;
-        description: string;
-    }) => {
+export function describeUnsavedChanges({
+    url,
+    open,
+    textFields = ['説明'],
+    backLinkName,
+}: Options): void {
+    const [textField] = textFields;
+    const pageBackLink = () => backLink(backLinkName);
+
+    const expectToStay = async (values: { name: string; text: string }) => {
         await waitFor(() => expect(queryLeaveDialog()).not.toBeInTheDocument());
         await settle();
         expect(window.location.pathname).toBe(url);
         expect(field('名前')).toHaveValue(values.name);
-        expect(field('説明')).toHaveValue(values.description);
+        expect(field(textField)).toHaveValue(values.text);
     };
 
     const currentValues = () => ({
         name: (field('名前') as HTMLInputElement).value,
-        description: (field('説明') as HTMLTextAreaElement).value,
+        text: (field(textField) as HTMLTextAreaElement).value,
     });
 
     describe('未保存の入力があるとき', () => {
-        test.each(['名前', '説明'] as const)(
+        test.each(['名前', ...textFields])(
             '「%s」に打ってからページ内のリンクを押すと、移動せずに確認のダイアログが出る',
             async (name) => {
                 const user = userEvent.setup();
                 const page = await open();
 
                 await user.type(field(name), '追記');
-                await user.click(backLink());
+                await user.click(pageBackLink());
 
                 expect(await findLeaveDialog()).toBeInTheDocument();
                 await settle();
@@ -103,9 +111,9 @@ export function describeUnsavedChanges({ url, open }: Options): void {
                 const page = await open();
 
                 await user.type(field('名前'), '追記');
-                await user.type(field('説明'), '続き');
+                await user.type(field(textField), '続き');
                 const values = currentValues();
-                await user.click(backLink());
+                await user.click(pageBackLink());
                 const dialog = await findLeaveDialog();
 
                 if (button === null) {
@@ -122,7 +130,7 @@ export function describeUnsavedChanges({ url, open }: Options): void {
         );
 
         test.each([
-            { label: '戻るリンク', link: backLink },
+            { label: '戻るリンク', link: pageBackLink },
             { label: '作品内ナビのリンク', link: otherNavLink },
         ])(
             '$label を押して「保存せずに移動」を押すと、そのリンクの行き先へ移動する',
@@ -151,7 +159,7 @@ export function describeUnsavedChanges({ url, open }: Options): void {
             await open();
 
             await user.type(field('名前'), '追記');
-            await user.type(field('説明'), '続き');
+            await user.type(field(textField), '続き');
             const values = currentValues();
             window.history.back();
             await findLeaveDialog();
@@ -199,7 +207,7 @@ export function describeUnsavedChanges({ url, open }: Options): void {
             const user = userEvent.setup();
             await open();
 
-            await user.type(field('説明'), '続き');
+            await user.type(field(textField), '続き');
 
             expect(asksBeforeUnload()).toBe(true);
             expect(queryLeaveDialog()).not.toBeInTheDocument();
@@ -212,10 +220,10 @@ export function describeUnsavedChanges({ url, open }: Options): void {
             state: '打ってから元の値に戻した',
             edit: async (user: ReturnType<typeof userEvent.setup>) => {
                 await user.type(field('名前'), '追記');
-                await user.type(field('説明'), '続き');
+                await user.type(field(textField), '続き');
                 expect(asksBeforeUnload()).toBe(true);
                 await user.type(field('名前'), '{Backspace}{Backspace}');
-                await user.type(field('説明'), '{Backspace}{Backspace}');
+                await user.type(field(textField), '{Backspace}{Backspace}');
             },
         },
     ])('未保存の入力が無いとき（$state）', ({ edit }) => {
@@ -224,8 +232,8 @@ export function describeUnsavedChanges({ url, open }: Options): void {
             await open();
 
             await edit(user);
-            const href = hrefOf(backLink());
-            await user.click(backLink());
+            const href = hrefOf(pageBackLink());
+            await user.click(pageBackLink());
 
             await expectOtherPage(href);
             expect(queryLeaveDialog()).not.toBeInTheDocument();
