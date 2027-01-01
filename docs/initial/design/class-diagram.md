@@ -57,7 +57,7 @@ classDiagram
         <<obj_10>>
         タイトル
         著者
-        URL
+        出典
         メモ
     }
     class ライン {

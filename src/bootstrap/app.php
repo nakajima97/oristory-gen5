@@ -3,6 +3,7 @@
 use App\Domain\Character\CharacterNotFoundException;
 use App\Domain\Location\LocationNotFoundException;
 use App\Domain\Motif\MotifNotFoundException;
+use App\Domain\Reference\ReferenceNotFoundException;
 use App\Domain\Story\StoryNotFoundException;
 use App\Domain\Term\TermNotFoundException;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -53,5 +54,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->map(
             TermNotFoundException::class,
             fn (TermNotFoundException $e) => new NotFoundHttpException(previous: $e),
+        );
+
+        $exceptions->map(
+            ReferenceNotFoundException::class,
+            fn (ReferenceNotFoundException $e) => new NotFoundHttpException(previous: $e),
         );
     })->create();

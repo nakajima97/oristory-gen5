@@ -33,6 +33,15 @@ use App\Application\Motif\ListMotifsUseCase;
 use App\Application\Motif\MotifListQueryService;
 use App\Application\Motif\UpdateMotifInteractor;
 use App\Application\Motif\UpdateMotifUseCase;
+use App\Application\Reference\CreateReferenceInteractor;
+use App\Application\Reference\CreateReferenceUseCase;
+use App\Application\Reference\DeleteReferenceInteractor;
+use App\Application\Reference\DeleteReferenceUseCase;
+use App\Application\Reference\ListReferencesInteractor;
+use App\Application\Reference\ListReferencesUseCase;
+use App\Application\Reference\ReferenceListQueryService;
+use App\Application\Reference\UpdateReferenceInteractor;
+use App\Application\Reference\UpdateReferenceUseCase;
 use App\Application\Shared\TransactionExecutor;
 use App\Application\Story\CreateStoryInteractor;
 use App\Application\Story\CreateStoryUseCase;
@@ -61,6 +70,8 @@ use App\Domain\Location\LocationPublicIdGenerator;
 use App\Domain\Location\LocationRepository;
 use App\Domain\Motif\MotifPublicIdGenerator;
 use App\Domain\Motif\MotifRepository;
+use App\Domain\Reference\ReferencePublicIdGenerator;
+use App\Domain\Reference\ReferenceRepository;
 use App\Domain\Story\StoryPublicIdGenerator;
 use App\Domain\Story\StoryRepository;
 use App\Domain\Term\TermPublicIdGenerator;
@@ -76,6 +87,9 @@ use App\Infrastructure\Location\RandomLocationPublicIdGenerator;
 use App\Infrastructure\Motif\EloquentMotifListQueryService;
 use App\Infrastructure\Motif\EloquentMotifRepository;
 use App\Infrastructure\Motif\RandomMotifPublicIdGenerator;
+use App\Infrastructure\Reference\EloquentReferenceListQueryService;
+use App\Infrastructure\Reference\EloquentReferenceRepository;
+use App\Infrastructure\Reference\RandomReferencePublicIdGenerator;
 use App\Infrastructure\Shared\LaravelTransactionExecutor;
 use App\Infrastructure\Story\EloquentStoryListQueryService;
 use App\Infrastructure\Story\EloquentStoryRepository;
@@ -137,6 +151,13 @@ class AppServiceProvider extends ServiceProvider
         DeleteTermUseCase::class => DeleteTermInteractor::class,
         TermRepository::class => EloquentTermRepository::class,
         TermPublicIdGenerator::class => RandomTermPublicIdGenerator::class,
+        ListReferencesUseCase::class => ListReferencesInteractor::class,
+        ReferenceListQueryService::class => EloquentReferenceListQueryService::class,
+        CreateReferenceUseCase::class => CreateReferenceInteractor::class,
+        UpdateReferenceUseCase::class => UpdateReferenceInteractor::class,
+        DeleteReferenceUseCase::class => DeleteReferenceInteractor::class,
+        ReferenceRepository::class => EloquentReferenceRepository::class,
+        ReferencePublicIdGenerator::class => RandomReferencePublicIdGenerator::class,
     ];
 
     /**

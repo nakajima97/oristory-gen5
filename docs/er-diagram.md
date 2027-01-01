@@ -97,6 +97,17 @@ erDiagram
     timestamp created_at "nullable"
     timestamp updated_at "nullable"
   }
+  references {
+    bigint id PK
+    char public_id UK "21文字, ascii / ascii_bin"
+    bigint story_id FK "stories.id, ON DELETE CASCADE"
+    string title
+    string author "nullable"
+    text source "nullable"
+    text memo "nullable"
+    timestamp created_at "nullable"
+    timestamp updated_at "nullable"
+  }
 
   users |o--o{ sessions : "has"
   users ||--o{ stories : "owns"
@@ -106,6 +117,7 @@ erDiagram
   stories ||--o{ motifs : "has"
   stories ||--o{ characters : "has"
   stories ||--o{ terms : "has"
+  stories ||--o{ references : "has"
 ```
 
 - `sessions.user_id` は外部キー制約を持たない論理的な参照。
@@ -118,6 +130,7 @@ erDiagram
 - `motifs` は作品のモチーフで、1 作品に複数の行を持てる。`name` は名前、`description` は説明で、説明が未記入なら `null`。同じ作品に同じ名前のモチーフがあってもよい。`public_id` は `stories.public_id` と同じく、URL とブラウザに渡すデータでモチーフを指すためのランダムな値。作品を削除すると、そのモチーフも削除される。
 - `characters` は作品の登場人物で、1 作品に複数の行を持てる。`name` は名前で、ほかの 9 項目（`age_and_appearance` 〜 `memo`）は未記入なら `null`。同じ作品に同じ名前の登場人物がいてもよい。`public_id` は `stories.public_id` と同じく、URL とブラウザに渡すデータで登場人物を指すためのランダムな値。作品を削除すると、その登場人物も削除される。
 - `terms` は作品の用語で、1 作品に複数の行を持てる。`name` は名前、`reading` は読み、`description` は説明で、読みと説明は未記入なら `null`。同じ作品に同じ名前の用語があってもよい。`public_id` は `stories.public_id` と同じく、URL とブラウザに渡すデータで用語を指すためのランダムな値。作品を削除すると、その用語も削除される。
+- `references` は作品の参考文献で、1 作品に複数の行を持てる。`title` はタイトル、`author` は著者、`source` は出典（出版社・掲載紙・日付・ページ・URL など、資料を見つけ直すための情報）、`memo` はメモで、タイトル以外は未記入なら `null`。同じ作品に同じタイトルの参考文献があってもよい。`public_id` は `stories.public_id` と同じく、URL とブラウザに渡すデータで参考文献を指すためのランダムな値。作品を削除すると、その参考文献も削除される。`references` は MySQL の予約語なので、手書きの SQL ではバッククォートで囲む。
 
 ## フレームワーク管理テーブル
 
