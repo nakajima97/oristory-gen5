@@ -7,6 +7,7 @@ use Database\Factories\CharacterFactory;
 use Database\Factories\EraFactory;
 use Database\Factories\LocationFactory;
 use Database\Factories\MotifFactory;
+use Database\Factories\ReferenceFactory;
 use Database\Factories\StoryFactory;
 use Database\Factories\TermFactory;
 use Database\Factories\ThemeFactory;
@@ -40,6 +41,8 @@ class DatabaseSeeder extends Seeder
             CharacterFactory::new()->nameOnly()->create(['story_id' => $story->id]);
             TermFactory::new()->count(2)->create(['story_id' => $story->id]);
             TermFactory::new()->nameOnly()->create(['story_id' => $story->id]);
+            ReferenceFactory::new()->count(2)->create(['story_id' => $story->id]);
+            ReferenceFactory::new()->titleOnly()->create(['story_id' => $story->id]);
         }
         StoryFactory::new()->create(['user_id' => $user->id]);
     }
