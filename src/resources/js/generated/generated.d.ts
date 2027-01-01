@@ -108,6 +108,22 @@ export type StoryShowPageData = {
 story: App.Data.Story.StoryDetailData,
 };
 }
+namespace Term {
+export type TermData = {
+publicId: string,
+name: string,
+reading: string | null,
+description: string | null,
+};
+export type TermIndexPageData = {
+story: App.Data.Term.TermStoryData,
+terms: App.Data.Term.TermData[],
+};
+export type TermStoryData = {
+publicId: string,
+title: string,
+};
+}
 namespace Theme {
 export type ThemeData = {
 summary: string | null,
