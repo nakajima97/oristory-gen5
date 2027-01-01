@@ -4,6 +4,7 @@
 # 使い方: scripts/wt-rm.sh <issue番号>...
 #   ブランチは消さない。
 #   未コミットの変更か、push していないコミットがある worktree は消さずに止まる。
+#   リモートにブランチが無ければ、push 済みかは確かめずに消す。
 set -euo pipefail
 
 die() { echo "エラー: $*" >&2; exit 1; }
@@ -36,13 +37,19 @@ for n in "$@"; do
   fi
   branch="$(git -C "$path" symbolic-ref --quiet --short HEAD || true)"
   if [[ -n "$branch" ]]; then
-    upstream="$(git -C "$path" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)"
-    if [[ -z "$upstream" ]]; then
-      die "#$n のブランチ $branch に上流がありません。push してから実行してください"
-    fi
-    git -C "$path" fetch --quiet origin "${upstream#origin/}" || die "#$n: $upstream を取得できません"
-    ahead="$(git -C "$path" rev-list --count "$upstream..HEAD")"
-    [[ "$ahead" -eq 0 ]] || die "#$n のブランチ $branch に push していないコミットが ${ahead} 個あります"
+    remote_ref="$(git -C "$path" config "branch.$branch.merge" || echo "refs/heads/$branch")"
+    # ls-remote の終了コード 2 だけが「ブランチが無い」。通信の失敗などを「無い」と扱わないために分ける
+    rc=0
+    git -C "$path" ls-remote --exit-code origin "$remote_ref" >/dev/null || rc=$?
+    case "$rc" in
+      0)
+        git -C "$path" fetch --quiet origin "$remote_ref" || die "#$n: origin の $remote_ref を取得できません"
+        ahead="$(git -C "$path" rev-list --count FETCH_HEAD..HEAD)"
+        [[ "$ahead" -eq 0 ]] || die "#$n のブランチ $branch に push していないコミットが ${ahead} 個あります"
+        ;;
+      2) info "#$n: リモートにブランチが無いので、push 済みかの確認は飛ばす（ローカルの $branch は残る）" ;;
+      *) die "#$n: origin に $remote_ref があるか確かめられません" ;;
+    esac
   fi
 done
 
