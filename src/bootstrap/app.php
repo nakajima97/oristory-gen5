@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Character\CharacterNotFoundException;
 use App\Domain\Location\LocationNotFoundException;
 use App\Domain\Motif\MotifNotFoundException;
 use App\Domain\Story\StoryNotFoundException;
@@ -41,5 +42,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->map(
             MotifNotFoundException::class,
             fn (MotifNotFoundException $e) => new NotFoundHttpException(previous: $e),
+        );
+
+        $exceptions->map(
+            CharacterNotFoundException::class,
+            fn (CharacterNotFoundException $e) => new NotFoundHttpException(previous: $e),
         );
     })->create();

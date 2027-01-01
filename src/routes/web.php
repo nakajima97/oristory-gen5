@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Controllers\Character\CharacterCreateController;
+use App\Http\Controllers\Character\CharacterIndexController;
+use App\Http\Controllers\Character\CharacterShowController;
+use App\Http\Controllers\Character\CharacterStoreController;
+use App\Http\Controllers\Character\CharacterUpdateController;
 use App\Http\Controllers\Era\EraShowController;
 use App\Http\Controllers\Era\EraUpdateController;
 use App\Http\Controllers\Location\LocationCreateController;
@@ -37,4 +42,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/stories/{story}/motifs', MotifStoreController::class)->name('stories.motifs.store');
     Route::put('/stories/{story}/motifs/{motif}', MotifUpdateController::class)->name('stories.motifs.update');
     Route::delete('/stories/{story}/motifs/{motif}', MotifDestroyController::class)->name('stories.motifs.destroy');
+    Route::get('/stories/{story}/characters', CharacterIndexController::class)->name('stories.characters.index');
+    Route::get('/stories/{story}/characters/create', CharacterCreateController::class)->name('stories.characters.create');
+    Route::post('/stories/{story}/characters', CharacterStoreController::class)->name('stories.characters.store');
+    Route::get('/stories/{story}/characters/{character}', CharacterShowController::class)->name('stories.characters.show');
+    Route::put('/stories/{story}/characters/{character}', CharacterUpdateController::class)->name('stories.characters.update');
 });

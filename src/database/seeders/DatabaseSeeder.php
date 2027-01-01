@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use Database\Factories\CharacterFactory;
 use Database\Factories\EraFactory;
 use Database\Factories\LocationFactory;
 use Database\Factories\MotifFactory;
@@ -34,6 +35,8 @@ class DatabaseSeeder extends Seeder
             LocationFactory::new()->create(['story_id' => $story->id, 'description' => null]);
             MotifFactory::new()->count(2)->create(['story_id' => $story->id]);
             MotifFactory::new()->create(['story_id' => $story->id, 'description' => null]);
+            CharacterFactory::new()->count(2)->create(['story_id' => $story->id]);
+            CharacterFactory::new()->nameOnly()->create(['story_id' => $story->id]);
         }
         StoryFactory::new()->create(['user_id' => $user->id]);
     }

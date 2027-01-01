@@ -1,11 +1,18 @@
 import type { StoryNavItem } from '@/features/story/presentational/StoryNav';
 import { show } from '@/routes/stories';
+import { index as charactersIndex } from '@/routes/stories/characters';
 import { show as showEra } from '@/routes/stories/era';
 import { index as locationsIndex } from '@/routes/stories/locations';
 import { index as motifsIndex } from '@/routes/stories/motifs';
 import { show as showTheme } from '@/routes/stories/theme';
 
-type StoryPage = 'detail' | 'theme' | 'motifs' | 'era' | 'locations';
+type StoryPage =
+    | 'detail'
+    | 'theme'
+    | 'motifs'
+    | 'era'
+    | 'locations'
+    | 'characters';
 
 export function storyNavItems(
     storyPublicId: string,
@@ -36,6 +43,11 @@ export function storyNavItems(
             label: '舞台',
             href: locationsIndex.url(storyPublicId),
             current: currentPage === 'locations',
+        },
+        {
+            label: '登場人物',
+            href: charactersIndex.url(storyPublicId),
+            current: currentPage === 'characters',
         },
     ];
 }
