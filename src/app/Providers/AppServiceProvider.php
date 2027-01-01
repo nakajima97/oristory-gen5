@@ -41,6 +41,15 @@ use App\Application\Story\ListStoriesUseCase;
 use App\Application\Story\ShowStoryInteractor;
 use App\Application\Story\ShowStoryUseCase;
 use App\Application\Story\StoryListQueryService;
+use App\Application\Term\CreateTermInteractor;
+use App\Application\Term\CreateTermUseCase;
+use App\Application\Term\DeleteTermInteractor;
+use App\Application\Term\DeleteTermUseCase;
+use App\Application\Term\ListTermsInteractor;
+use App\Application\Term\ListTermsUseCase;
+use App\Application\Term\TermListQueryService;
+use App\Application\Term\UpdateTermInteractor;
+use App\Application\Term\UpdateTermUseCase;
 use App\Application\Theme\SaveThemeInteractor;
 use App\Application\Theme\SaveThemeUseCase;
 use App\Application\Theme\ShowThemeInteractor;
@@ -54,6 +63,8 @@ use App\Domain\Motif\MotifPublicIdGenerator;
 use App\Domain\Motif\MotifRepository;
 use App\Domain\Story\StoryPublicIdGenerator;
 use App\Domain\Story\StoryRepository;
+use App\Domain\Term\TermPublicIdGenerator;
+use App\Domain\Term\TermRepository;
 use App\Domain\Theme\ThemeRepository;
 use App\Infrastructure\Character\EloquentCharacterListQueryService;
 use App\Infrastructure\Character\EloquentCharacterRepository;
@@ -69,6 +80,9 @@ use App\Infrastructure\Shared\LaravelTransactionExecutor;
 use App\Infrastructure\Story\EloquentStoryListQueryService;
 use App\Infrastructure\Story\EloquentStoryRepository;
 use App\Infrastructure\Story\RandomStoryPublicIdGenerator;
+use App\Infrastructure\Term\EloquentTermListQueryService;
+use App\Infrastructure\Term\EloquentTermRepository;
+use App\Infrastructure\Term\RandomTermPublicIdGenerator;
 use App\Infrastructure\Theme\EloquentThemeRepository;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
@@ -116,6 +130,13 @@ class AppServiceProvider extends ServiceProvider
         UpdateCharacterUseCase::class => UpdateCharacterInteractor::class,
         CharacterRepository::class => EloquentCharacterRepository::class,
         CharacterPublicIdGenerator::class => RandomCharacterPublicIdGenerator::class,
+        ListTermsUseCase::class => ListTermsInteractor::class,
+        TermListQueryService::class => EloquentTermListQueryService::class,
+        CreateTermUseCase::class => CreateTermInteractor::class,
+        UpdateTermUseCase::class => UpdateTermInteractor::class,
+        DeleteTermUseCase::class => DeleteTermInteractor::class,
+        TermRepository::class => EloquentTermRepository::class,
+        TermPublicIdGenerator::class => RandomTermPublicIdGenerator::class,
     ];
 
     /**
