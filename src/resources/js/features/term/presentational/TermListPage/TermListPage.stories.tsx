@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import { TermListPage } from '.';
 
 const meta = {
@@ -55,11 +55,68 @@ export const Default: Story = {
             },
         ],
     },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+
+        await expect(
+            canvas.getByRole('heading', { level: 1, name: '用語集' }),
+        ).toBeVisible();
+        await expect(canvas.getByText(args.storyTitle)).toBeVisible();
+        await expect(
+            canvas.getByRole('link', { name: '作品一覧に戻る' }),
+        ).toHaveAttribute('href', args.storiesHref);
+        await expect(
+            within(canvas.getByRole('navigation', { name: '作品内ナビ' }))
+                .getAllByRole('link')
+                .map((link) => link.getAttribute('href')),
+        ).toEqual(args.navItems.map((item) => item.href));
+
+        const list = within(canvas.getByRole('list', { name: '用語集' }));
+        const names = list.getAllByRole('button');
+
+        await expect(
+            list.getAllByRole('listitem').map((item) => item.textContent),
+        ).toEqual(
+            args.terms.map(
+                (term) =>
+                    `${term.name}${term.reading ?? ''}${term.description ?? ''}`,
+            ),
+        );
+
+        await expect(names.map((name) => name.textContent)).toEqual(
+            args.terms.map((term) => term.name),
+        );
+
+        for (const [i, term] of args.terms.entries()) {
+            await userEvent.click(names[i]);
+            await expect(args.onSelect).toHaveBeenCalledTimes(i + 1);
+            await expect(args.onSelect).toHaveBeenLastCalledWith(term.publicId);
+        }
+
+        await expect(args.onAdd).not.toHaveBeenCalled();
+        await userEvent.click(
+            canvas.getByRole('button', { name: '用語を追加' }),
+        );
+        await expect(args.onAdd).toHaveBeenCalledTimes(1);
+    },
 };
 
 export const Empty: Story = {
     args: {
         terms: [],
+    },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+
+        await expect(canvas.getByText('まだ用語がありません')).toBeVisible();
+        await expect(
+            canvas.queryByRole('list', { name: '用語集' }),
+        ).not.toBeInTheDocument();
+
+        await userEvent.click(
+            canvas.getByRole('button', { name: '用語を追加' }),
+        );
+        await expect(args.onAdd).toHaveBeenCalledTimes(1);
     },
 };
 
@@ -84,6 +141,55 @@ export const LongText: Story = {
             },
         ],
     },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+        const items = within(
+            canvas.getByRole('list', { name: '用語集' }),
+        ).getAllByRole('listitem');
+
+        await expect(items).toHaveLength(args.terms.length);
+
+        for (const element of [
+            canvas.getByText(args.storyTitle),
+            ...items.flatMap((item) => [
+                ...item.querySelectorAll<HTMLElement>('button, span'),
+            ]),
+        ]) {
+            await expect(element.scrollWidth).toBeLessThanOrEqual(
+                element.clientWidth,
+            );
+            await expect(element.scrollHeight).toBeLessThanOrEqual(
+                element.clientHeight,
+            );
+        }
+
+        // 説明は 2 行で省略される
+        for (const item of items) {
+            const description = item.querySelector('p');
+
+            if (!description) {
+                throw new Error('説明が無い');
+            }
+
+            const lineHeight = parseFloat(
+                getComputedStyle(description).lineHeight,
+            );
+
+            await expect(description.clientHeight).toBeLessThanOrEqual(
+                Math.ceil(lineHeight * 2),
+            );
+            await expect(description.scrollHeight).toBeGreaterThan(
+                description.clientHeight,
+            );
+            await expect(description.scrollWidth).toBeLessThanOrEqual(
+                description.clientWidth,
+            );
+        }
+
+        await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
+            canvasElement.clientWidth,
+        );
+    },
 };
 
 export const Many: Story = {
@@ -94,5 +200,12 @@ export const Many: Story = {
             reading: `ようご ${i + 1}`,
             description: `用語 ${i + 1} の説明`,
         })),
+    },
+    play: async ({ canvasElement }) => {
+        const list = within(canvasElement).getByRole('list', {
+            name: '用語集',
+        });
+
+        await expect(within(list).getAllByRole('listitem')).toHaveLength(30);
     },
 };
