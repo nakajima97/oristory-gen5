@@ -1,5 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
+import {
+    expectReadableWidth,
+    expectStoryNavPosition,
+    expectStoryPageTabOrder,
+} from '@/test/helpers/story-page-layout';
 import { StoryDetailPage } from '.';
 
 const navItems = [
@@ -63,6 +68,11 @@ async function expectNavPosition(canvasElement: HTMLElement) {
 
 export const Default: Story = {
     play: async ({ args, canvasElement }) => {
+        await expectStoryNavPosition(canvasElement);
+        await expect(
+            await expectStoryPageTabOrder(canvasElement, '作品一覧に戻る'),
+        ).toHaveAccessibleName('タイトルを編集');
+
         const canvas = within(canvasElement);
 
         await expect(
@@ -97,6 +107,8 @@ export const LongTitle: Story = {
         },
     },
     play: async ({ args, canvasElement }) => {
+        await expectStoryNavPosition(canvasElement);
+
         await expectFullTitle(canvasElement, args.story.title);
         await expectNavPosition(canvasElement);
     },
@@ -111,6 +123,8 @@ export const LongUnbrokenTitle: Story = {
         },
     },
     play: async ({ args, canvasElement }) => {
+        await expectStoryNavPosition(canvasElement);
+
         await expectFullTitle(canvasElement, args.story.title);
         await expectNavPosition(canvasElement);
     },
@@ -118,8 +132,19 @@ export const LongUnbrokenTitle: Story = {
 
 export const WideScreen: Story = {
     globals: { viewport: { value: 'wide' } },
+    play: async ({ args, canvasElement }) => {
+        await expectFullTitle(canvasElement, args.story.title);
+        await expectStoryNavPosition(canvasElement);
+        await expectNavPosition(canvasElement);
+        await expectReadableWidth(within(canvasElement).getByRole('main'));
+    },
 };
 
 export const Mobile: Story = {
     globals: { viewport: { value: 'mobile1' } },
+    play: async ({ args, canvasElement }) => {
+        await expectFullTitle(canvasElement, args.story.title);
+        await expectStoryNavPosition(canvasElement);
+        await expectNavPosition(canvasElement);
+    },
 };
