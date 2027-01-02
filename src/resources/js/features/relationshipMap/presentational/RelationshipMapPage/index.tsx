@@ -1,12 +1,9 @@
 import { Link } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { RelationshipFigure } from '@/features/relationshipMap/presentational/RelationshipFigure';
-import {
-    StoryNav,
-    type StoryNavItem,
-} from '@/features/story/presentational/StoryNav';
+import type { StoryNavItem } from '@/features/story/presentational/StoryNav';
+import { StoryPageLayout } from '@/features/story/presentational/StoryPageLayout';
 import { cn } from '@/lib/utils';
 
 type PageData = App.Data.RelationshipMap.RelationshipMapShowPageData;
@@ -394,183 +391,159 @@ export function RelationshipMapPage({
         presentCharacters.length > 0 || absentCharacters.length > 0;
 
     return (
-        <div className="mx-auto flex min-h-svh w-full max-w-5xl flex-col gap-6 p-6 md:p-10">
-            <Link
-                href={storiesHref}
-                className="inline-flex items-center gap-1 self-start rounded-sm text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            >
-                <ArrowLeft aria-hidden className="size-4" />
-                作品一覧に戻る
-            </Link>
-            <main className="grid grid-cols-1 gap-6 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-x-10 md:gap-y-2">
-                <p className="text-sm wrap-anywhere text-muted-foreground md:col-start-2">
-                    {storyTitle}
+        <StoryPageLayout
+            backLink={{ href: storiesHref, label: '作品一覧に戻る' }}
+            navItems={navItems}
+            storyTitle={storyTitle}
+            wide
+        >
+            <div className="flex max-w-3xl flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <h1 className="text-xl font-medium">相関図</h1>
+                <div className="flex flex-wrap gap-2">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        disabled={presentCharacters.length < 2}
+                        onClick={onAddRelationship}
+                    >
+                        関係を追加
+                    </Button>
+                    <Button
+                        type="button"
+                        disabled={absentCharacters.length === 0}
+                        onClick={onEnter}
+                    >
+                        人物を登場させる
+                    </Button>
+                </div>
+            </div>
+            {lines.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                    まだ構成がありません。
+                    <Link href={structureHref} className={textLinkClass}>
+                        構成
+                    </Link>
+                    にラインを追加すると、その位置ごとに変化を記録できます。
                 </p>
-                <div className="md:col-start-1 md:row-span-2 md:row-start-1">
-                    <StoryNav items={navItems} />
+            ) : (
+                <PositionBand
+                    lines={lines}
+                    startChangeCount={
+                        startPresenceChangeCount + startRelationshipChangeCount
+                    }
+                    selectedPosition={selected.position}
+                    positionHref={positionHref}
+                />
+            )}
+            <section
+                aria-labelledby="relationship-map-position"
+                className="flex flex-col gap-3"
+            >
+                <div className="flex max-w-3xl flex-col gap-1">
+                    <h2
+                        id="relationship-map-position"
+                        className="font-medium wrap-anywhere"
+                    >
+                        {selected.summary === null
+                            ? startLabel
+                            : `「${selected.summary}」の終わりの時点`}
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                        ここで記録した変化は、次に変わるまで後ろの位置に引き継がれます
+                    </p>
                 </div>
-                <div className="flex min-w-0 flex-col gap-6 md:col-start-2">
-                    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                        <h1 className="text-xl font-medium">相関図</h1>
-                        <div className="flex flex-wrap gap-2">
-                            <Button
-                                type="button"
-                                variant="outline"
-                                disabled={presentCharacters.length < 2}
-                                onClick={onAddRelationship}
-                            >
-                                関係を追加
-                            </Button>
-                            <Button
-                                type="button"
-                                disabled={absentCharacters.length === 0}
-                                onClick={onEnter}
-                            >
-                                人物を登場させる
-                            </Button>
-                        </div>
+                {presentCharacters.length > 0 ? (
+                    <RelationshipFigure
+                        characters={presentCharacters}
+                        relationships={relationships}
+                        onSelectCharacter={onSelectCharacter}
+                        onSelectRelationship={onSelectRelationship}
+                    />
+                ) : (
+                    <div className="flex min-h-64 flex-col justify-center rounded-xl border bg-card p-6 text-center text-sm text-muted-foreground">
+                        {hasCharacters ? (
+                            <p>この時点で登場している人物はいません</p>
+                        ) : (
+                            <p>
+                                まだ登場人物がいません。先に
+                                <Link
+                                    href={createCharacterHref}
+                                    className={textLinkClass}
+                                >
+                                    登場人物を追加
+                                </Link>
+                                してください。
+                            </p>
+                        )}
                     </div>
-                    {lines.length === 0 ? (
-                        <p className="text-sm text-muted-foreground">
-                            まだ構成がありません。
-                            <Link
-                                href={structureHref}
-                                className={textLinkClass}
-                            >
-                                構成
-                            </Link>
-                            にラインを追加すると、その位置ごとに変化を記録できます。
-                        </p>
-                    ) : (
-                        <PositionBand
-                            lines={lines}
-                            startChangeCount={
-                                startPresenceChangeCount +
-                                startRelationshipChangeCount
-                            }
-                            selectedPosition={selected.position}
-                            positionHref={positionHref}
-                        />
-                    )}
-                    <section
-                        aria-labelledby="relationship-map-position"
-                        className="flex flex-col gap-3"
-                    >
-                        <div className="flex flex-col gap-1">
-                            <h2
-                                id="relationship-map-position"
-                                className="font-medium wrap-anywhere"
-                            >
-                                {selected.summary === null
-                                    ? startLabel
-                                    : `「${selected.summary}」の終わりの時点`}
-                            </h2>
-                            <p className="text-sm text-muted-foreground">
-                                ここで記録した変化は、次に変わるまで後ろの位置に引き継がれます
-                            </p>
-                        </div>
-                        {presentCharacters.length > 0 ? (
-                            <RelationshipFigure
-                                characters={presentCharacters}
-                                relationships={relationships}
-                                onSelectCharacter={onSelectCharacter}
-                                onSelectRelationship={onSelectRelationship}
-                            />
-                        ) : (
-                            <div className="flex min-h-64 flex-col justify-center rounded-xl border bg-card p-6 text-center text-sm text-muted-foreground">
-                                {hasCharacters ? (
-                                    <p>この時点で登場している人物はいません</p>
-                                ) : (
-                                    <p>
-                                        まだ登場人物がいません。先に
-                                        <Link
-                                            href={createCharacterHref}
-                                            className={textLinkClass}
-                                        >
-                                            登場人物を追加
-                                        </Link>
-                                        してください。
-                                    </p>
-                                )}
-                            </div>
-                        )}
-                        {relationships.some(
-                            ({ changedHere }) => changedHere,
-                        ) && (
-                            <p className="text-sm text-muted-foreground">
-                                太い線は、この位置で変わった関係です
-                            </p>
-                        )}
-                        {exitedCharacters.length > 0 && (
-                            <p className="text-sm wrap-anywhere text-muted-foreground">
-                                この位置で退場:{' '}
-                                {exitedCharacters
-                                    .map(({ name }) => name)
-                                    .join('、')}
-                            </p>
-                        )}
-                        {endedRelationships.length > 0 && (
-                            <p className="text-sm wrap-anywhere text-muted-foreground">
-                                この位置で終わった関係:{' '}
-                                {endedRelationships
-                                    .map(
-                                        ({ sourceName, targetName, label }) =>
-                                            `${sourceName} → ${targetName}「${label}」`,
-                                    )
-                                    .join('、')}
-                            </p>
-                        )}
-                        {hiddenRelationshipCount > 0 && (
-                            <p className="text-sm text-muted-foreground">
-                                登場していない人物の関係が
-                                {hiddenRelationshipCount}
-                                件あります。2人とも登場すると図に表れます
-                            </p>
-                        )}
-                    </section>
-                    <section
+                )}
+                {relationships.some(({ changedHere }) => changedHere) && (
+                    <p className="max-w-3xl text-sm text-muted-foreground">
+                        太い線は、この位置で変わった関係です
+                    </p>
+                )}
+                {exitedCharacters.length > 0 && (
+                    <p className="max-w-3xl text-sm wrap-anywhere text-muted-foreground">
+                        この位置で退場:{' '}
+                        {exitedCharacters.map(({ name }) => name).join('、')}
+                    </p>
+                )}
+                {endedRelationships.length > 0 && (
+                    <p className="max-w-3xl text-sm wrap-anywhere text-muted-foreground">
+                        この位置で終わった関係:{' '}
+                        {endedRelationships
+                            .map(
+                                ({ sourceName, targetName, label }) =>
+                                    `${sourceName} → ${targetName}「${label}」`,
+                            )
+                            .join('、')}
+                    </p>
+                )}
+                {hiddenRelationshipCount > 0 && (
+                    <p className="max-w-3xl text-sm text-muted-foreground">
+                        登場していない人物の関係が
+                        {hiddenRelationshipCount}
+                        件あります。2人とも登場すると図に表れます
+                    </p>
+                )}
+            </section>
+            <section
+                aria-labelledby="relationship-map-changes"
+                className="flex max-w-3xl flex-col gap-1"
+            >
+                <h2 id="relationship-map-changes" className="font-medium">
+                    この位置に記録した変化
+                </h2>
+                {presenceChanges.length + relationshipChanges.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">
+                        変化はありません
+                    </p>
+                ) : (
+                    <ul
                         aria-labelledby="relationship-map-changes"
-                        className="flex flex-col gap-1"
+                        className="divide-y"
                     >
-                        <h2
-                            id="relationship-map-changes"
-                            className="font-medium"
-                        >
-                            この位置に記録した変化
-                        </h2>
-                        {presenceChanges.length + relationshipChanges.length ===
-                        0 ? (
-                            <p className="text-sm text-muted-foreground">
-                                変化はありません
-                            </p>
-                        ) : (
-                            <ul
-                                aria-labelledby="relationship-map-changes"
-                                className="divide-y"
-                            >
-                                {presenceChanges.map((change) => (
-                                    <PresenceChangeItem
-                                        key={change.publicId}
-                                        change={change}
-                                        positionHref={positionHref}
-                                        processing={processing}
-                                        onDelete={onDeleteChange}
-                                    />
-                                ))}
-                                {relationshipChanges.map((change) => (
-                                    <RelationshipChangeItem
-                                        key={change.publicId}
-                                        change={change}
-                                        positionHref={positionHref}
-                                        processing={processing}
-                                        onDelete={onDeleteRelationshipChange}
-                                    />
-                                ))}
-                            </ul>
-                        )}
-                    </section>
-                </div>
-            </main>
-        </div>
+                        {presenceChanges.map((change) => (
+                            <PresenceChangeItem
+                                key={change.publicId}
+                                change={change}
+                                positionHref={positionHref}
+                                processing={processing}
+                                onDelete={onDeleteChange}
+                            />
+                        ))}
+                        {relationshipChanges.map((change) => (
+                            <RelationshipChangeItem
+                                key={change.publicId}
+                                change={change}
+                                positionHref={positionHref}
+                                processing={processing}
+                                onDelete={onDeleteRelationshipChange}
+                            />
+                        ))}
+                    </ul>
+                )}
+            </section>
+        </StoryPageLayout>
     );
 }

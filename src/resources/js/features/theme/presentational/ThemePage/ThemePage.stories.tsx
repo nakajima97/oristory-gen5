@@ -1,5 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
+import {
+    expectReadableWidth,
+    expectStoryNavPosition,
+    expectStoryPageTabOrder,
+} from '@/test/helpers/story-page-layout';
 import { ThemePage } from '.';
 
 const meta = {
@@ -48,6 +53,9 @@ const filled = {
 
 export const Empty: Story = {
     play: async ({ args, canvasElement }) => {
+        await expectStoryNavPosition(canvasElement);
+        await expectStoryPageTabOrder(canvasElement, '作品一覧に戻る');
+
         const canvas = within(canvasElement);
         const { summary, description, save } = fields(canvasElement);
 
@@ -111,6 +119,8 @@ export const LongText: Story = {
                 .trim(),
     },
     play: async ({ args, canvasElement }) => {
+        await expectStoryNavPosition(canvasElement);
+
         const { description } = fields(canvasElement);
         const title = within(canvasElement).getByText(args.storyTitle);
 
@@ -172,5 +182,19 @@ export const Processing: Story = {
 
         await userEvent.type(summary, '{Enter}');
         await expect(args.onSubmit).not.toHaveBeenCalled();
+    },
+};
+
+export const WideScreen: Story = {
+    args: filled,
+    globals: { viewport: { value: 'wide' } },
+    play: async ({ args, canvasElement }) => {
+        const { summary, description } = fields(canvasElement);
+
+        await expectStoryNavPosition(canvasElement);
+        await expect(summary).toHaveValue(args.summary);
+        await expect(description).toHaveValue(args.description);
+        await expectReadableWidth(summary);
+        await expectReadableWidth(description);
     },
 };

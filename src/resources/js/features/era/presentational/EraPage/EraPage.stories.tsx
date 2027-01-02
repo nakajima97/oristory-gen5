@@ -1,5 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
+import {
+    expectStoryNavPosition,
+    expectStoryPageTabOrder,
+} from '@/test/helpers/story-page-layout';
 import { EraPage } from '.';
 
 const meta = {
@@ -44,6 +48,9 @@ const filled = {
 
 export const Empty: Story = {
     play: async ({ args, canvasElement }) => {
+        await expectStoryNavPosition(canvasElement);
+        await expectStoryPageTabOrder(canvasElement, '作品一覧に戻る');
+
         const canvas = within(canvasElement);
         const { description, save } = fields(canvasElement);
 
@@ -94,6 +101,8 @@ export const LongText: Story = {
                 .trim(),
     },
     play: async ({ args, canvasElement }) => {
+        await expectStoryNavPosition(canvasElement);
+
         const { description } = fields(canvasElement);
         const title = within(canvasElement).getByText(args.storyTitle);
 

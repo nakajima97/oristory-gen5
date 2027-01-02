@@ -1,5 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
+import {
+    expectFullWidth,
+    expectNoPageOverflow,
+    expectReadableWidth,
+    expectStoryNavPosition,
+    expectStoryPageTabOrder,
+    readableWidth,
+} from '@/test/helpers/story-page-layout';
 import { RelationshipMapPage } from '.';
 
 const storyPath = '/stories/q7RkZ2mWc9TbX4LpVn8Ys';
@@ -320,6 +328,9 @@ export const Scene: Story = {
         ],
     },
     play: async ({ args, canvasElement }) => {
+        await expectStoryNavPosition(canvasElement);
+        await expectStoryPageTabOrder(canvasElement, '作品一覧に戻る');
+
         const canvas = within(canvasElement);
 
         await expect(
@@ -906,6 +917,8 @@ export const ManyAndLong: Story = {
         ],
     },
     play: async ({ canvasElement }) => {
+        await expectStoryNavPosition(canvasElement);
+
         const canvas = within(canvasElement);
 
         await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
@@ -1002,4 +1015,37 @@ export const Processing: Story = {
             await expect(deleteButton).toBeDisabled();
         }
     },
+};
+
+export const WideScreen: Story = {
+    args: ManyAndLong.args,
+    globals: { viewport: { value: 'wide' } },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+
+        await expectStoryNavPosition(canvasElement);
+        await expect(shownCharacters(canvas)).toHaveLength(24);
+        await expectFullWidth(canvasElement, band(canvas));
+        await expect(
+            canvas
+                .getByRole('list', { name: '登場している人物' })
+                .getBoundingClientRect().width,
+        ).toBeGreaterThan(readableWidth);
+
+        for (const text of [
+            canvas.getByText(args.storyTitle),
+            canvas.getByRole('heading', { name: /の終わりの時点$/ }),
+            canvas.getByRole('list', { name: 'この位置に記録した変化' }),
+        ]) {
+            await expectReadableWidth(text);
+        }
+
+        await expectNoPageOverflow(canvasElement);
+    },
+};
+
+/** 広い画面で、関係の線とその下の説明がある */
+export const WideScreenWithRelationships: Story = {
+    args: RelationshipChangedAndEnded.args,
+    globals: { viewport: { value: 'wide' } },
 };

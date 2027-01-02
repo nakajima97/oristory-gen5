@@ -1,5 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
+import {
+    expectFullWidth,
+    expectNoPageOverflow,
+    expectReadableWidth,
+    expectStoryNavPosition,
+    expectStoryPageTabOrder,
+} from '@/test/helpers/story-page-layout';
 import { type MoveDestination, StructurePage } from '.';
 
 const meta = {
@@ -160,13 +167,6 @@ function expectedTree(lines: Lines) {
     }));
 }
 
-/** ページ全体は横にはみ出さない */
-async function expectNoPageOverflow(canvasElement: HTMLElement) {
-    await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
-        canvasElement.clientWidth,
-    );
-}
-
 /** 渡した順に左から右へ並んでいる */
 async function expectLeftToRight(elements: HTMLElement[]) {
     const lefts = elements.map(
@@ -288,6 +288,9 @@ export const Default: Story = {
         lines: threeTierLines,
     },
     play: async ({ args, canvasElement }) => {
+        await expectStoryNavPosition(canvasElement);
+        await expectStoryPageTabOrder(canvasElement, '作品一覧に戻る');
+
         const canvas = within(canvasElement);
         const unitButton = (name: string) =>
             canvas.getByRole('button', { name });
@@ -505,6 +508,8 @@ export const LongText: Story = {
         ],
     },
     play: async ({ args, canvasElement }) => {
+        await expectStoryNavPosition(canvasElement);
+
         const canvas = within(canvasElement);
         const title = canvas.getByText(args.storyTitle);
 
@@ -584,6 +589,8 @@ export const Many: Story = {
         })),
     },
     play: async ({ args, canvasElement }) => {
+        await expectStoryNavPosition(canvasElement);
+
         await expect(shownTree(canvasElement)).toEqual(
             expectedTree(args.lines),
         );
@@ -773,5 +780,28 @@ export const NothingToMove: Story = {
         ]) {
             await expect(canvas.getByRole('button', { name })).toBeVisible();
         }
+    },
+};
+
+export const WideScreen: Story = {
+    args: Many.args,
+    globals: { viewport: { value: 'wide' } },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+        const scroller = canvas
+            .getByRole('list', { name: 'ライン' })
+            .closest<HTMLElement>('.overflow-x-auto');
+
+        if (!scroller) {
+            throw new Error('横にスクロールする領域が無い');
+        }
+
+        await expectStoryNavPosition(canvasElement);
+        await expect(shownTree(canvasElement)).toEqual(
+            expectedTree(args.lines),
+        );
+        await expectFullWidth(canvasElement, scroller);
+        await expectReadableWidth(canvas.getByText(args.storyTitle));
+        await expectNoPageOverflow(canvasElement);
     },
 };
