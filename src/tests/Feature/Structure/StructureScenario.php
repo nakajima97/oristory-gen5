@@ -31,6 +31,26 @@ final class StructureScenario
 
     public const SECOND_SCENE_ID = 'S4BzYh9LoKs2FpN7dTq6M';
 
+    /** シークエンスが 3 つあるライン */
+    public const BRANCHED_LINE_ID = 'L4kPw7ZrEh9CuJm2XgVn5';
+
+    /** シーンが 3 つあるシークエンス */
+    public const ARCHIVE_SEQUENCE_ID = 'Q5tYm8BvSd3WqLz6HfRc1';
+
+    public const VOYAGE_SEQUENCE_ID = 'Q6uZn9CwTe4XrMa7JgSd2';
+
+    public const KEEPER_SEQUENCE_ID = 'Q8vAp1DxUf5YsNb9KhTe3';
+
+    public const DOOR_SCENE_ID = 'S7gNx2KjPa9VeUb4MwTd6';
+
+    public const DIARY_SCENE_ID = 'S8hQy3LkRb1WfVc5NxUe7';
+
+    public const SECRET_SCENE_ID = 'S2kTz5NnTd3YhXe7QzWg9';
+
+    public const REUNION_SCENE_ID = 'S9jRz4MmSc2XgWd6PyVf8';
+
+    public const FAREWELL_SCENE_ID = 'S3mUa6PpUe4ZiYf8RaXh1';
+
     public const OTHER_STORY_ID = 't9PzCv4RyL7oHi2EgFb8D';
 
     public const OTHER_STORY_LINE_ID = 'm4TqWz7KdYc2HvRs9PaXe';
@@ -49,10 +69,17 @@ final class StructureScenario
 
     public const TABLES = ['line' => 'lines', 'sequence' => 'sequences', 'scene' => 'scenes'];
 
-    /** 更新・削除で、特に指定しなければ指す単位 */
+    /** 更新・削除・動かす操作で、特に指定しなければ指す単位 */
     public const TARGET_IDS = ['line' => self::LINE_ID, 'sequence' => self::SEQUENCE_ID, 'scene' => self::SCENE_ID];
 
     public const INPUT = ['summary' => '新しい概要', 'detail' => '新しい詳細'];
+
+    /** TARGET_IDS の単位を動かすときに、特に指定しなければ送る値 */
+    public const MOVE_INPUTS = [
+        'line' => ['after' => null],
+        'sequence' => ['line' => self::EMPTY_LINE_ID, 'after' => null],
+        'scene' => ['sequence' => self::EMPTY_SEQUENCE_ID, 'after' => null],
+    ];
 
     private function __construct(
         public readonly User $userA,
@@ -61,7 +88,7 @@ final class StructureScenario
     ) {}
 
     /**
-     * A の作品「星降る街の記録」の単位は、追加した順と sort_order の順が逆で、sort_order は連番でない
+     * A の作品「星降る街の記録」の単位は、追加した順と sort_order の順が違い、sort_order は連番でない
      */
     public static function create(): self
     {
@@ -77,6 +104,16 @@ final class StructureScenario
         self::insertSequence($story->id, $lineId, self::EMPTY_SEQUENCE_ID, '見習いの日々', 13);
         self::insertScene($story->id, $sequenceId, self::SCENE_ID, '最終列車を降りる', 19);
         self::insertScene($story->id, $sequenceId, self::SECOND_SCENE_ID, '灯台守と出会う', 14);
+
+        $branchedLineId = self::insertLine($story->id, self::BRANCHED_LINE_ID, '灯台の秘密を知る', 15);
+        self::insertSequence($story->id, $branchedLineId, self::VOYAGE_SEQUENCE_ID, '島への船旅', 9);
+        $keeperId = self::insertSequence($story->id, $branchedLineId, self::KEEPER_SEQUENCE_ID, '先代の灯守', 11);
+        $archiveId = self::insertSequence($story->id, $branchedLineId, self::ARCHIVE_SEQUENCE_ID, '地下の書庫', 4);
+        self::insertScene($story->id, $archiveId, self::DIARY_SCENE_ID, '古い灯台日誌', 6);
+        self::insertScene($story->id, $archiveId, self::DOOR_SCENE_ID, '鍵のかかった扉', 2);
+        self::insertScene($story->id, $archiveId, self::SECRET_SCENE_ID, '日誌に隠された秘密', 12);
+        self::insertScene($story->id, $keeperId, self::FAREWELL_SCENE_ID, '先代との別れ', 8);
+        self::insertScene($story->id, $keeperId, self::REUNION_SCENE_ID, '先代との再会', 3);
 
         foreach ([
             [$otherStory, self::OTHER_STORY_LINE_ID, self::OTHER_STORY_SEQUENCE_ID, self::OTHER_STORY_SCENE_ID, '別の作品'],
@@ -142,17 +179,17 @@ final class StructureScenario
     }
 
     /**
-     * @param  string  $action  show か、追加する単位（line・sequence・scene）か、単位に .update・.destroy を付けたもの
+     * @param  string  $action  show か、追加する単位（line・sequence・scene）か、単位に .update・.destroy・.move を付けたもの
      * @param  string|null  $parent  追加で、シークエンスなら {line}、シーンなら {sequence} に入れる値
-     * @param  string|null  $target  更新・削除で、{line}・{sequence}・{scene} に入れる値
-     * @param  array<string, mixed>  $payload
+     * @param  string|null  $target  更新・削除・動かす操作で、{line}・{sequence}・{scene} に入れる値
+     * @param  array<string, mixed>|null  $payload
      */
     public static function send(
         TestCase $test,
         string $action,
         string $story = self::STORY_ID,
         ?string $parent = null,
-        array $payload = self::INPUT,
+        ?array $payload = null,
         ?string $target = null,
     ): TestResponse {
         $base = '/stories/'.rawurlencode($story);
@@ -160,6 +197,7 @@ final class StructureScenario
         $sequence = rawurlencode($parent ?? self::SEQUENCE_ID);
         $unit = explode('.', $action)[0];
         $targetUrl = "{$base}/{$unit}s/".rawurlencode($target ?? self::TARGET_IDS[$unit] ?? '');
+        $payload ??= str_ends_with($action, '.move') ? self::MOVE_INPUTS[$unit] : self::INPUT;
         $test->from(self::structurePath());
 
         return match ($action) {
@@ -169,6 +207,7 @@ final class StructureScenario
             'scene' => $test->post("{$base}/sequences/{$sequence}/scenes", $payload),
             'line.update', 'sequence.update', 'scene.update' => $test->put($targetUrl, $payload),
             'line.destroy', 'sequence.destroy', 'scene.destroy' => $test->delete($targetUrl),
+            'line.move', 'sequence.move', 'scene.move' => $test->put("{$targetUrl}/position", $payload),
             default => throw new InvalidArgumentException($action),
         };
     }

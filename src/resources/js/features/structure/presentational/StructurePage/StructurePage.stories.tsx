@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
-import { StructurePage } from '.';
+import { type MoveDestination, StructurePage } from '.';
 
 const meta = {
     title: 'Structure/StructurePage',
@@ -160,6 +160,111 @@ async function expectLeftToRight(elements: HTMLElement[]) {
     }
 }
 
+/** 単位全体に広がる概要のボタンに隠れず、押せる */
+async function expectOnTop(button: HTMLElement) {
+    button.scrollIntoView({ block: 'center', inline: 'center' });
+    const { left, top, width, height } = button.getBoundingClientRect();
+    await expect(
+        button.contains(
+            document.elementFromPoint(left + width / 2, top + height / 2),
+        ),
+    ).toBe(true);
+}
+
+function moveButtonName(summary: string) {
+    return `「${summary}」を動かす`;
+}
+
+type ExpectedDestination = MoveDestination & { place: string };
+
+/** 動かす先を選ぶ間の画面。動かす先は、時系列の順に渡す */
+async function expectChoosing(
+    canvasElement: HTMLElement,
+    args: NonNullable<Story['args']> & { lines: Lines },
+    {
+        guide,
+        summary,
+        destinations,
+    }: { guide: string; summary: string; destinations: ExpectedDestination[] },
+) {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getByText(guide)).toBeVisible();
+
+    // 単位はどれも見えているが、動かす以外の操作はできない
+    const sequences = args.lines.flatMap((line) => line.sequences);
+    const scenes = sequences.flatMap((sequence) => sequence.scenes);
+
+    for (const unit of [...args.lines, ...sequences, ...scenes]) {
+        await expect(canvas.getByText(unit.summary)).toBeVisible();
+    }
+
+    await expect(
+        within(canvas.getByRole('main'))
+            .getAllByRole('button')
+            .map(
+                (button) =>
+                    button.getAttribute('aria-label') ?? button.textContent,
+            )
+            .toSorted(),
+    ).toEqual(
+        [
+            '動かすのをやめる',
+            moveButtonName(summary),
+            ...destinations.map(({ place }) => `ここへ動かす（${place}）`),
+        ].toSorted(),
+    );
+    await expect(
+        canvas.getByRole('button', { name: moveButtonName(summary) }),
+    ).toHaveAttribute('aria-pressed', 'true');
+
+    // 動かす先も単位も、時系列の順に左から右へ並ぶ
+    await expectLeftToRight(
+        canvas.getAllByRole('button', { name: /^ここへ動かす/ }),
+    );
+
+    for (const list of canvas.getAllByRole('list', {
+        name: /^ライン$|のシークエンス$|のシーン$/,
+    })) {
+        await expectLeftToRight(itemsOf(list));
+    }
+
+    await expectNoPageOverflow(canvasElement);
+}
+
+/** 動かす先と、やめるボタンを押したときに、ページに伝わる値 */
+async function expectMoveHandlers(
+    canvasElement: HTMLElement,
+    args: Pick<
+        NonNullable<Story['args']>,
+        'onMove' | 'onCancelMove' | 'onStartMove'
+    >,
+    summary: string,
+    destinations: ExpectedDestination[],
+) {
+    const canvas = within(canvasElement);
+
+    for (const [i, { place, ...destination }] of destinations.entries()) {
+        await userEvent.click(
+            canvas.getByRole('button', { name: `ここへ動かす（${place}）` }),
+        );
+        await expect(args.onMove).toHaveBeenCalledTimes(i + 1);
+        await expect(args.onMove).toHaveBeenLastCalledWith(destination);
+    }
+
+    await expect(args.onCancelMove).not.toHaveBeenCalled();
+
+    for (const [i, name] of [
+        '動かすのをやめる',
+        moveButtonName(summary),
+    ].entries()) {
+        await userEvent.click(canvas.getByRole('button', { name }));
+        await expect(args.onCancelMove).toHaveBeenCalledTimes(i + 1);
+    }
+
+    await expect(args.onStartMove).not.toHaveBeenCalled();
+}
+
 export const Default: Story = {
     args: {
         lines: threeTierLines,
@@ -248,24 +353,40 @@ export const Default: Story = {
             for (const [i, { publicId, summary }] of units.entries()) {
                 const button = unitButton(`「${summary}」に${label}`);
 
-                // 単位全体に広がる概要のボタンより、追加のボタンが手前にある
-                button.scrollIntoView({ block: 'center', inline: 'center' });
-                const { left, top, width, height } =
-                    button.getBoundingClientRect();
-                await expect(
-                    button.contains(
-                        document.elementFromPoint(
-                            left + width / 2,
-                            top + height / 2,
-                        ),
-                    ),
-                ).toBe(true);
-
+                await expectOnTop(button);
                 await userEvent.click(button);
                 await expect(onAdd).toHaveBeenCalledTimes(i + 1);
                 await expect(onAdd).toHaveBeenLastCalledWith(publicId);
             }
         }
+
+        const movableUnits = [
+            ...args.lines.map((line) => ({ unit: 'line', ...line })),
+            ...sequences.map((sequence) => ({ unit: 'sequence', ...sequence })),
+            ...scenes.map((scene) => ({ unit: 'scene', ...scene })),
+        ];
+
+        await expect(args.onStartMove).not.toHaveBeenCalled();
+
+        for (const [i, { unit, publicId, summary }] of movableUnits.entries()) {
+            const button = unitButton(moveButtonName(summary));
+
+            await expect(button).toHaveAttribute('aria-pressed', 'false');
+            await expectOnTop(button);
+            await userEvent.click(button);
+            await expect(args.onStartMove).toHaveBeenCalledTimes(i + 1);
+            await expect(args.onStartMove).toHaveBeenLastCalledWith({
+                unit,
+                publicId,
+            });
+        }
+
+        await expect(
+            canvas.queryByRole('button', { name: /^ここへ動かす/ }),
+        ).not.toBeInTheDocument();
+        await expect(
+            canvas.queryByRole('button', { name: '動かすのをやめる' }),
+        ).not.toBeInTheDocument();
 
         await userEvent.click(unitButton('ラインを追加'));
         await expect(args.onAddLine).toHaveBeenCalledTimes(1);
@@ -275,6 +396,7 @@ export const Default: Story = {
         await expect(args.onSelectSequence).toHaveBeenCalledTimes(
             sequences.length,
         );
+        await expect(args.onSelectScene).toHaveBeenCalledTimes(scenes.length);
     },
 };
 
@@ -448,10 +570,56 @@ export const Many: Story = {
     },
 };
 
+const [arrivalLine, mysteryLine, lightLine] = threeTierLines;
+const [entranceSequence, apprenticeSequence] = arrivalLine.sequences;
+const [searchSequence] = mysteryLine.sequences;
+const [trainScene, keeperScene] = entranceSequence.scenes;
+const [recordScene] = apprenticeSequence.scenes;
+
+const sceneDestinations: ExpectedDestination[] = [
+    {
+        place: `「${keeperScene.summary}」の後ろ`,
+        parentPublicId: entranceSequence.publicId,
+        afterPublicId: keeperScene.publicId,
+    },
+    {
+        place: `「${apprenticeSequence.summary}」の先頭`,
+        parentPublicId: apprenticeSequence.publicId,
+        afterPublicId: null,
+    },
+    {
+        place: `「${recordScene.summary}」の後ろ`,
+        parentPublicId: apprenticeSequence.publicId,
+        afterPublicId: recordScene.publicId,
+    },
+    {
+        place: `「${searchSequence.summary}」の先頭`,
+        parentPublicId: searchSequence.publicId,
+        afterPublicId: null,
+    },
+];
+
+const sceneGuide = 'シーンの動かす先を選んでください。';
+
 export const MovingLine: Story = {
     args: {
         lines: threeTierLines,
-        moving: { unit: 'line', publicId: threeTierLines[0].publicId },
+        moving: { unit: 'line', publicId: arrivalLine.publicId },
+    },
+    play: async ({ args, canvasElement }) => {
+        const { summary } = arrivalLine;
+        const destinations = [mysteryLine, lightLine].map((line) => ({
+            place: `「${line.summary}」の後ろ`,
+            parentPublicId: null,
+            afterPublicId: line.publicId,
+        }));
+
+        await expectChoosing(canvasElement, args, {
+            guide: 'ラインの動かす先を選んでください。中のシークエンスとシーンも一緒に動きます。',
+            summary,
+            destinations,
+        });
+        await expectMoveHandlers(canvasElement, args, summary, destinations);
     },
 };
 
@@ -459,10 +627,39 @@ export const MovingLine: Story = {
 export const MovingSequence: Story = {
     args: {
         lines: threeTierLines,
-        moving: {
-            unit: 'sequence',
-            publicId: threeTierLines[0].sequences[0].publicId,
-        },
+        moving: { unit: 'sequence', publicId: entranceSequence.publicId },
+    },
+    play: async ({ args, canvasElement }) => {
+        const { summary } = entranceSequence;
+        const destinations: ExpectedDestination[] = [
+            {
+                place: `「${apprenticeSequence.summary}」の後ろ`,
+                parentPublicId: arrivalLine.publicId,
+                afterPublicId: apprenticeSequence.publicId,
+            },
+            {
+                place: `「${mysteryLine.summary}」の先頭`,
+                parentPublicId: mysteryLine.publicId,
+                afterPublicId: null,
+            },
+            {
+                place: `「${searchSequence.summary}」の後ろ`,
+                parentPublicId: mysteryLine.publicId,
+                afterPublicId: searchSequence.publicId,
+            },
+            {
+                place: `「${lightLine.summary}」の先頭`,
+                parentPublicId: lightLine.publicId,
+                afterPublicId: null,
+            },
+        ];
+
+        await expectChoosing(canvasElement, args, {
+            guide: 'シークエンスの動かす先を選んでください。中のシーンも一緒に動きます。',
+            summary,
+            destinations,
+        });
+        await expectMoveHandlers(canvasElement, args, summary, destinations);
     },
 };
 
@@ -470,15 +667,50 @@ export const MovingSequence: Story = {
 export const MovingScene: Story = {
     args: {
         lines: threeTierLines,
-        moving: {
-            unit: 'scene',
-            publicId: threeTierLines[0].sequences[0].scenes[0].publicId,
-        },
+        moving: { unit: 'scene', publicId: trainScene.publicId },
+    },
+    play: async ({ args, canvasElement }) => {
+        const { summary } = trainScene;
+
+        await expectChoosing(canvasElement, args, {
+            guide: sceneGuide,
+            summary,
+            destinations: sceneDestinations,
+        });
+        await expectMoveHandlers(
+            canvasElement,
+            args,
+            summary,
+            sceneDestinations,
+        );
     },
 };
 
 export const MoveProcessing: Story = {
     args: { ...MovingScene.args, lines: threeTierLines, moveProcessing: true },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+        const { summary } = trainScene;
+
+        await expectChoosing(canvasElement, args, {
+            guide: sceneGuide,
+            summary,
+            destinations: sceneDestinations,
+        });
+
+        for (const button of canvas.getAllByRole('button', {
+            name: /^ここへ動かす/,
+        })) {
+            await expect(button).toHaveAttribute('aria-disabled', 'true');
+            await userEvent.click(button);
+        }
+
+        await expect(args.onMove).not.toHaveBeenCalled();
+
+        for (const name of ['動かすのをやめる', moveButtonName(summary)]) {
+            await expect(canvas.getByRole('button', { name })).toBeDisabled();
+        }
+    },
 };
 
 /** 動かす先が無いので、動かすボタンを出さない */
@@ -486,14 +718,26 @@ export const NothingToMove: Story = {
     args: {
         lines: [
             {
-                ...threeTierLines[0],
-                sequences: [
-                    {
-                        ...threeTierLines[0].sequences[0],
-                        scenes: [threeTierLines[0].sequences[0].scenes[0]],
-                    },
-                ],
+                ...arrivalLine,
+                sequences: [{ ...entranceSequence, scenes: [trainScene] }],
             },
         ],
+    },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+
+        await expect(shownTree(canvasElement)).toEqual(
+            expectedTree(args.lines),
+        );
+        await expect(
+            canvas.queryByRole('button', { name: /を動かす$/ }),
+        ).not.toBeInTheDocument();
+
+        for (const name of [
+            `「${arrivalLine.summary}」にシークエンスを追加`,
+            `「${entranceSequence.summary}」にシーンを追加`,
+        ]) {
+            await expect(canvas.getByRole('button', { name })).toBeVisible();
+        }
     },
 };
