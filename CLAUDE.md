@@ -44,5 +44,7 @@
 - ローカル開発ではlaravel sailを活用して、sailの操作には`scripts/sail <サブコマンド>`で行う
   - `&&`で繋げたり `| tail` などを使うことせずに `scripts/sail <サブコマンド>` 単独で実行する
   - 理由：サンドボックスの除外が、この形にしか当たらないため
+- git・gh も `&&`・`;`・`|` などでつながず、単独で実行する
+  - 理由：つなぐとサンドボックス内で動き、`src/.env.example` が隠れてマージなどが失敗するため
 - php・composer・artisan・pest・pint・deptrac は、手元で実行しない
 - 「Sail is not running」が出たら止めて、人間に scripts/sail up -d を頼む
