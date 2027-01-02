@@ -37,6 +37,12 @@ class EloquentStoryRepository implements StoryRepository
         );
     }
 
+    public function update(StoryEntity $story): void
+    {
+        // モデルの save() は、値が変わらないと updated_at も更新しない
+        Story::query()->whereKey($story->id)->update(['title' => $story->title]);
+    }
+
     public function touch(int $id): void
     {
         Story::query()->whereKey($id)->touch();

@@ -23,6 +23,7 @@ use App\Http\Controllers\Reference\ReferenceUpdateController;
 use App\Http\Controllers\Story\StoryIndexController;
 use App\Http\Controllers\Story\StoryShowController;
 use App\Http\Controllers\Story\StoryStoreController;
+use App\Http\Controllers\Story\StoryUpdateController;
 use App\Http\Controllers\Structure\LineStoreController;
 use App\Http\Controllers\Structure\SceneStoreController;
 use App\Http\Controllers\Structure\SequenceStoreController;
@@ -41,6 +42,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/stories', StoryStoreController::class)->name('stories.store');
     // {story} の形式をルートの制約で弾くと auth より先に 404 になり、未ログインでもログイン画面へ移動しなくなる
     Route::get('/stories/{story}', StoryShowController::class)->name('stories.show');
+    Route::put('/stories/{story}', StoryUpdateController::class)->name('stories.update');
     Route::get('/stories/{story}/theme', ThemeShowController::class)->name('stories.theme.show');
     Route::put('/stories/{story}/theme', ThemeUpdateController::class)->name('stories.theme.update');
     Route::get('/stories/{story}/era', EraShowController::class)->name('stories.era.show');
