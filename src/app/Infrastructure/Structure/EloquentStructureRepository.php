@@ -31,6 +31,15 @@ class EloquentStructureRepository implements StructureRepository
             ?->id;
     }
 
+    public function findSceneIdInStory(int $storyId, StructureUnitPublicId $publicId): ?int
+    {
+        return Scene::query()
+            ->where('story_id', $storyId)
+            ->where('public_id', $publicId->value)
+            ->first(['id'])
+            ?->id;
+    }
+
     public function appendLine(NewLine $line): void
     {
         Line::query()->create([
@@ -64,5 +73,37 @@ class EloquentStructureRepository implements StructureRepository
             'detail' => $scene->detail,
             'sort_order' => 1 + (int) Scene::query()->where('sequence_id', $scene->sequenceId)->max('sort_order'),
         ]);
+    }
+
+    public function updateLine(int $id, string $summary, ?string $detail): void
+    {
+        Line::query()->whereKey($id)->update(['summary' => $summary, 'detail' => $detail]);
+    }
+
+    public function updateSequence(int $id, string $summary, ?string $detail): void
+    {
+        Sequence::query()->whereKey($id)->update(['summary' => $summary, 'detail' => $detail]);
+    }
+
+    public function updateScene(int $id, string $summary, ?string $detail): void
+    {
+        Scene::query()->whereKey($id)->update(['summary' => $summary, 'detail' => $detail]);
+    }
+
+    public function deleteLine(int $id): void
+    {
+        // 中のシークエンスとシーンは、外部キーの ON DELETE CASCADE で消える
+        Line::query()->whereKey($id)->delete();
+    }
+
+    public function deleteSequence(int $id): void
+    {
+        // 中のシーンは、外部キーの ON DELETE CASCADE で消える
+        Sequence::query()->whereKey($id)->delete();
+    }
+
+    public function deleteScene(int $id): void
+    {
+        Scene::query()->whereKey($id)->delete();
     }
 }
