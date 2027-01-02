@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, within } from 'storybook/test';
+import { expect, fn, within } from 'storybook/test';
 import { StoryDetailPage } from '.';
 
 const meta = {
@@ -13,6 +13,7 @@ const meta = {
         },
         storiesHref: '/stories',
         navItems: [],
+        onEditTitle: fn(),
     },
 } satisfies Meta<typeof StoryDetailPage>;
 
