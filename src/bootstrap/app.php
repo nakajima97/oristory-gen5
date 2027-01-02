@@ -6,6 +6,7 @@ use App\Domain\Motif\MotifNotFoundException;
 use App\Domain\Reference\ReferenceNotFoundException;
 use App\Domain\Story\StoryNotFoundException;
 use App\Domain\Structure\LineNotFoundException;
+use App\Domain\Structure\SceneNotFoundException;
 use App\Domain\Structure\SequenceNotFoundException;
 use App\Domain\Term\TermNotFoundException;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -71,5 +72,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->map(
             SequenceNotFoundException::class,
             fn (SequenceNotFoundException $e) => new NotFoundHttpException(previous: $e),
+        );
+
+        $exceptions->map(
+            SceneNotFoundException::class,
+            fn (SceneNotFoundException $e) => new NotFoundHttpException(previous: $e),
         );
     })->create();
