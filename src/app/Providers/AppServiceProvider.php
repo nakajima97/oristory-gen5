@@ -50,6 +50,8 @@ use App\Application\Story\ListStoriesUseCase;
 use App\Application\Story\ShowStoryInteractor;
 use App\Application\Story\ShowStoryUseCase;
 use App\Application\Story\StoryListQueryService;
+use App\Application\Story\UpdateStoryInteractor;
+use App\Application\Story\UpdateStoryUseCase;
 use App\Application\Structure\CreateLineInteractor;
 use App\Application\Structure\CreateLineUseCase;
 use App\Application\Structure\CreateSceneInteractor;
@@ -141,6 +143,7 @@ class AppServiceProvider extends ServiceProvider
         StoryListQueryService::class => EloquentStoryListQueryService::class,
         CreateStoryUseCase::class => CreateStoryInteractor::class,
         ShowStoryUseCase::class => ShowStoryInteractor::class,
+        UpdateStoryUseCase::class => UpdateStoryInteractor::class,
         StoryRepository::class => EloquentStoryRepository::class,
         StoryPublicIdGenerator::class => RandomStoryPublicIdGenerator::class,
         ShowThemeUseCase::class => ShowThemeInteractor::class,
