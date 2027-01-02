@@ -7,7 +7,7 @@ const meta = {
     component: StructureUnitFormDialog,
     args: {
         open: true,
-        target: { unit: 'line' },
+        target: { action: 'add', unit: 'line' },
         summary: '',
         detail: '',
         onSummaryChange: fn(),
@@ -105,7 +105,13 @@ export const Line: Story = {
 };
 
 export const Sequence: Story = {
-    args: { target: { unit: 'sequence', lineSummary: '灯台の街に着く' } },
+    args: {
+        target: {
+            action: 'add',
+            unit: 'sequence',
+            lineSummary: '灯台の街に着く',
+        },
+    },
     play: async () => {
         await waitFor(() => expect(dialog('シークエンスを追加')).toBeVisible());
         await expect(dialog('シークエンスを追加')).toHaveAccessibleDescription(
@@ -115,7 +121,9 @@ export const Sequence: Story = {
 };
 
 export const Scene: Story = {
-    args: { target: { unit: 'scene', sequenceSummary: '街の入口' } },
+    args: {
+        target: { action: 'add', unit: 'scene', sequenceSummary: '街の入口' },
+    },
     play: async () => {
         await waitFor(() => expect(dialog('シーンを追加')).toBeVisible());
         await expect(dialog('シーンを追加')).toHaveAccessibleDescription(
@@ -124,9 +132,71 @@ export const Scene: Story = {
     },
 };
 
+export const EditLine: Story = {
+    args: {
+        target: { action: 'edit', unit: 'line' },
+        summary: '灯台の街に着く',
+        detail: '星が降らなくなった街に、\n灯守の見習いとしてミオがやって来る。',
+        onDelete: fn(),
+    },
+};
+
+export const EditSequence: Story = {
+    args: {
+        target: {
+            action: 'edit',
+            unit: 'sequence',
+            lineSummary: '灯台の街に着く',
+        },
+        summary: '街の入口',
+        detail: '',
+        onDelete: fn(),
+    },
+};
+
+export const EditScene: Story = {
+    args: {
+        target: {
+            action: 'edit',
+            unit: 'scene',
+            lineSummary: '灯台の街に着く',
+            sequenceSummary: '街の入口',
+        },
+        summary: '最終列車を降りる',
+        detail: '駅にはミオのほかに誰もいない。\n遠くに消えた灯台が見える。\n\n駅員の忘れ物の帽子を拾う。',
+        onDelete: fn(),
+    },
+};
+
+export const EditLongText: Story = {
+    args: {
+        target: {
+            action: 'edit',
+            unit: 'scene',
+            lineSummary: 'とても長い概要のライン'.repeat(23),
+            sequenceSummary: 'a'.repeat(255),
+        },
+        summary: 'とても長い概要の場面'.repeat(25),
+        detail: `${'長い詳細を書いたときの見え方を確かめる文章です。'.repeat(8)}\n\n`
+            .repeat(50)
+            .trim(),
+        onDelete: fn(),
+    },
+};
+
+export const EditProcessing: Story = {
+    args: {
+        target: { action: 'edit', unit: 'line' },
+        summary: '灯台の街に着く',
+        processing: true,
+        onDelete: fn(),
+    },
+};
+
 export const LongText: Story = {
     args: {
         target: {
+            action: 'add',
             unit: 'scene',
             sequenceSummary: 'とても長い概要の場面'.repeat(25),
         },
