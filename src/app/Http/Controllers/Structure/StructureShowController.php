@@ -43,7 +43,7 @@ class StructureShowController extends Controller
             publicId: $line->publicId,
             summary: $line->summary,
             detail: $line->detail,
-            presenceChangeCount: 0,
+            presenceChangeCount: $line->presenceChangeCount,
             sequences: array_map($this->toSequenceData(...), $line->sequences),
         );
     }
@@ -54,13 +54,13 @@ class StructureShowController extends Controller
             publicId: $sequence->publicId,
             summary: $sequence->summary,
             detail: $sequence->detail,
-            presenceChangeCount: 0,
+            presenceChangeCount: $sequence->presenceChangeCount,
             scenes: array_map(
                 fn (SceneOutput $scene): SceneData => new SceneData(
                     publicId: $scene->publicId,
                     summary: $scene->summary,
                     detail: $scene->detail,
-                    presenceChangeCount: 0,
+                    presenceChangeCount: $scene->presenceChangeCount,
                 ),
                 $sequence->scenes,
             ),

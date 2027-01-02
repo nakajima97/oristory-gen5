@@ -8,6 +8,7 @@ use Database\Factories\EraFactory;
 use Database\Factories\LineFactory;
 use Database\Factories\LocationFactory;
 use Database\Factories\MotifFactory;
+use Database\Factories\PresenceChangeFactory;
 use Database\Factories\ReferenceFactory;
 use Database\Factories\SceneFactory;
 use Database\Factories\SequenceFactory;
@@ -40,23 +41,28 @@ class DatabaseSeeder extends Seeder
             LocationFactory::new()->create(['story_id' => $story->id, 'description' => null]);
             MotifFactory::new()->count(2)->create(['story_id' => $story->id]);
             MotifFactory::new()->create(['story_id' => $story->id, 'description' => null]);
-            CharacterFactory::new()->count(2)->create(['story_id' => $story->id]);
-            CharacterFactory::new()->nameOnly()->create(['story_id' => $story->id]);
+            [$protagonist, $companion] = CharacterFactory::new()->count(2)->create(['story_id' => $story->id])->all();
+            $visitor = CharacterFactory::new()->nameOnly()->create(['story_id' => $story->id]);
             TermFactory::new()->count(2)->create(['story_id' => $story->id]);
             TermFactory::new()->nameOnly()->create(['story_id' => $story->id]);
             ReferenceFactory::new()->count(2)->create(['story_id' => $story->id]);
             ReferenceFactory::new()->titleOnly()->create(['story_id' => $story->id]);
-            $this->createStructure($story->id);
+            $this->createStructure($story->id, $protagonist->id, $companion->id, $visitor->id);
         }
         StoryFactory::new()->create(['user_id' => $user->id]);
     }
 
-    private function createStructure(int $storyId): void
+    private function createStructure(int $storyId, int $protagonistId, int $companionId, int $visitorId): void
     {
+        PresenceChangeFactory::new()->create(['character_id' => $protagonistId]);
+
         $firstLine = LineFactory::new()->create(['story_id' => $storyId, 'sort_order' => 1]);
+        PresenceChangeFactory::new()->create(['character_id' => $companionId, 'line_id' => $firstLine->id]);
         $firstSequence = SequenceFactory::new()->create(['line_id' => $firstLine->id, 'sort_order' => 1]);
-        SceneFactory::new()->create(['sequence_id' => $firstSequence->id, 'sort_order' => 1]);
-        SceneFactory::new()->summaryOnly()->create(['sequence_id' => $firstSequence->id, 'sort_order' => 2]);
+        $firstScene = SceneFactory::new()->create(['sequence_id' => $firstSequence->id, 'sort_order' => 1]);
+        PresenceChangeFactory::new()->create(['character_id' => $visitorId, 'scene_id' => $firstScene->id]);
+        $secondScene = SceneFactory::new()->summaryOnly()->create(['sequence_id' => $firstSequence->id, 'sort_order' => 2]);
+        PresenceChangeFactory::new()->exit()->create(['character_id' => $visitorId, 'scene_id' => $secondScene->id]);
         $secondSequence = SequenceFactory::new()->summaryOnly()->create(['line_id' => $firstLine->id, 'sort_order' => 2]);
         SceneFactory::new()->create(['sequence_id' => $secondSequence->id, 'sort_order' => 1]);
 

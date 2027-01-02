@@ -50,6 +50,14 @@ class EloquentCharacterRepository implements CharacterRepository
         );
     }
 
+    public function existAllInStory(int $storyId, array $publicIds): bool
+    {
+        return Character::query()
+            ->where('story_id', $storyId)
+            ->whereIn('public_id', array_map(fn (CharacterPublicId $publicId): string => $publicId->value, $publicIds))
+            ->count() === count($publicIds);
+    }
+
     public function update(CharacterEntity $character): void
     {
         Character::query()->whereKey($character->id)->update($this->toColumns($character->profile));

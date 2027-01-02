@@ -4,6 +4,8 @@ use App\Domain\Character\CharacterNotFoundException;
 use App\Domain\Location\LocationNotFoundException;
 use App\Domain\Motif\MotifNotFoundException;
 use App\Domain\Reference\ReferenceNotFoundException;
+use App\Domain\RelationshipMap\PositionNotFoundException;
+use App\Domain\RelationshipMap\PresenceChangeNotFoundException;
 use App\Domain\Story\StoryNotFoundException;
 use App\Domain\Structure\LineNotFoundException;
 use App\Domain\Structure\SceneNotFoundException;
@@ -77,5 +79,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->map(
             SceneNotFoundException::class,
             fn (SceneNotFoundException $e) => new NotFoundHttpException(previous: $e),
+        );
+
+        $exceptions->map(
+            PositionNotFoundException::class,
+            fn (PositionNotFoundException $e) => new NotFoundHttpException(previous: $e),
+        );
+
+        $exceptions->map(
+            PresenceChangeNotFoundException::class,
+            fn (PresenceChangeNotFoundException $e) => new NotFoundHttpException(previous: $e),
         );
     })->create();

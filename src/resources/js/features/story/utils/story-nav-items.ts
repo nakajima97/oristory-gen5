@@ -5,6 +5,7 @@ import { show as showEra } from '@/routes/stories/era';
 import { index as locationsIndex } from '@/routes/stories/locations';
 import { index as motifsIndex } from '@/routes/stories/motifs';
 import { index as referencesIndex } from '@/routes/stories/references';
+import { show as showRelationshipMap } from '@/routes/stories/relationship-map';
 import { show as showStructure } from '@/routes/stories/structure';
 import { index as termsIndex } from '@/routes/stories/terms';
 import { show as showTheme } from '@/routes/stories/theme';
@@ -18,7 +19,8 @@ type StoryPage =
     | 'characters'
     | 'terms'
     | 'references'
-    | 'structure';
+    | 'structure'
+    | 'relationshipMap';
 
 export function storyNavItems(
     storyPublicId: string,
@@ -69,6 +71,11 @@ export function storyNavItems(
             label: '構成',
             href: showStructure.url(storyPublicId),
             current: currentPage === 'structure',
+        },
+        {
+            label: '相関図',
+            href: showRelationshipMap.url(storyPublicId),
+            current: currentPage === 'relationshipMap',
         },
     ];
 }

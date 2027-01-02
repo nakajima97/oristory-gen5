@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -19,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property int $sort_order
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read int|null $presence_changes_count
  */
 #[Fillable(['public_id', 'story_id', 'sequence_id', 'summary', 'detail', 'sort_order'])]
 class Scene extends Model
@@ -40,5 +42,13 @@ class Scene extends Model
     public function sequence(): BelongsTo
     {
         return $this->belongsTo(Sequence::class);
+    }
+
+    /**
+     * @return HasMany<PresenceChange, $this>
+     */
+    public function presenceChanges(): HasMany
+    {
+        return $this->hasMany(PresenceChange::class);
     }
 }
