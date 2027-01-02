@@ -21,7 +21,7 @@ WT_ENV="$WT_SRC/.env"
 
 [[ -f "$MAIN_ENV" ]] || die "$MAIN_ENV がありません。先に本体で .env を作ってください"
 [[ -e "$WT_ENV" ]] && die "$WT_ENV がもうあります"
-for cmd in docker pnpm; do
+for cmd in docker pnpm ss; do
   command -v "$cmd" >/dev/null || die "$cmd が見つかりません"
 done
 
@@ -35,9 +35,28 @@ used_offsets() {
   done
 }
 
+# Docker Desktop では公開中のポートが WSL 側の ss に出ないことがあるため、コンテナの設定も見る。
+# 止まっているコンテナのポートも、後で起動したときに衝突するので使用中とみなす。
+used_ports() {
+  ss -Hltn | awk '{ sub(/.*:/, "", $4); print $4 }' || return 1
+  docker ps -aq | xargs -r docker inspect \
+    --format '{{range .HostConfig.PortBindings}}{{range .}}{{println .HostPort}}{{end}}{{end}}'
+}
+
 USED="$(used_offsets)"
+USED_PORTS="$(used_ports)" || die "使用中のポートを調べられません"
+
+offset_is_free() {
+  local offset="$1" port
+  grep -qx "$offset" <<<"$USED" && return 1
+  for port in $((8000 + offset)) $((5173 + offset)) $((3306 + offset)); do
+    grep -qx "$port" <<<"$USED_PORTS" && return 1
+  done
+  return 0
+}
+
 OFFSET=1
-while grep -qx "$OFFSET" <<<"$USED"; do
+until offset_is_free "$OFFSET"; do
   OFFSET=$((OFFSET + 1))
 done
 
