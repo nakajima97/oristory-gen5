@@ -1,6 +1,7 @@
 import { Head, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { storyNavItems } from '@/features/story/utils/story-nav-items';
+import { useMoveUnit } from '@/features/structure/hooks/use-move-unit';
 import { StructureDeleteDialog } from '@/features/structure/presentational/StructureDeleteDialog';
 import { StructureDiscardDialog } from '@/features/structure/presentational/StructureDiscardDialog';
 import { StructurePage } from '@/features/structure/presentational/StructurePage';
@@ -61,6 +62,7 @@ export default function StructureShow({
     const [operation, setOperation] = useState<Addition | Edit | null>(null);
     const form = useForm(emptyFormData);
     const deleteForm = useForm({});
+    const moveUnit = useMoveUnit(story.publicId);
 
     const edit = operation && 'saved' in operation ? operation : null;
     const initialData = edit?.saved ?? emptyFormData;
@@ -238,11 +240,7 @@ export default function StructureShow({
                 onSelectLine={handleSelectLine}
                 onSelectSequence={handleSelectSequence}
                 onSelectScene={handleSelectScene}
-                moving={null}
-                moveProcessing={false}
-                onStartMove={() => {}}
-                onCancelMove={() => {}}
-                onMove={() => {}}
+                {...moveUnit}
             />
             <StructureUnitFormDialog
                 open={formOpen}

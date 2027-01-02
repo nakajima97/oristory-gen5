@@ -64,6 +64,12 @@ use App\Application\Structure\DeleteSceneInteractor;
 use App\Application\Structure\DeleteSceneUseCase;
 use App\Application\Structure\DeleteSequenceInteractor;
 use App\Application\Structure\DeleteSequenceUseCase;
+use App\Application\Structure\MoveLineInteractor;
+use App\Application\Structure\MoveLineUseCase;
+use App\Application\Structure\MoveSceneInteractor;
+use App\Application\Structure\MoveSceneUseCase;
+use App\Application\Structure\MoveSequenceInteractor;
+use App\Application\Structure\MoveSequenceUseCase;
 use App\Application\Structure\ShowStructureInteractor;
 use App\Application\Structure\ShowStructureUseCase;
 use App\Application\Structure\StructureQueryService;
@@ -197,6 +203,9 @@ class AppServiceProvider extends ServiceProvider
         DeleteLineUseCase::class => DeleteLineInteractor::class,
         DeleteSequenceUseCase::class => DeleteSequenceInteractor::class,
         DeleteSceneUseCase::class => DeleteSceneInteractor::class,
+        MoveLineUseCase::class => MoveLineInteractor::class,
+        MoveSequenceUseCase::class => MoveSequenceInteractor::class,
+        MoveSceneUseCase::class => MoveSceneInteractor::class,
         StructureQueryService::class => EloquentStructureQueryService::class,
         StructureRepository::class => EloquentStructureRepository::class,
         StructureUnitPublicIdGenerator::class => RandomStructureUnitPublicIdGenerator::class,
