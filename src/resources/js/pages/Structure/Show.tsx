@@ -1,9 +1,9 @@
 import { Head, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { storyNavItems } from '@/features/story/utils/story-nav-items';
+import { StructureDeleteDialog } from '@/features/structure/presentational/StructureDeleteDialog';
 import { StructureDiscardDialog } from '@/features/structure/presentational/StructureDiscardDialog';
 import { StructurePage } from '@/features/structure/presentational/StructurePage';
-import { StructureUnitDetailDialog } from '@/features/structure/presentational/StructureUnitDetailDialog';
 import {
     StructureUnitFormDialog,
     type StructureUnitTarget,
@@ -14,20 +14,41 @@ import {
     findSequence,
 } from '@/features/structure/utils/find-structure-unit';
 import { index } from '@/routes/stories';
-import { store as storeLine } from '@/routes/stories/lines';
+import {
+    destroy as destroyLine,
+    store as storeLine,
+    update as updateLine,
+} from '@/routes/stories/lines';
 import { store as storeSequence } from '@/routes/stories/lines/sequences';
+import {
+    destroy as destroyScene,
+    update as updateScene,
+} from '@/routes/stories/scenes';
+import {
+    destroy as destroySequence,
+    update as updateSequence,
+} from '@/routes/stories/sequences';
 import { store as storeScene } from '@/routes/stories/sequences/scenes';
 
-type Addition = { target: StructureUnitTarget; url: string };
+type FormValues = { summary: string; detail: string };
 
-type UnitDetail = {
-    unit: StructureUnitTarget['unit'];
-    ancestorSummaries: string[];
-    summary: string;
-    detail: string | null;
+type Addition = {
+    target: Extract<StructureUnitTarget, { action: 'add' }>;
+    url: string;
 };
 
-const emptyFormData = { summary: '', detail: '' };
+type Edit = {
+    target: Extract<StructureUnitTarget, { action: 'edit' }>;
+    url: string;
+    saved: FormValues;
+    deletion: { url: string; sequenceCount: number; sceneCount: number };
+};
+
+const emptyFormData: FormValues = { summary: '', detail: '' };
+
+function toFormData(unit: { summary: string; detail: string | null }) {
+    return { summary: unit.summary, detail: unit.detail ?? '' };
+}
 
 export default function StructureShow({
     story,
@@ -35,32 +56,33 @@ export default function StructureShow({
 }: App.Data.Structure.StructureShowPageData) {
     const [formOpen, setFormOpen] = useState(false);
     const [confirmingDiscard, setConfirmingDiscard] = useState(false);
-    const [detailOpen, setDetailOpen] = useState(false);
+    const [confirmingDelete, setConfirmingDelete] = useState(false);
     // 閉じるアニメーションの間も表示に使うので、閉じるときに null に戻さない
-    const [addition, setAddition] = useState<Addition | null>(null);
-    const [unitDetail, setUnitDetail] = useState<UnitDetail | null>(null);
+    const [operation, setOperation] = useState<Addition | Edit | null>(null);
     const form = useForm(emptyFormData);
+    const deleteForm = useForm({});
 
-    const openForm = (nextAddition: Addition) => {
-        form.setData(emptyFormData);
+    const edit = operation && 'saved' in operation ? operation : null;
+    const initialData = edit?.saved ?? emptyFormData;
+
+    const openForm = (nextOperation: Addition | Edit) => {
+        form.setData(
+            'saved' in nextOperation ? nextOperation.saved : emptyFormData,
+        );
         form.clearErrors();
-        setAddition(nextAddition);
+        setOperation(nextOperation);
         setFormOpen(true);
     };
 
-    const closeForm = () => {
+    const closeAll = () => {
         setConfirmingDiscard(false);
+        setConfirmingDelete(false);
         setFormOpen(false);
-    };
-
-    const openDetail = (nextUnitDetail: UnitDetail) => {
-        setUnitDetail(nextUnitDetail);
-        setDetailOpen(true);
     };
 
     const handleAddLine = () =>
         openForm({
-            target: { unit: 'line' },
+            target: { action: 'add', unit: 'line' },
             url: storeLine.url(story.publicId),
         });
 
@@ -69,7 +91,11 @@ export default function StructureShow({
 
         if (line) {
             openForm({
-                target: { unit: 'sequence', lineSummary: line.summary },
+                target: {
+                    action: 'add',
+                    unit: 'sequence',
+                    lineSummary: line.summary,
+                },
                 url: storeSequence.url({
                     story: story.publicId,
                     line: line.publicId,
@@ -84,6 +110,7 @@ export default function StructureShow({
         if (found) {
             openForm({
                 target: {
+                    action: 'add',
                     unit: 'scene',
                     sequenceSummary: found.sequence.summary,
                 },
@@ -99,11 +126,18 @@ export default function StructureShow({
         const line = findLine(lines, publicId);
 
         if (line) {
-            openDetail({
-                unit: 'line',
-                ancestorSummaries: [],
-                summary: line.summary,
-                detail: line.detail,
+            const params = { story: story.publicId, line: line.publicId };
+
+            openForm({
+                target: { action: 'edit', unit: 'line' },
+                url: updateLine.url(params),
+                saved: toFormData(line),
+                deletion: {
+                    url: destroyLine.url(params),
+                    sequenceCount: line.sequences.length,
+                    sceneCount: line.sequences.flatMap(({ scenes }) => scenes)
+                        .length,
+                },
             });
         }
     };
@@ -112,11 +146,25 @@ export default function StructureShow({
         const found = findSequence(lines, publicId);
 
         if (found) {
-            openDetail({
-                unit: 'sequence',
-                ancestorSummaries: [found.line.summary],
-                summary: found.sequence.summary,
-                detail: found.sequence.detail,
+            const { line, sequence } = found;
+            const params = {
+                story: story.publicId,
+                sequence: sequence.publicId,
+            };
+
+            openForm({
+                target: {
+                    action: 'edit',
+                    unit: 'sequence',
+                    lineSummary: line.summary,
+                },
+                url: updateSequence.url(params),
+                saved: toFormData(sequence),
+                deletion: {
+                    url: destroySequence.url(params),
+                    sequenceCount: 0,
+                    sceneCount: sequence.scenes.length,
+                },
             });
         }
     };
@@ -125,28 +173,53 @@ export default function StructureShow({
         const found = findScene(lines, publicId);
 
         if (found) {
-            openDetail({
-                unit: 'scene',
-                ancestorSummaries: [found.line.summary, found.sequence.summary],
-                summary: found.scene.summary,
-                detail: found.scene.detail,
+            const { line, sequence, scene } = found;
+            const params = { story: story.publicId, scene: scene.publicId };
+
+            openForm({
+                target: {
+                    action: 'edit',
+                    unit: 'scene',
+                    lineSummary: line.summary,
+                    sequenceSummary: sequence.summary,
+                },
+                url: updateScene.url(params),
+                saved: toFormData(scene),
+                deletion: {
+                    url: destroyScene.url(params),
+                    sequenceCount: 0,
+                    sceneCount: 0,
+                },
             });
         }
     };
 
     const handleClose = () => {
-        if (form.data.summary !== '' || form.data.detail !== '') {
+        const hasUnsavedInput =
+            form.data.summary !== initialData.summary ||
+            form.data.detail !== initialData.detail;
+
+        if (hasUnsavedInput) {
             setConfirmingDiscard(true);
         } else {
-            closeForm();
+            closeAll();
         }
     };
 
     const handleSubmit = () => {
-        if (addition) {
-            form.post(addition.url, {
+        if (operation) {
+            form.submit(edit ? 'put' : 'post', operation.url, {
                 preserveScroll: true,
-                onSuccess: closeForm,
+                onSuccess: closeAll,
+            });
+        }
+    };
+
+    const handleDelete = () => {
+        if (edit) {
+            deleteForm.delete(edit.deletion.url, {
+                preserveScroll: true,
+                onSuccess: closeAll,
             });
         }
     };
@@ -168,7 +241,7 @@ export default function StructureShow({
             />
             <StructureUnitFormDialog
                 open={formOpen}
-                target={addition?.target ?? { unit: 'line' }}
+                target={operation?.target ?? { action: 'add', unit: 'line' }}
                 summary={form.data.summary}
                 onSummaryChange={(summary) => form.setData('summary', summary)}
                 detail={form.data.detail}
@@ -177,19 +250,23 @@ export default function StructureShow({
                 processing={form.processing}
                 onSubmit={handleSubmit}
                 onClose={handleClose}
+                onDelete={edit ? () => setConfirmingDelete(true) : undefined}
             />
             <StructureDiscardDialog
                 open={confirmingDiscard}
                 onStay={() => setConfirmingDiscard(false)}
-                onDiscard={closeForm}
+                onDiscard={closeAll}
             />
-            {unitDetail && (
-                <StructureUnitDetailDialog
-                    {...unitDetail}
-                    open={detailOpen}
-                    onClose={() => setDetailOpen(false)}
-                />
-            )}
+            <StructureDeleteDialog
+                open={confirmingDelete}
+                unit={edit?.target.unit ?? 'line'}
+                summary={edit?.saved.summary ?? ''}
+                sequenceCount={edit?.deletion.sequenceCount ?? 0}
+                sceneCount={edit?.deletion.sceneCount ?? 0}
+                processing={deleteForm.processing}
+                onCancel={() => setConfirmingDelete(false)}
+                onConfirm={handleDelete}
+            />
         </>
     );
 }

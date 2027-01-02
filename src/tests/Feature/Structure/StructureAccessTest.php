@@ -11,6 +11,21 @@ dataset('構成の操作', [
     'ラインを追加' => ['line'],
     'シークエンスを追加' => ['sequence'],
     'シーンを追加' => ['scene'],
+    'ラインを更新' => ['line.update'],
+    'シークエンスを更新' => ['sequence.update'],
+    'シーンを更新' => ['scene.update'],
+    'ラインを削除' => ['line.destroy'],
+    'シークエンスを削除' => ['sequence.destroy'],
+    'シーンを削除' => ['scene.destroy'],
+]);
+
+dataset('単位を指す操作', [
+    'ラインを更新' => ['line.update'],
+    'シークエンスを更新' => ['sequence.update'],
+    'シーンを更新' => ['scene.update'],
+    'ラインを削除' => ['line.destroy'],
+    'シークエンスを削除' => ['sequence.destroy'],
+    'シーンを削除' => ['scene.destroy'],
 ]);
 
 test('未ログインならログイン画面へリダイレクトされ、何も変わらない', function (string $action, string $story) {
@@ -49,10 +64,10 @@ test('{story} が作品の公開 ID と一致しなければ 404 になり、何
     '日本語を含む 21 文字' => ['q7RkZ2mWc9TbX4LpVn8Yあ'],
 ]);
 
-test('他人の作品なら 404 になり、何も変わらない', function (string $action, ?string $parent) {
+test('他人の作品なら 404 になり、何も変わらない', function (string $action, ?string $parent, ?string $unit = null) {
     $scenario = StructureScenario::create();
     $before = StructureScenario::snapshot();
-    $target = ['story' => StructureScenario::STORY_ID_OF_B, 'parent' => $parent];
+    $target = ['story' => StructureScenario::STORY_ID_OF_B, 'parent' => $parent, 'target' => $unit];
 
     $this->actingAs($scenario->userA);
     StructureScenario::send($this, $action, ...$target)->assertNotFound();
@@ -69,6 +84,12 @@ test('他人の作品なら 404 になり、何も変わらない', function (st
     'ラインを追加' => ['line', null],
     'シークエンスを追加' => ['sequence', StructureScenario::LINE_ID_OF_B],
     'シーンを追加' => ['scene', StructureScenario::SEQUENCE_ID_OF_B],
+    'ラインを更新' => ['line.update', null, StructureScenario::LINE_ID_OF_B],
+    'シークエンスを更新' => ['sequence.update', null, StructureScenario::SEQUENCE_ID_OF_B],
+    'シーンを更新' => ['scene.update', null, StructureScenario::SCENE_ID_OF_B],
+    'ラインを削除' => ['line.destroy', null, StructureScenario::LINE_ID_OF_B],
+    'シークエンスを削除' => ['sequence.destroy', null, StructureScenario::SEQUENCE_ID_OF_B],
+    'シーンを削除' => ['scene.destroy', null, StructureScenario::SCENE_ID_OF_B],
 ]);
 
 test('{line}・{sequence} がその作品の単位の公開 ID と一致しなければ 404 になり、何も変わらない', function (string $action, ?string $value) {
@@ -107,6 +128,56 @@ test('{line}・{sequence} がその作品の単位の公開 ID と一致しな�
     '{sequence} が日本語を含む 21 文字' => ['scene', 'Q2HgPu7JcW9aQx4VoZk0あ'],
 ]);
 
+test('更新・削除で指した値が、その作品のその種類の単位の公開 ID と一致しなければ 404 になり、何も変わらない', function (string $action, string $case) {
+    $scenario = StructureScenario::create();
+    $before = StructureScenario::snapshot();
+    $unit = explode('.', $action)[0];
+    $publicId = StructureScenario::TARGET_IDS[$unit];
+    $letters = implode('', range('a', 'z'));
+    $value = match ($case) {
+        '他人の作品の単位' => [
+            'line' => StructureScenario::LINE_ID_OF_B,
+            'sequence' => StructureScenario::SEQUENCE_ID_OF_B,
+            'scene' => StructureScenario::SCENE_ID_OF_B,
+        ][$unit],
+        '自分の別の作品の単位' => [
+            'line' => StructureScenario::OTHER_STORY_LINE_ID,
+            'sequence' => StructureScenario::OTHER_STORY_SEQUENCE_ID,
+            'scene' => StructureScenario::OTHER_STORY_SCENE_ID,
+        ][$unit],
+        '同じ作品のラインか、ラインを指す URL ならシークエンス' => $unit === 'line' ? StructureScenario::SEQUENCE_ID : StructureScenario::LINE_ID,
+        '同じ作品のシーンか、シーンを指す URL ならシークエンス' => $unit === 'scene' ? StructureScenario::SEQUENCE_ID : StructureScenario::SCENE_ID,
+        '主キーの数字' => (string) StructureScenario::idOf(StructureScenario::TABLES[$unit], $publicId),
+        '存在しない公開 ID' => 'Zz0Yy1Xx2Ww3Vv4Uu5Tt6',
+        '英字の大文字・小文字を入れ替えた値' => strtr($publicId, $letters.strtoupper($letters), strtoupper($letters).$letters),
+        '20 文字' => substr($publicId, 0, 20),
+        '22 文字' => $publicId.'0',
+        '末尾に半角スペース' => $publicId.' ',
+        '日本語だけ' => '灯台の街に着く',
+        '日本語を含む 21 文字' => substr($publicId, 0, 20).'あ',
+    };
+    $this->actingAs($scenario->userA);
+
+    StructureScenario::send($this, $action, target: $value)->assertNotFound();
+
+    expect(StructureScenario::snapshot())->toBe($before);
+
+    StructureScenario::send($this, $action)->assertRedirect(StructureScenario::structurePath());
+})->with('単位を指す操作')->with([
+    '他人の作品の単位',
+    '自分の別の作品の単位',
+    '同じ作品のラインか、ラインを指す URL ならシークエンス',
+    '同じ作品のシーンか、シーンを指す URL ならシークエンス',
+    '主キーの数字',
+    '存在しない公開 ID',
+    '英字の大文字・小文字を入れ替えた値',
+    '20 文字',
+    '22 文字',
+    '末尾に半角スペース',
+    '日本語だけ',
+    '日本語を含む 21 文字',
+]);
+
 test('ルート名が、合意した URL を指す', function (string $name, array $parameters, string $path) {
     expect(route($name, $parameters, absolute: false))->toBe($path);
 })->with([
@@ -114,4 +185,10 @@ test('ルート名が、合意した URL を指す', function (string $name, arr
     'ラインを追加' => ['stories.lines.store', ['story' => 's1'], '/stories/s1/lines'],
     'シークエンスを追加' => ['stories.lines.sequences.store', ['story' => 's1', 'line' => 'l1'], '/stories/s1/lines/l1/sequences'],
     'シーンを追加' => ['stories.sequences.scenes.store', ['story' => 's1', 'sequence' => 'q1'], '/stories/s1/sequences/q1/scenes'],
+    'ラインを更新' => ['stories.lines.update', ['story' => 's1', 'line' => 'x1'], '/stories/s1/lines/x1'],
+    'シークエンスを更新' => ['stories.sequences.update', ['story' => 's1', 'sequence' => 'x1'], '/stories/s1/sequences/x1'],
+    'シーンを更新' => ['stories.scenes.update', ['story' => 's1', 'scene' => 'x1'], '/stories/s1/scenes/x1'],
+    'ラインを削除' => ['stories.lines.destroy', ['story' => 's1', 'line' => 'x1'], '/stories/s1/lines/x1'],
+    'シークエンスを削除' => ['stories.sequences.destroy', ['story' => 's1', 'sequence' => 'x1'], '/stories/s1/sequences/x1'],
+    'シーンを削除' => ['stories.scenes.destroy', ['story' => 's1', 'scene' => 'x1'], '/stories/s1/scenes/x1'],
 ]);

@@ -27,11 +27,17 @@ final class StructureScenario
 
     public const EMPTY_SEQUENCE_ID = 'Q9LoKs2FpN7dTq6Mw4BzY';
 
+    public const SCENE_ID = 'S5nRt1CyEi8DmU6jGf3Lp';
+
+    public const SECOND_SCENE_ID = 'S4BzYh9LoKs2FpN7dTq6M';
+
     public const OTHER_STORY_ID = 't9PzCv4RyL7oHi2EgFb8D';
 
     public const OTHER_STORY_LINE_ID = 'm4TqWz7KdYc2HvRs9PaXe';
 
     public const OTHER_STORY_SEQUENCE_ID = 'n6BfJx3UgLk8MoEi1CtVr';
+
+    public const OTHER_STORY_SCENE_ID = 'u7WnYb2QxRf5AhKm3ZsDv';
 
     public const STORY_ID_OF_B = 'B3hNfJ6sUe1GdKw5QaMx0';
 
@@ -39,7 +45,12 @@ final class StructureScenario
 
     public const SEQUENCE_ID_OF_B = 'r1VcMk8XoLe4DiHn6JgPs';
 
+    public const SCENE_ID_OF_B = 'v3EjLp9TgCo6BuXi8NwHq';
+
     public const TABLES = ['line' => 'lines', 'sequence' => 'sequences', 'scene' => 'scenes'];
+
+    /** 更新・削除で、特に指定しなければ指す単位 */
+    public const TARGET_IDS = ['line' => self::LINE_ID, 'sequence' => self::SEQUENCE_ID, 'scene' => self::SCENE_ID];
 
     public const INPUT = ['summary' => '新しい概要', 'detail' => '新しい詳細'];
 
@@ -64,12 +75,12 @@ final class StructureScenario
         self::insertLine($story->id, self::EMPTY_LINE_ID, '灯台に火がともる', 10);
         $sequenceId = self::insertSequence($story->id, $lineId, self::SEQUENCE_ID, '街の入口', 17);
         self::insertSequence($story->id, $lineId, self::EMPTY_SEQUENCE_ID, '見習いの日々', 13);
-        self::insertScene($story->id, $sequenceId, 'S5nRt1CyEi8DmU6jGf3Lp', '最終列車を降りる', 19);
-        self::insertScene($story->id, $sequenceId, 'S4BzYh9LoKs2FpN7dTq6M', '灯台守と出会う', 14);
+        self::insertScene($story->id, $sequenceId, self::SCENE_ID, '最終列車を降りる', 19);
+        self::insertScene($story->id, $sequenceId, self::SECOND_SCENE_ID, '灯台守と出会う', 14);
 
         foreach ([
-            [$otherStory, self::OTHER_STORY_LINE_ID, self::OTHER_STORY_SEQUENCE_ID, 'u7WnYb2QxRf5AhKm3ZsDv', '別の作品'],
-            [$storyOfB, self::LINE_ID_OF_B, self::SEQUENCE_ID_OF_B, 'v3EjLp9TgCo6BuXi8NwHq', 'B'],
+            [$otherStory, self::OTHER_STORY_LINE_ID, self::OTHER_STORY_SEQUENCE_ID, self::OTHER_STORY_SCENE_ID, '別の作品'],
+            [$storyOfB, self::LINE_ID_OF_B, self::SEQUENCE_ID_OF_B, self::SCENE_ID_OF_B, 'B'],
         ] as [$owner, $linePublicId, $sequencePublicId, $scenePublicId, $name]) {
             $ownedLineId = self::insertLine($owner->id, $linePublicId, "{$name}のライン", 1);
             $ownedSequenceId = self::insertSequence($owner->id, $ownedLineId, $sequencePublicId, "{$name}のシークエンス", 1);
@@ -131,8 +142,9 @@ final class StructureScenario
     }
 
     /**
-     * @param  string  $action  show か、追加する単位（line・sequence・scene）
-     * @param  string|null  $parent  シークエンスなら {line}、シーンなら {sequence} に入れる値
+     * @param  string  $action  show か、追加する単位（line・sequence・scene）か、単位に .update・.destroy を付けたもの
+     * @param  string|null  $parent  追加で、シークエンスなら {line}、シーンなら {sequence} に入れる値
+     * @param  string|null  $target  更新・削除で、{line}・{sequence}・{scene} に入れる値
      * @param  array<string, mixed>  $payload
      */
     public static function send(
@@ -141,10 +153,13 @@ final class StructureScenario
         string $story = self::STORY_ID,
         ?string $parent = null,
         array $payload = self::INPUT,
+        ?string $target = null,
     ): TestResponse {
         $base = '/stories/'.rawurlencode($story);
         $line = rawurlencode($parent ?? self::LINE_ID);
         $sequence = rawurlencode($parent ?? self::SEQUENCE_ID);
+        $unit = explode('.', $action)[0];
+        $targetUrl = "{$base}/{$unit}s/".rawurlencode($target ?? self::TARGET_IDS[$unit] ?? '');
         $test->from(self::structurePath());
 
         return match ($action) {
@@ -152,6 +167,8 @@ final class StructureScenario
             'line' => $test->post("{$base}/lines", $payload),
             'sequence' => $test->post("{$base}/lines/{$line}/sequences", $payload),
             'scene' => $test->post("{$base}/sequences/{$sequence}/scenes", $payload),
+            'line.update', 'sequence.update', 'scene.update' => $test->put($targetUrl, $payload),
+            'line.destroy', 'sequence.destroy', 'scene.destroy' => $test->delete($targetUrl),
             default => throw new InvalidArgumentException($action),
         };
     }
@@ -162,6 +179,20 @@ final class StructureScenario
     public static function latestRow(string $unit): array
     {
         return (array) DB::table(self::TABLES[$unit])->orderByDesc('id')->first();
+    }
+
+    /**
+     * 追加なら追加された行、更新なら更新された行
+     *
+     * @return array<string, mixed>
+     */
+    public static function writtenRow(string $action): array
+    {
+        $unit = explode('.', $action)[0];
+
+        return $action === $unit
+            ? self::latestRow($unit)
+            : (array) DB::table(self::TABLES[$unit])->where('public_id', self::TARGET_IDS[$unit])->first();
     }
 
     /**

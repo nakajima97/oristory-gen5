@@ -56,9 +56,21 @@ use App\Application\Structure\CreateSceneInteractor;
 use App\Application\Structure\CreateSceneUseCase;
 use App\Application\Structure\CreateSequenceInteractor;
 use App\Application\Structure\CreateSequenceUseCase;
+use App\Application\Structure\DeleteLineInteractor;
+use App\Application\Structure\DeleteLineUseCase;
+use App\Application\Structure\DeleteSceneInteractor;
+use App\Application\Structure\DeleteSceneUseCase;
+use App\Application\Structure\DeleteSequenceInteractor;
+use App\Application\Structure\DeleteSequenceUseCase;
 use App\Application\Structure\ShowStructureInteractor;
 use App\Application\Structure\ShowStructureUseCase;
 use App\Application\Structure\StructureQueryService;
+use App\Application\Structure\UpdateLineInteractor;
+use App\Application\Structure\UpdateLineUseCase;
+use App\Application\Structure\UpdateSceneInteractor;
+use App\Application\Structure\UpdateSceneUseCase;
+use App\Application\Structure\UpdateSequenceInteractor;
+use App\Application\Structure\UpdateSequenceUseCase;
 use App\Application\Term\CreateTermInteractor;
 use App\Application\Term\CreateTermUseCase;
 use App\Application\Term\DeleteTermInteractor;
@@ -176,6 +188,12 @@ class AppServiceProvider extends ServiceProvider
         CreateLineUseCase::class => CreateLineInteractor::class,
         CreateSequenceUseCase::class => CreateSequenceInteractor::class,
         CreateSceneUseCase::class => CreateSceneInteractor::class,
+        UpdateLineUseCase::class => UpdateLineInteractor::class,
+        UpdateSequenceUseCase::class => UpdateSequenceInteractor::class,
+        UpdateSceneUseCase::class => UpdateSceneInteractor::class,
+        DeleteLineUseCase::class => DeleteLineInteractor::class,
+        DeleteSequenceUseCase::class => DeleteSequenceInteractor::class,
+        DeleteSceneUseCase::class => DeleteSceneInteractor::class,
         StructureQueryService::class => EloquentStructureQueryService::class,
         StructureRepository::class => EloquentStructureRepository::class,
         StructureUnitPublicIdGenerator::class => RandomStructureUnitPublicIdGenerator::class,

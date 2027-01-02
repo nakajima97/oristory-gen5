@@ -15,9 +15,17 @@ import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 
 export type StructureUnitTarget =
-    | { unit: 'line' }
-    | { unit: 'sequence'; lineSummary: string }
-    | { unit: 'scene'; sequenceSummary: string };
+    | { action: 'add'; unit: 'line' }
+    | { action: 'add'; unit: 'sequence'; lineSummary: string }
+    | { action: 'add'; unit: 'scene'; sequenceSummary: string }
+    | { action: 'edit'; unit: 'line' }
+    | { action: 'edit'; unit: 'sequence'; lineSummary: string }
+    | {
+          action: 'edit';
+          unit: 'scene';
+          lineSummary: string;
+          sequenceSummary: string;
+      };
 
 type Props = {
     open: boolean;
@@ -30,9 +38,11 @@ type Props = {
     processing: boolean;
     onSubmit: () => void;
     onClose: () => void;
+    /** 渡したときだけ「削除」を出す */
+    onDelete?: () => void;
 };
 
-function texts(target: StructureUnitTarget) {
+function addTexts(target: Extract<StructureUnitTarget, { action: 'add' }>) {
     switch (target.unit) {
         case 'line':
             return {
@@ -52,6 +62,29 @@ function texts(target: StructureUnitTarget) {
     }
 }
 
+function editTexts(target: Extract<StructureUnitTarget, { action: 'edit' }>) {
+    switch (target.unit) {
+        case 'line':
+            return { heading: 'ラインを編集', description: null };
+        case 'sequence':
+            return {
+                heading: 'シークエンスを編集',
+                description: target.lineSummary,
+            };
+        case 'scene':
+            return {
+                heading: 'シーンを編集',
+                description: `${target.lineSummary} › ${target.sequenceSummary}`,
+            };
+    }
+}
+
+function texts(target: StructureUnitTarget) {
+    return target.action === 'add'
+        ? { ...addTexts(target), submitLabel: '追加' }
+        : { ...editTexts(target), submitLabel: '保存' };
+}
+
 export function StructureUnitFormDialog({
     open,
     target,
@@ -63,8 +96,9 @@ export function StructureUnitFormDialog({
     processing,
     onSubmit,
     onClose,
+    onDelete,
 }: Props) {
-    const { heading, description } = texts(target);
+    const { heading, description, submitLabel } = texts(target);
 
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -85,7 +119,10 @@ export function StructureUnitFormDialog({
                 }
             }}
         >
-            <DialogContent className="max-h-[calc(100svh-2rem)] overflow-y-auto">
+            <DialogContent
+                {...(description === null && { 'aria-describedby': undefined })}
+                className="max-h-[calc(100svh-2rem)] overflow-y-auto"
+            >
                 <form
                     noValidate
                     onSubmit={handleSubmit}
@@ -93,9 +130,11 @@ export function StructureUnitFormDialog({
                 >
                     <DialogHeader>
                         <DialogTitle>{heading}</DialogTitle>
-                        <DialogDescription className="line-clamp-3 wrap-anywhere">
-                            {description}
-                        </DialogDescription>
+                        {description !== null && (
+                            <DialogDescription className="line-clamp-3 wrap-anywhere">
+                                {description}
+                            </DialogDescription>
+                        )}
                     </DialogHeader>
                     <div className="grid gap-2">
                         <Label htmlFor="structure-unit-summary">概要</Label>
@@ -144,6 +183,17 @@ export function StructureUnitFormDialog({
                         />
                     </div>
                     <DialogFooter>
+                        {onDelete && (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                disabled={processing}
+                                onClick={onDelete}
+                                className="text-destructive hover:text-destructive sm:mr-auto"
+                            >
+                                削除
+                            </Button>
+                        )}
                         <Button
                             type="button"
                             variant="outline"
@@ -154,7 +204,7 @@ export function StructureUnitFormDialog({
                         </Button>
                         <Button type="submit" disabled={processing}>
                             {processing && <Spinner aria-hidden />}
-                            追加
+                            {submitLabel}
                         </Button>
                     </DialogFooter>
                 </form>

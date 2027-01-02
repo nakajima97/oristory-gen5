@@ -15,6 +15,11 @@ interface StructureRepository
     public function findSequenceIdInStory(int $storyId, StructureUnitPublicId $publicId): ?int;
 
     /**
+     * ほかの作品のシーンを指したときも null を返す
+     */
+    public function findSceneIdInStory(int $storyId, StructureUnitPublicId $publicId): ?int;
+
+    /**
      * 作品の最後のラインにする
      */
     public function appendLine(NewLine $line): void;
@@ -28,4 +33,22 @@ interface StructureRepository
      * シークエンスの最後のシーンにする
      */
     public function appendScene(NewScene $scene): void;
+
+    public function updateLine(int $id, string $summary, ?string $detail): void;
+
+    public function updateSequence(int $id, string $summary, ?string $detail): void;
+
+    public function updateScene(int $id, string $summary, ?string $detail): void;
+
+    /**
+     * 中のシークエンスとシーンも削除する
+     */
+    public function deleteLine(int $id): void;
+
+    /**
+     * 中のシーンも削除する
+     */
+    public function deleteSequence(int $id): void;
+
+    public function deleteScene(int $id): void;
 }

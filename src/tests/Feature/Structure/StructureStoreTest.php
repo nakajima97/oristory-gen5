@@ -1,9 +1,7 @@
 <?php
 
 use Database\Factories\StoryFactory;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Feature\Structure\StructureScenario;
 
 beforeEach(function () {
@@ -139,28 +137,4 @@ test('同じ親に同じ概要の単位を追加でき、公開 ID は別にな�
     $publicIds = DB::table(StructureScenario::TABLES[$unit])->where('summary', '霧の夜')->pluck('public_id');
     expect($publicIds)->toHaveCount(2);
     expect($publicIds->unique())->toHaveCount(2);
-})->with('追加する単位');
-
-test('成功すると作品の updated_at がその時刻になり、作品一覧の先頭に出る', function (string $unit) {
-    $scenario = StructureScenario::create();
-    StoryFactory::new()->create([
-        'user_id' => $scenario->userA->id,
-        'updated_at' => Carbon::now()->subHour(),
-    ]);
-    // DB の timestamp は秒までしか持たない
-    $before = Carbon::now()->startOfSecond();
-
-    $this->actingAs($scenario->userA);
-    StructureScenario::send($this, $unit)
-        ->assertRedirect(StructureScenario::structurePath())
-        ->assertSessionHasNoErrors();
-
-    $updatedAt = Carbon::parse(DB::table('stories')->where('id', $scenario->story->id)->value('updated_at'), 'UTC');
-    expect($updatedAt->betweenIncluded($before, Carbon::now()))->toBeTrue();
-
-    $this->get('/stories')->assertInertia(fn (Assert $page) => $page
-        ->component('Story/Index')
-        ->has('stories', 3)
-        ->where('stories.0.publicId', StructureScenario::STORY_ID)
-    );
 })->with('追加する単位');
