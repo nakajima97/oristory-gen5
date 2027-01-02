@@ -197,6 +197,7 @@ type Story = StoryObj<typeof meta>;
 type Canvas = ReturnType<typeof within>;
 
 const enterButton = { name: '人物を登場させる' };
+const addRelationshipButton = { name: '関係を追加' };
 
 /** 図の人物。「登場」の印が付いていれば、名前の後に付ける */
 function shownCharacters(canvas: Canvas) {
@@ -206,6 +207,24 @@ function shownCharacters(canvas: Canvas) {
             const name = within(item).getByRole('button').textContent;
 
             return within(item).queryByText('登場') ? `${name}（登場）` : name;
+        });
+}
+
+/** 図の関係。この位置で変わって太い線になっていれば、ラベルの後に付ける */
+function shownRelationships(canvas: Canvas) {
+    const list = canvas.getByRole('list', {
+        name: '登場している人物どうしの関係',
+    });
+    const lines = [
+        ...(list.parentElement?.querySelectorAll('path[stroke-width]') ?? []),
+    ];
+
+    return within(list)
+        .getAllByRole('button')
+        .map((button, i) => {
+            const isThick = Number(lines[i].getAttribute('stroke-width')) > 1;
+
+            return `${button.getAttribute('aria-label')}${isThick ? '（太い線）' : ''}`;
         });
 }
 
@@ -337,6 +356,18 @@ export const Scene: Story = {
             ['猿が登場'],
             ['おじいさんが退場', '今の順番では効いていません'],
         ]);
+        await expect(
+            canvas.queryByRole('list', {
+                name: '登場している人物どうしの関係',
+            }),
+        ).not.toBeInTheDocument();
+        await expect(canvas.queryByText(/^太い線は/)).not.toBeInTheDocument();
+        await expect(
+            canvas.queryByText(/^この位置で終わった関係/),
+        ).not.toBeInTheDocument();
+        await expect(
+            canvas.queryByText(/^登場していない人物の関係/),
+        ).not.toBeInTheDocument();
 
         await userEvent.click(canvas.getByRole('button', enterButton));
         await expect(args.onEnter).toHaveBeenCalledTimes(1);
@@ -432,6 +463,57 @@ export const Relationships: Story = {
             relationshipChange(3, monkey, dog, '対抗心'),
         ],
     },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+
+        await expect(shownRelationships(canvas)).toEqual([
+            '犬 → 桃太郎「忠誠」を編集',
+            '犬 → 猿「反発」（この位置で変化）を編集（太い線）',
+            '猿 → 桃太郎「忠誠」（この位置で変化）を編集（太い線）',
+            '猿 → 犬「対抗心」（この位置で変化）を編集（太い線）',
+        ]);
+        await expect(
+            canvas.getByText('太い線は、この位置で変わった関係です'),
+        ).toBeVisible();
+        await expect(
+            canvas.getByText(
+                '登場していない人物の関係が4件あります。2人とも登場すると図に表れます',
+            ),
+        ).toBeVisible();
+        await expect(shownChanges(canvas)).toEqual([
+            ['猿が登場'],
+            ['おじいさんが退場', '今の順番では効いていません'],
+            ['猿 → 桃太郎「忠誠」'],
+            ['犬 → 猿「反発」'],
+            ['猿 → 犬「対抗心」'],
+        ]);
+
+        await userEvent.click(
+            canvas.getByRole('button', addRelationshipButton),
+        );
+        await expect(args.onAddRelationship).toHaveBeenCalledTimes(1);
+
+        await userEvent.click(
+            canvas.getByRole('button', {
+                name: '猿 → 犬「対抗心」（この位置で変化）を編集',
+            }),
+        );
+        await expect(args.onSelectRelationship).toHaveBeenCalledTimes(1);
+        await expect(args.onSelectRelationship).toHaveBeenCalledWith(
+            relationship(monkey, dog, '対抗心', changed),
+        );
+
+        await userEvent.click(
+            canvas.getByRole('button', {
+                name: '「犬 → 猿「反発」」の記録を消す',
+            }),
+        );
+        await expect(args.onDeleteRelationshipChange).toHaveBeenCalledTimes(1);
+        await expect(args.onDeleteRelationshipChange).toHaveBeenCalledWith(
+            relationshipChange(2, dog, monkey, '反発').publicId,
+        );
+        await expect(args.onDeleteChange).not.toHaveBeenCalled();
+    },
 };
 
 /** この位置で、ラベルが変わった関係と、終わった関係がある */
@@ -475,6 +557,26 @@ export const RelationshipChangedAndEnded: Story = {
             relationshipChange(2, dog, monkey, '信頼'),
             relationshipChange(3, monkey, dog, null),
         ],
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+
+        await expect(shownRelationships(canvas)).toEqual([
+            '桃太郎 → 鬼「討伐」（この位置で変化）を編集（太い線）',
+            '犬 → 桃太郎「忠誠」を編集',
+            '犬 → 猿「信頼」（この位置で変化）を編集（太い線）',
+            '猿 → 桃太郎「忠誠」を編集',
+            '雉 → 桃太郎「忠誠」を編集',
+        ]);
+        await expect(
+            canvas.getByText('この位置で終わった関係: 猿 → 犬「対抗心」'),
+        ).toBeVisible();
+        await expect(shownChanges(canvas)).toEqual([
+            ['鬼が登場'],
+            ['桃太郎 → 鬼「討伐」'],
+            ['犬 → 猿「信頼」'],
+            ['猿 → 犬 の関係が終わる'],
+        ]);
     },
 };
 
@@ -529,6 +631,41 @@ export const RelationshipChangeNotes: Story = {
                 absentCharacterNames: [grandfather.name, grandmother.name],
             }),
         ],
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+
+        await expect(shownChanges(canvas)).toEqual([
+            [
+                '犬 → 猿「無関心」',
+                '中の「猿と出会う」で「反発」に変わるため、図には表れません',
+            ],
+            [
+                '猿 → 犬「警戒」',
+                '中の「猿と出会う」で終わるため、図には表れません',
+            ],
+            [
+                '雉 → 桃太郎 の関係が終わる',
+                '今の順番では効いていません',
+                '中の「雉と出会う」で「忠誠」が始まるため、この位置の終わりには残っています',
+            ],
+            [
+                'おじいさん → おばあさん「夫婦」',
+                '今の順番では効いていません',
+                'おじいさんとおばあさんが登場していないため、図には表れません',
+            ],
+        ]);
+
+        const links = within(
+            canvas.getByRole('list', { name: 'この位置に記録した変化' }),
+        ).getAllByRole('link');
+
+        await expect(links.map((link) => link.getAttribute('href'))).toEqual(
+            [monkeySceneId, monkeySceneId, 'S6kIjIu7JcW9aQx4VoZk0'].map(
+                (position) =>
+                    `${storyPath}/relationship-map?position=${position}`,
+            ),
+        );
     },
 };
 
@@ -595,6 +732,9 @@ export const Start: Story = {
             canvas.getByRole('heading', { name: '物語の始まり' }),
         ).toBeVisible();
         await expect(shownCharacters(canvas)).toEqual(['おじいさん（登場）']);
+        await expect(
+            canvas.getByRole('button', addRelationshipButton),
+        ).toBeDisabled();
         await expect(shownChanges(canvas)).toEqual([['おじいさんが登場']]);
     },
 };
@@ -619,6 +759,9 @@ export const NobodyPresent: Story = {
             canvas.queryByText(/^この位置で退場/),
         ).not.toBeInTheDocument();
         await expect(canvas.getByText('変化はありません')).toBeVisible();
+        await expect(
+            canvas.getByRole('button', addRelationshipButton),
+        ).toBeDisabled();
         await expect(canvas.getByRole('button', enterButton)).toBeEnabled();
     },
 };
@@ -711,6 +854,9 @@ export const WithoutCharacters: Story = {
         await expect(
             canvas.getByRole('link', { name: '登場人物を追加' }),
         ).toHaveAttribute('href', `${storyPath}/characters/create`);
+        await expect(
+            canvas.getByRole('button', addRelationshipButton),
+        ).toBeDisabled();
         await expect(canvas.getByRole('button', enterButton)).toBeDisabled();
     },
 };
@@ -770,6 +916,13 @@ export const ManyAndLong: Story = {
         );
         await expect(shownCharacters(canvas)).toHaveLength(24);
 
+        const figure = canvas.getByRole('list', { name: '登場している人物' })
+            .parentElement?.parentElement;
+
+        await expect(figure?.scrollWidth).toBeGreaterThan(
+            figure?.clientWidth ?? Infinity,
+        );
+
         const sceneLefts = within(
             canvas.getByRole('list', {
                 name: '「シークエンス 2-1」のシーン',
@@ -819,6 +972,17 @@ export const ManyRelationships: Story = {
                 'いつか必ず復讐したいと思っている'.repeat(15),
             ),
         ],
+    },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+
+        await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
+            canvasElement.clientWidth,
+        );
+        await expect(shownCharacters(canvas)).toHaveLength(8);
+        await expect(shownRelationships(canvas)).toHaveLength(
+            args.relationships.length,
+        );
     },
 };
 

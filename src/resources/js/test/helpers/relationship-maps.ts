@@ -2,6 +2,7 @@ type PageProps = App.Data.RelationshipMap.RelationshipMapShowPageData;
 
 const momotaro = { publicId: 'C9mKx4TpWb7ZrHs2VnQe6', name: '桃太郎' };
 const dog = { publicId: 'C7wPz2HvTk9MbEq4GyJa1', name: '犬' };
+const monkey = { publicId: 'C5mOnKy7JcW9aQx4VoZk0', name: '猿' };
 const grandfather = { publicId: 'C3jYd8LgRf5NuAi1XoSc7', name: 'おじいさん' };
 const grandmother = { publicId: 'C5bFn9QsLw2XtPu6KzMi8', name: 'おばあさん' };
 const ogre = { publicId: 'C1nUs6DxCm3RhLo8BfKt5', name: '鬼' };
@@ -82,4 +83,70 @@ export function makeRelationshipMapShowProps(
         relationshipChanges: [],
         ...overrides,
     };
+}
+
+/** 登場している 3 人 */
+export const relatedCharacters = { momotaro, dog, monkey };
+
+export const trust = {
+    sourcePublicId: momotaro.publicId,
+    targetPublicId: dog.publicId,
+    label: '信頼',
+    changedHere: true,
+};
+
+export const loyalty = {
+    sourcePublicId: dog.publicId,
+    targetPublicId: momotaro.publicId,
+    label: '忠誠',
+    changedHere: false,
+};
+
+export const conflict = {
+    sourcePublicId: dog.publicId,
+    targetPublicId: monkey.publicId,
+    label: '反発',
+    changedHere: false,
+};
+
+export const trustChange = {
+    publicId: 'R2zAq7XsWc5DeVf3RbGt9',
+    sourceName: momotaro.name,
+    targetName: dog.name,
+    label: '信頼',
+    isEffective: true,
+    overriddenBy: null,
+    absentCharacterNames: [],
+};
+
+export const rivalryEnd = {
+    publicId: 'R8mJu4NhBy6GtVf1CrDx5',
+    sourceName: monkey.name,
+    targetName: dog.name,
+    label: null,
+    isEffective: true,
+    overriddenBy: null,
+    absentCharacterNames: [],
+};
+
+/** makeRelationshipMapShowProps に、登場している 3 人と、その間の関係・関係の記録を足したもの */
+export function makeRelatedMapShowProps(
+    overrides: Partial<PageProps> = {},
+): PageProps {
+    return makeRelationshipMapShowProps({
+        presentCharacters: [momotaro, dog, monkey].map((character) => ({
+            ...character,
+            enteredHere: false,
+        })),
+        relationships: [trust, loyalty, conflict],
+        endedRelationships: [
+            {
+                sourceName: monkey.name,
+                targetName: dog.name,
+                label: '対抗心',
+            },
+        ],
+        relationshipChanges: [trustChange, rivalryEnd],
+        ...overrides,
+    });
 }

@@ -101,6 +101,7 @@ test('追加した単位は、URL で指した親の中の最後に並び、ほ�
             'summary' => $summary,
             'detail' => null,
             'presenceChangeCount' => 0,
+            'relationshipChangeCount' => 0,
         ]);
     }
 

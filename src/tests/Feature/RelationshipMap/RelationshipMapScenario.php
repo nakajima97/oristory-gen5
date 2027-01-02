@@ -214,7 +214,7 @@ final class RelationshipMapScenario
     /**
      * @return array<string, int>
      */
-    private static function positionColumns(string $position): array
+    public static function positionColumns(string $position): array
     {
         if ($position === self::START) {
             return [];
