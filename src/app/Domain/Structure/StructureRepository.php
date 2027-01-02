@@ -34,6 +34,24 @@ interface StructureRepository
      */
     public function appendScene(NewScene $scene): void;
 
+    public function findLineOrderInStory(int $storyId): SiblingOrder;
+
+    public function findSequenceOrderInLine(int $lineId): SiblingOrder;
+
+    public function findSceneOrderInSequence(int $sequenceId): SiblingOrder;
+
+    public function saveLineOrder(SiblingOrder $order): void;
+
+    /**
+     * 別のラインにあったシークエンスは、このラインへ移す
+     */
+    public function saveSequenceOrderInLine(int $lineId, SiblingOrder $order): void;
+
+    /**
+     * 別のシークエンスにあったシーンは、このシークエンスへ移す
+     */
+    public function saveSceneOrderInSequence(int $sequenceId, SiblingOrder $order): void;
+
     public function updateLine(int $id, string $summary, ?string $detail): void;
 
     public function updateSequence(int $id, string $summary, ?string $detail): void;

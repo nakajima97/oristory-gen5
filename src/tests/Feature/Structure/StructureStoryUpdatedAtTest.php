@@ -45,4 +45,10 @@ test('成功すると作品の updated_at がその時刻になり、作品一�
     'ラインを削除' => ['line.destroy', []],
     'シークエンスを削除' => ['sequence.destroy', []],
     'シーンを削除' => ['scene.destroy', []],
+    'ラインを別の位置へ動かす' => ['line.move', StructureScenario::MOVE_INPUTS['line']],
+    'シークエンスを別の位置へ動かす' => ['sequence.move', StructureScenario::MOVE_INPUTS['sequence']],
+    'シーンを別の位置へ動かす' => ['scene.move', StructureScenario::MOVE_INPUTS['scene']],
+    'ラインを今と同じ位置へ動かす' => ['line.move', ['after' => StructureScenario::BRANCHED_LINE_ID]],
+    'シークエンスを今と同じ位置へ動かす' => ['sequence.move', ['line' => StructureScenario::LINE_ID, 'after' => StructureScenario::EMPTY_SEQUENCE_ID]],
+    'シーンを今と同じ位置へ動かす' => ['scene.move', ['sequence' => StructureScenario::SEQUENCE_ID, 'after' => StructureScenario::SECOND_SCENE_ID]],
 ]);
