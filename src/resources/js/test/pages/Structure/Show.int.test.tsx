@@ -392,6 +392,7 @@ describe('追加のモーダルの送信', () => {
                             publicId: 'L1sLb5YwK8vMd3XqTf6Rz',
                             summary: '霧の夜',
                             detail: '書いた詳細',
+                            presenceChangeCount: 0,
                             sequences: [],
                         },
                     ])}

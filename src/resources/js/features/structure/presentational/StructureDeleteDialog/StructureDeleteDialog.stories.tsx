@@ -11,6 +11,7 @@ const meta = {
         summary: '灯台の街に着く',
         sequenceCount: 2,
         sceneCount: 6,
+        presenceChangeCount: 0,
         processing: false,
         onCancel: fn(),
         onConfirm: fn(),
@@ -79,6 +80,16 @@ export const EmptyLine: Story = {
     },
 };
 
+export const LineWithPresenceChanges: Story = {
+    args: { presenceChangeCount: 5 },
+    play: async () => {
+        await expectDescription(
+            'ライン',
+            '「灯台の街に着く」を削除します。中にあるシークエンス2件とシーン6件も削除されます。相関図に記録した登場・退場5件も消えます。削除すると元に戻せません。',
+        );
+    },
+};
+
 export const Sequence: Story = {
     args: {
         unit: 'sequence',
@@ -105,6 +116,22 @@ export const Scene: Story = {
         await expectDescription(
             'シーン',
             '「最終列車を降りる」を削除します。削除すると元に戻せません。',
+        );
+    },
+};
+
+export const SceneWithPresenceChanges: Story = {
+    args: {
+        unit: 'scene',
+        summary: '最終列車を降りる',
+        sequenceCount: 0,
+        sceneCount: 0,
+        presenceChangeCount: 1,
+    },
+    play: async () => {
+        await expectDescription(
+            'シーン',
+            '「最終列車を降りる」を削除します。相関図に記録した登場・退場1件も消えます。削除すると元に戻せません。',
         );
     },
 };

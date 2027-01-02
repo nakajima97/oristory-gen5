@@ -11,5 +11,7 @@ class SceneData extends Data
         public string $summary,
         /** 未記入なら null */
         public ?string $detail,
+        /** このシーンに記録した登場・退場の件数 */
+        public int $presenceChangeCount,
     ) {}
 }

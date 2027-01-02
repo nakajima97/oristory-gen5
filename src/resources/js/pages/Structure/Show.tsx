@@ -263,6 +263,7 @@ export default function StructureShow({
                 summary={edit?.saved.summary ?? ''}
                 sequenceCount={edit?.deletion.sequenceCount ?? 0}
                 sceneCount={edit?.deletion.sceneCount ?? 0}
+                presenceChangeCount={0}
                 processing={deleteForm.processing}
                 onCancel={() => setConfirmingDelete(false)}
                 onConfirm={handleDelete}
