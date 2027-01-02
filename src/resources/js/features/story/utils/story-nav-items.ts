@@ -5,6 +5,7 @@ import { show as showEra } from '@/routes/stories/era';
 import { index as locationsIndex } from '@/routes/stories/locations';
 import { index as motifsIndex } from '@/routes/stories/motifs';
 import { index as referencesIndex } from '@/routes/stories/references';
+import { show as showStructure } from '@/routes/stories/structure';
 import { index as termsIndex } from '@/routes/stories/terms';
 import { show as showTheme } from '@/routes/stories/theme';
 
@@ -16,7 +17,8 @@ type StoryPage =
     | 'locations'
     | 'characters'
     | 'terms'
-    | 'references';
+    | 'references'
+    | 'structure';
 
 export function storyNavItems(
     storyPublicId: string,
@@ -62,6 +64,11 @@ export function storyNavItems(
             label: '参考文献',
             href: referencesIndex.url(storyPublicId),
             current: currentPage === 'references',
+        },
+        {
+            label: '構成',
+            href: showStructure.url(storyPublicId),
+            current: currentPage === 'structure',
         },
     ];
 }

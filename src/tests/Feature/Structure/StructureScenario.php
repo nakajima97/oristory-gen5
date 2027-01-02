@@ -1,0 +1,226 @@
+<?php
+
+namespace Tests\Feature\Structure;
+
+use App\Models\Story;
+use App\Models\User;
+use Database\Factories\StoryFactory;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
+use InvalidArgumentException;
+use stdClass;
+use Tests\TestCase;
+
+/**
+ * 共通の前提のデータ: ユーザー A・B と、それぞれの作品と構成（3 段すべて）。A は作品を 2 つ持ち、どちらにも構成がある
+ */
+final class StructureScenario
+{
+    public const STORY_ID = 'q7RkZ2mWc9TbX4LpVn8Ys';
+
+    public const LINE_ID = 'L8vMd3XqTf6RzN1sLb5Yw';
+
+    public const EMPTY_LINE_ID = 'L6RzN1sLb5YwK8vMd3XqT';
+
+    public const SEQUENCE_ID = 'Q2HgPu7JcW9aQx4VoZk0B';
+
+    public const EMPTY_SEQUENCE_ID = 'Q9LoKs2FpN7dTq6Mw4BzY';
+
+    public const OTHER_STORY_ID = 't9PzCv4RyL7oHi2EgFb8D';
+
+    public const OTHER_STORY_LINE_ID = 'm4TqWz7KdYc2HvRs9PaXe';
+
+    public const OTHER_STORY_SEQUENCE_ID = 'n6BfJx3UgLk8MoEi1CtVr';
+
+    public const STORY_ID_OF_B = 'B3hNfJ6sUe1GdKw5QaMx0';
+
+    public const LINE_ID_OF_B = 'p9SdGh5NwQa7ZyFu2KbTj';
+
+    public const SEQUENCE_ID_OF_B = 'r1VcMk8XoLe4DiHn6JgPs';
+
+    public const TABLES = ['line' => 'lines', 'sequence' => 'sequences', 'scene' => 'scenes'];
+
+    public const INPUT = ['summary' => '新しい概要', 'detail' => '新しい詳細'];
+
+    private function __construct(
+        public readonly User $userA,
+        public readonly User $userB,
+        public readonly Story $story,
+    ) {}
+
+    /**
+     * A の作品「星降る街の記録」の単位は、追加した順と sort_order の順が逆で、sort_order は連番でない
+     */
+    public static function create(): self
+    {
+        $userA = User::factory()->create();
+        $userB = User::factory()->create();
+        $story = self::storyUpdatedYesterday($userA, '星降る街の記録', self::STORY_ID);
+        $otherStory = self::storyUpdatedYesterday($userA, '海辺の図書館', self::OTHER_STORY_ID);
+        $storyOfB = self::storyUpdatedYesterday($userB, 'Bの作品', self::STORY_ID_OF_B);
+
+        $lineId = self::insertLine($story->id, self::LINE_ID, '灯台の街に着く', 20);
+        self::insertLine($story->id, self::EMPTY_LINE_ID, '灯台に火がともる', 10);
+        $sequenceId = self::insertSequence($story->id, $lineId, self::SEQUENCE_ID, '街の入口', 17);
+        self::insertSequence($story->id, $lineId, self::EMPTY_SEQUENCE_ID, '見習いの日々', 13);
+        self::insertScene($story->id, $sequenceId, 'S5nRt1CyEi8DmU6jGf3Lp', '最終列車を降りる', 19);
+        self::insertScene($story->id, $sequenceId, 'S4BzYh9LoKs2FpN7dTq6M', '灯台守と出会う', 14);
+
+        foreach ([
+            [$otherStory, self::OTHER_STORY_LINE_ID, self::OTHER_STORY_SEQUENCE_ID, 'u7WnYb2QxRf5AhKm3ZsDv', '別の作品'],
+            [$storyOfB, self::LINE_ID_OF_B, self::SEQUENCE_ID_OF_B, 'v3EjLp9TgCo6BuXi8NwHq', 'B'],
+        ] as [$owner, $linePublicId, $sequencePublicId, $scenePublicId, $name]) {
+            $ownedLineId = self::insertLine($owner->id, $linePublicId, "{$name}のライン", 1);
+            $ownedSequenceId = self::insertSequence($owner->id, $ownedLineId, $sequencePublicId, "{$name}のシークエンス", 1);
+            self::insertScene($owner->id, $ownedSequenceId, $scenePublicId, "{$name}のシーン", 1);
+        }
+
+        return new self($userA, $userB, $story);
+    }
+
+    private static function storyUpdatedYesterday(User $owner, string $title, string $publicId): Story
+    {
+        return StoryFactory::new()->create([
+            'user_id' => $owner->id,
+            'title' => $title,
+            'public_id' => $publicId,
+            'updated_at' => Carbon::now()->subDay(),
+        ]);
+    }
+
+    public static function insertLine(int $storyId, string $publicId, string $summary, int $sortOrder, ?string $detail = '詳細'): int
+    {
+        return self::insert('lines', ['story_id' => $storyId], $publicId, $summary, $sortOrder, $detail);
+    }
+
+    public static function insertSequence(int $storyId, int $lineId, string $publicId, string $summary, int $sortOrder, ?string $detail = '詳細'): int
+    {
+        return self::insert('sequences', ['story_id' => $storyId, 'line_id' => $lineId], $publicId, $summary, $sortOrder, $detail);
+    }
+
+    public static function insertScene(int $storyId, int $sequenceId, string $publicId, string $summary, int $sortOrder, ?string $detail = '詳細'): int
+    {
+        return self::insert('scenes', ['story_id' => $storyId, 'sequence_id' => $sequenceId], $publicId, $summary, $sortOrder, $detail);
+    }
+
+    /**
+     * @param  array<string, int>  $parents
+     */
+    private static function insert(string $table, array $parents, string $publicId, string $summary, int $sortOrder, ?string $detail): int
+    {
+        return DB::table($table)->insertGetId([
+            ...$parents,
+            'public_id' => $publicId,
+            'summary' => $summary,
+            'detail' => $detail,
+            'sort_order' => $sortOrder,
+            'created_at' => Carbon::now(),
+            'updated_at' => Carbon::now(),
+        ]);
+    }
+
+    public static function idOf(string $table, string $publicId): int
+    {
+        return (int) DB::table($table)->where('public_id', $publicId)->value('id');
+    }
+
+    public static function structurePath(string $story = self::STORY_ID): string
+    {
+        return '/stories/'.rawurlencode($story).'/structure';
+    }
+
+    /**
+     * @param  string  $action  show か、追加する単位（line・sequence・scene）
+     * @param  string|null  $parent  シークエンスなら {line}、シーンなら {sequence} に入れる値
+     * @param  array<string, mixed>  $payload
+     */
+    public static function send(
+        TestCase $test,
+        string $action,
+        string $story = self::STORY_ID,
+        ?string $parent = null,
+        array $payload = self::INPUT,
+    ): TestResponse {
+        $base = '/stories/'.rawurlencode($story);
+        $line = rawurlencode($parent ?? self::LINE_ID);
+        $sequence = rawurlencode($parent ?? self::SEQUENCE_ID);
+        $test->from(self::structurePath());
+
+        return match ($action) {
+            'show' => $test->get("{$base}/structure"),
+            'line' => $test->post("{$base}/lines", $payload),
+            'sequence' => $test->post("{$base}/lines/{$line}/sequences", $payload),
+            'scene' => $test->post("{$base}/sequences/{$sequence}/scenes", $payload),
+            default => throw new InvalidArgumentException($action),
+        };
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function latestRow(string $unit): array
+    {
+        return (array) DB::table(self::TABLES[$unit])->orderByDesc('id')->first();
+    }
+
+    /**
+     * @return array<string, list<array<string, mixed>>>
+     */
+    public static function snapshot(): array
+    {
+        $rows = fn (string $table, array $columns): array => DB::table($table)
+            ->orderBy('id')
+            ->get($columns)
+            ->map(fn (stdClass $row): array => (array) $row)
+            ->all();
+
+        return [
+            'lines' => $rows('lines', ['*']),
+            'sequences' => $rows('sequences', ['*']),
+            'scenes' => $rows('scenes', ['*']),
+            'stories' => $rows('stories', ['id', 'updated_at']),
+        ];
+    }
+
+    /**
+     * 全作品の構成を、作品の公開 ID ごとに、並び順どおりの入れ子にする
+     *
+     * @return array<string, list<array<string, mixed>>>
+     */
+    public static function tree(): array
+    {
+        $tree = [];
+
+        foreach (DB::table('stories')->orderBy('id')->get() as $story) {
+            $tree[$story->public_id] = self::children('lines', 'story_id', $story->id, fn (stdClass $line): array => [
+                'sequences' => self::children('sequences', 'line_id', $line->id, fn (stdClass $sequence): array => [
+                    'scenes' => self::children('scenes', 'sequence_id', $sequence->id, fn (): array => []),
+                ]),
+            ]);
+        }
+
+        return $tree;
+    }
+
+    /**
+     * @param  callable(stdClass): array<string, mixed>  $nested
+     * @return list<array<string, mixed>>
+     */
+    private static function children(string $table, string $parentColumn, int $parentId, callable $nested): array
+    {
+        return DB::table($table)
+            ->where($parentColumn, $parentId)
+            ->orderBy('sort_order')
+            // 番号が重なると順番が決まらないので、後から追加したものを前にして、重なりに気づけるようにする
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (stdClass $row): array => [
+                'publicId' => $row->public_id,
+                'summary' => $row->summary,
+                'detail' => $row->detail,
+                ...$nested($row),
+            ])
+            ->all();
+    }
+}
