@@ -3,13 +3,14 @@
 use App\Models\User;
 use Database\Factories\StoryFactory;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Feature\RelationshipMap\RelationshipMapScenario;
 use Tests\Feature\Structure\StructureScenario;
 
 beforeEach(function () {
     $this->withoutVite();
 });
 
-test('Structure/Show が描画され、その作品の構成だけが、どの段も sort_order の小さい順の入れ子で渡される', function () {
+test('Structure/Show が描画され、その作品の構成だけが、どの段も sort_order の小さい順の入れ子で、単位ごとの登場・退場の件数と一緒に渡される', function () {
     $user = User::factory()->create();
     $story = StoryFactory::new()->create([
         'user_id' => $user->id,
@@ -38,6 +39,21 @@ test('Structure/Show が描画され、その作品の構成だけが、どの�
     $otherSequence = StructureScenario::insertSequence($otherStory->id, $otherLine, 'bBBBBBBBBBBBBBBBBBBBB', 'ほかの作品', 15);
     StructureScenario::insertScene($otherStory->id, $otherSequence, 'bCCCCCCCCCCCCCCCCCCCC', 'ほかの作品', 15);
 
+    RelationshipMapScenario::insertCharacter($story->id, RelationshipMapScenario::MOMOTARO, '桃太郎');
+    RelationshipMapScenario::insertCharacter($story->id, RelationshipMapScenario::DOG, '犬');
+    foreach ([
+        [RelationshipMapScenario::START, RelationshipMapScenario::MOMOTARO, 'entrance'],
+        ['zAAAAAAAAAAAAAAAAAAAA', RelationshipMapScenario::MOMOTARO, 'exit'],
+        ['zAAAAAAAAAAAAAAAAAAAA', RelationshipMapScenario::DOG, 'entrance'],
+        ['mBBBBBBBBBBBBBBBBBBBB', RelationshipMapScenario::DOG, 'exit'],
+        ['mCCCCCCCCCCCCCCCCCCCC', RelationshipMapScenario::MOMOTARO, 'entrance'],
+        ['mCCCCCCCCCCCCCCCCCCCC', RelationshipMapScenario::DOG, 'entrance'],
+        ['kCCCCCCCCCCCCCCCCCCCC', RelationshipMapScenario::DOG, 'exit'],
+        ['aAAAAAAAAAAAAAAAAAAAA', RelationshipMapScenario::MOMOTARO, 'exit'],
+    ] as $i => [$position, $character, $type]) {
+        RelationshipMapScenario::insertChange("P0aAaAaAaAaAaAaAaAaA{$i}", $position, $character, $type);
+    }
+
     $response = $this->actingAs($user)->get(StructureScenario::structurePath());
 
     $response->assertOk();
@@ -50,24 +66,27 @@ test('Structure/Show が描画され、その作品の構成だけが、どの�
                 'publicId' => 'zAAAAAAAAAAAAAAAAAAAA',
                 'summary' => 'え',
                 'detail' => $longDetail,
+                'presenceChangeCount' => 2,
                 'sequences' => [
-                    ['publicId' => 'zBBBBBBBBBBBBBBBBBBBB', 'summary' => 'え', 'detail' => '詳細', 'scenes' => []],
+                    ['publicId' => 'zBBBBBBBBBBBBBBBBBBBB', 'summary' => 'え', 'detail' => '詳細', 'presenceChangeCount' => 0, 'scenes' => []],
                     [
                         'publicId' => 'mBBBBBBBBBBBBBBBBBBBB',
                         'summary' => 'い',
                         'detail' => $longDetail,
+                        'presenceChangeCount' => 1,
                         'scenes' => [
-                            ['publicId' => 'zCCCCCCCCCCCCCCCCCCCC', 'summary' => 'え', 'detail' => $longDetail],
-                            ['publicId' => 'mCCCCCCCCCCCCCCCCCCCC', 'summary' => 'い', 'detail' => null],
-                            ['publicId' => 'aCCCCCCCCCCCCCCCCCCCC', 'summary' => 'う', 'detail' => '詳細'],
+                            ['publicId' => 'zCCCCCCCCCCCCCCCCCCCC', 'summary' => 'え', 'detail' => $longDetail, 'presenceChangeCount' => 0],
+                            ['publicId' => 'mCCCCCCCCCCCCCCCCCCCC', 'summary' => 'い', 'detail' => null, 'presenceChangeCount' => 2],
+                            ['publicId' => 'aCCCCCCCCCCCCCCCCCCCC', 'summary' => 'う', 'detail' => '詳細', 'presenceChangeCount' => 0],
                         ],
                     ],
                     [
                         'publicId' => 'aBBBBBBBBBBBBBBBBBBBB',
                         'summary' => 'う',
                         'detail' => null,
+                        'presenceChangeCount' => 0,
                         'scenes' => [
-                            ['publicId' => 'kCCCCCCCCCCCCCCCCCCCC', 'summary' => 'お', 'detail' => '詳細'],
+                            ['publicId' => 'kCCCCCCCCCCCCCCCCCCCC', 'summary' => 'お', 'detail' => '詳細', 'presenceChangeCount' => 1],
                         ],
                     ],
                 ],
@@ -76,11 +95,12 @@ test('Structure/Show が描画され、その作品の構成だけが、どの�
                 'publicId' => 'mAAAAAAAAAAAAAAAAAAAA',
                 'summary' => 'い',
                 'detail' => null,
+                'presenceChangeCount' => 0,
                 'sequences' => [
-                    ['publicId' => 'kBBBBBBBBBBBBBBBBBBBB', 'summary' => 'お', 'detail' => '詳細', 'scenes' => []],
+                    ['publicId' => 'kBBBBBBBBBBBBBBBBBBBB', 'summary' => 'お', 'detail' => '詳細', 'presenceChangeCount' => 0, 'scenes' => []],
                 ],
             ],
-            ['publicId' => 'aAAAAAAAAAAAAAAAAAAAA', 'summary' => 'う', 'detail' => '詳細', 'sequences' => []],
+            ['publicId' => 'aAAAAAAAAAAAAAAAAAAAA', 'summary' => 'う', 'detail' => '詳細', 'presenceChangeCount' => 1, 'sequences' => []],
         ])
     );
 });
