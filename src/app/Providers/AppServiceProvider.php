@@ -50,6 +50,15 @@ use App\Application\Story\ListStoriesUseCase;
 use App\Application\Story\ShowStoryInteractor;
 use App\Application\Story\ShowStoryUseCase;
 use App\Application\Story\StoryListQueryService;
+use App\Application\Structure\CreateLineInteractor;
+use App\Application\Structure\CreateLineUseCase;
+use App\Application\Structure\CreateSceneInteractor;
+use App\Application\Structure\CreateSceneUseCase;
+use App\Application\Structure\CreateSequenceInteractor;
+use App\Application\Structure\CreateSequenceUseCase;
+use App\Application\Structure\ShowStructureInteractor;
+use App\Application\Structure\ShowStructureUseCase;
+use App\Application\Structure\StructureQueryService;
 use App\Application\Term\CreateTermInteractor;
 use App\Application\Term\CreateTermUseCase;
 use App\Application\Term\DeleteTermInteractor;
@@ -74,6 +83,8 @@ use App\Domain\Reference\ReferencePublicIdGenerator;
 use App\Domain\Reference\ReferenceRepository;
 use App\Domain\Story\StoryPublicIdGenerator;
 use App\Domain\Story\StoryRepository;
+use App\Domain\Structure\StructureRepository;
+use App\Domain\Structure\StructureUnitPublicIdGenerator;
 use App\Domain\Term\TermPublicIdGenerator;
 use App\Domain\Term\TermRepository;
 use App\Domain\Theme\ThemeRepository;
@@ -94,6 +105,9 @@ use App\Infrastructure\Shared\LaravelTransactionExecutor;
 use App\Infrastructure\Story\EloquentStoryListQueryService;
 use App\Infrastructure\Story\EloquentStoryRepository;
 use App\Infrastructure\Story\RandomStoryPublicIdGenerator;
+use App\Infrastructure\Structure\EloquentStructureQueryService;
+use App\Infrastructure\Structure\EloquentStructureRepository;
+use App\Infrastructure\Structure\RandomStructureUnitPublicIdGenerator;
 use App\Infrastructure\Term\EloquentTermListQueryService;
 use App\Infrastructure\Term\EloquentTermRepository;
 use App\Infrastructure\Term\RandomTermPublicIdGenerator;
@@ -158,6 +172,13 @@ class AppServiceProvider extends ServiceProvider
         DeleteReferenceUseCase::class => DeleteReferenceInteractor::class,
         ReferenceRepository::class => EloquentReferenceRepository::class,
         ReferencePublicIdGenerator::class => RandomReferencePublicIdGenerator::class,
+        ShowStructureUseCase::class => ShowStructureInteractor::class,
+        CreateLineUseCase::class => CreateLineInteractor::class,
+        CreateSequenceUseCase::class => CreateSequenceInteractor::class,
+        CreateSceneUseCase::class => CreateSceneInteractor::class,
+        StructureQueryService::class => EloquentStructureQueryService::class,
+        StructureRepository::class => EloquentStructureRepository::class,
+        StructureUnitPublicIdGenerator::class => RandomStructureUnitPublicIdGenerator::class,
     ];
 
     /**
