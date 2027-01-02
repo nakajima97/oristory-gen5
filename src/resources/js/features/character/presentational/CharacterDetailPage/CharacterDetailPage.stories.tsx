@@ -1,5 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
+import {
+    expectStoryNavPosition,
+    expectStoryPageTabOrder,
+} from '@/test/helpers/story-page-layout';
 import { CharacterDetailPage, type CharacterField } from '.';
 
 const filled = {
@@ -116,6 +120,9 @@ type Story = StoryObj<typeof meta>;
 
 export const Filled: Story = {
     play: async ({ args, canvasElement }) => {
+        await expectStoryNavPosition(canvasElement);
+        await expectStoryPageTabOrder(canvasElement, '登場人物一覧に戻る');
+
         const canvas = within(canvasElement);
 
         await expect(
@@ -158,6 +165,9 @@ export const Create: Story = {
         values: empty,
     },
     play: async ({ args, canvasElement }) => {
+        await expectStoryNavPosition(canvasElement);
+        await expectStoryPageTabOrder(canvasElement, '登場人物一覧に戻る');
+
         const canvas = within(canvasElement);
 
         await expect(
@@ -219,6 +229,8 @@ export const LongText: Story = {
         },
     },
     play: async ({ args, canvasElement }) => {
+        await expectStoryNavPosition(canvasElement);
+
         const canvas = within(canvasElement);
         const title = canvas.getByText(args.storyTitle);
         const backstory = input(canvasElement, 'backstory');

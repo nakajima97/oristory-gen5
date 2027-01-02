@@ -1,6 +1,20 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
+import {
+    expectReadableWidth,
+    expectStoryNavPosition,
+    expectStoryPageTabOrder,
+} from '@/test/helpers/story-page-layout';
 import { StoryDetailPage } from '.';
+
+const navItems = [
+    {
+        label: '作品詳細',
+        href: '/stories/q7RkZ2mWc9TbX4LpVn8Ys',
+        current: true,
+    },
+    { label: 'ほかのページ', href: '/other', current: false },
+];
 
 const meta = {
     title: 'Story/StoryDetailPage',
@@ -12,7 +26,7 @@ const meta = {
             updatedAt: '2026/12/20 18:05',
         },
         storiesHref: '/stories',
-        navItems: [],
+        navItems,
         onEditTitle: fn(),
     },
 } satisfies Meta<typeof StoryDetailPage>;
@@ -48,12 +62,17 @@ async function expectNavPosition(canvasElement: HTMLElement) {
         await expect(nav.right).toBeLessThanOrEqual(title.left);
         await expect(nav.right).toBeLessThanOrEqual(updatedAt.left);
     } else {
-        await expect(nav.top).toBeGreaterThanOrEqual(updatedAt.bottom);
+        await expect(nav.bottom).toBeLessThanOrEqual(title.top);
     }
 }
 
 export const Default: Story = {
     play: async ({ args, canvasElement }) => {
+        await expectStoryNavPosition(canvasElement);
+        await expect(
+            await expectStoryPageTabOrder(canvasElement, '作品一覧に戻る'),
+        ).toHaveAccessibleName('タイトルを編集');
+
         const canvas = within(canvasElement);
 
         await expect(
@@ -65,7 +84,12 @@ export const Default: Story = {
         await expect(
             canvas.getByRole('link', { name: '作品一覧に戻る' }),
         ).toHaveAttribute('href', args.storiesHref);
-        await expect(canvas.queryByRole('navigation')).not.toBeInTheDocument();
+        await expect(
+            within(canvas.getByRole('navigation', { name: '作品内ナビ' }))
+                .getAllByRole('link')
+                .map((link) => link.getAttribute('href')),
+        ).toEqual(args.navItems.map((item) => item.href));
+        await expectNavPosition(canvasElement);
 
         await userEvent.click(
             canvas.getByRole('button', { name: 'タイトルを編集' }),
@@ -83,7 +107,10 @@ export const LongTitle: Story = {
         },
     },
     play: async ({ args, canvasElement }) => {
+        await expectStoryNavPosition(canvasElement);
+
         await expectFullTitle(canvasElement, args.story.title);
+        await expectNavPosition(canvasElement);
     },
 };
 
@@ -96,46 +123,28 @@ export const LongUnbrokenTitle: Story = {
         },
     },
     play: async ({ args, canvasElement }) => {
+        await expectStoryNavPosition(canvasElement);
+
         await expectFullTitle(canvasElement, args.story.title);
-    },
-};
-
-const navItems = [
-    {
-        label: '作品詳細',
-        href: '/stories/q7RkZ2mWc9TbX4LpVn8Ys',
-        current: true,
-    },
-    { label: 'ほかのページ', href: '/other', current: false },
-];
-
-export const WithNavItems: Story = {
-    args: { navItems },
-    play: async ({ args, canvasElement }) => {
-        const nav = within(canvasElement).getByRole('navigation', {
-            name: '作品内ナビ',
-        });
-
-        await expect(
-            within(nav)
-                .getAllByRole('link')
-                .map((link) => link.getAttribute('href')),
-        ).toEqual(args.navItems.map((item) => item.href));
         await expectNavPosition(canvasElement);
     },
 };
 
-export const LongTitleWithNavItems: Story = {
-    args: {
-        story: {
-            publicId: 'q7RkZ2mWc9TbX4LpVn8Ys',
-            title: 'W'.repeat(100),
-            updatedAt: '2026/12/20 18:05',
-        },
-        navItems,
-    },
+export const WideScreen: Story = {
+    globals: { viewport: { value: 'wide' } },
     play: async ({ args, canvasElement }) => {
         await expectFullTitle(canvasElement, args.story.title);
+        await expectStoryNavPosition(canvasElement);
+        await expectNavPosition(canvasElement);
+        await expectReadableWidth(within(canvasElement).getByRole('main'));
+    },
+};
+
+export const Mobile: Story = {
+    globals: { viewport: { value: 'mobile1' } },
+    play: async ({ args, canvasElement }) => {
+        await expectFullTitle(canvasElement, args.story.title);
+        await expectStoryNavPosition(canvasElement);
         await expectNavPosition(canvasElement);
     },
 };

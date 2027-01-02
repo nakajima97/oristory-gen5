@@ -1,11 +1,8 @@
-import { Link } from '@inertiajs/react';
-import { ArrowLeft, MoveHorizontal, Plus } from 'lucide-react';
+import { MoveHorizontal, Plus } from 'lucide-react';
 import { Fragment, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import {
-    StoryNav,
-    type StoryNavItem,
-} from '@/features/story/presentational/StoryNav';
+import type { StoryNavItem } from '@/features/story/presentational/StoryNav';
+import { StoryPageLayout } from '@/features/story/presentational/StoryPageLayout';
 import { cn } from '@/lib/utils';
 
 type Unit = 'line' | 'sequence' | 'scene';
@@ -397,90 +394,76 @@ export function StructurePage({
     };
 
     return (
-        <div className="mx-auto flex min-h-svh w-full max-w-5xl flex-col gap-6 p-6 md:p-10">
-            <Link
-                href={storiesHref}
-                className="inline-flex items-center gap-1 self-start rounded-sm text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            >
-                <ArrowLeft aria-hidden className="size-4" />
-                作品一覧に戻る
-            </Link>
-            <main className="grid grid-cols-1 gap-6 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-x-10 md:gap-y-2">
-                <p className="text-sm wrap-anywhere text-muted-foreground md:col-start-2">
-                    {storyTitle}
-                </p>
-                <div className="md:col-start-1 md:row-span-2 md:row-start-1">
-                    <StoryNav items={navItems} />
+        <StoryPageLayout
+            backLink={{ href: storiesHref, label: '作品一覧に戻る' }}
+            navItems={navItems}
+            storyTitle={storyTitle}
+            wide
+        >
+            <div className="flex max-w-3xl items-center justify-between gap-4">
+                <h1 className="text-xl font-medium">構成</h1>
+                {moving ? (
+                    <Button
+                        type="button"
+                        variant="outline"
+                        disabled={moveProcessing}
+                        onClick={onCancelMove}
+                    >
+                        動かすのをやめる
+                    </Button>
+                ) : (
+                    <Button type="button" onClick={onAddLine}>
+                        ラインを追加
+                    </Button>
+                )}
+            </div>
+            {lines.length === 0 ? (
+                <div className="flex flex-col gap-1 text-sm text-muted-foreground">
+                    <p>まだラインがありません</p>
+                    <p>
+                        物語の大きな筋道をラインとして追加すると、その中にシークエンスとシーンを書けます。
+                    </p>
                 </div>
-                <div className="flex min-w-0 flex-col gap-6 md:col-start-2">
-                    <div className="flex items-center justify-between gap-4">
-                        <h1 className="text-xl font-medium">構成</h1>
-                        {moving ? (
-                            <Button
-                                type="button"
-                                variant="outline"
-                                disabled={moveProcessing}
-                                onClick={onCancelMove}
+            ) : (
+                <div className="flex flex-col gap-2">
+                    <p
+                        aria-live="polite"
+                        className="text-sm text-muted-foreground"
+                    >
+                        {moving
+                            ? moveGuides[moving.unit]
+                            : '左から右へ、時系列の順に並びます'}
+                    </p>
+                    <div className="overflow-x-auto pb-3">
+                        <div className="grid w-max grid-cols-[1.5rem_auto] grid-rows-[repeat(3,auto)] gap-1.5">
+                            <LaneLabel>ライン</LaneLabel>
+                            <LaneLabel>シークエンス</LaneLabel>
+                            <LaneLabel>シーン</LaneLabel>
+                            <UnitList
+                                unit="line"
+                                label="ライン"
+                                parent={null}
+                                items={lines}
+                                className="col-start-2 row-span-3 row-start-1 grid grid-flow-col grid-rows-subgrid gap-x-1.5"
+                                slotClassName="row-span-3"
+                                move={move}
                             >
-                                動かすのをやめる
-                            </Button>
-                        ) : (
-                            <Button type="button" onClick={onAddLine}>
-                                ラインを追加
-                            </Button>
-                        )}
-                    </div>
-                    {lines.length === 0 ? (
-                        <div className="flex flex-col gap-1 text-sm text-muted-foreground">
-                            <p>まだラインがありません</p>
-                            <p>
-                                物語の大きな筋道をラインとして追加すると、その中にシークエンスとシーンを書けます。
-                            </p>
-                        </div>
-                    ) : (
-                        <div className="flex flex-col gap-2">
-                            <p
-                                aria-live="polite"
-                                className="text-sm text-muted-foreground"
-                            >
-                                {moving
-                                    ? moveGuides[moving.unit]
-                                    : '左から右へ、時系列の順に並びます'}
-                            </p>
-                            <div className="overflow-x-auto pb-3">
-                                <div className="grid w-max grid-cols-[1.5rem_auto] grid-rows-[repeat(3,auto)] gap-1.5">
-                                    <LaneLabel>ライン</LaneLabel>
-                                    <LaneLabel>シークエンス</LaneLabel>
-                                    <LaneLabel>シーン</LaneLabel>
-                                    <UnitList
-                                        unit="line"
-                                        label="ライン"
-                                        parent={null}
-                                        items={lines}
-                                        className="col-start-2 row-span-3 row-start-1 grid grid-flow-col grid-rows-subgrid gap-x-1.5"
-                                        slotClassName="row-span-3"
+                                {(line) => (
+                                    <LineColumn
+                                        line={line}
+                                        onAddSequence={onAddSequence}
+                                        onAddScene={onAddScene}
+                                        onSelectLine={onSelectLine}
+                                        onSelectSequence={onSelectSequence}
+                                        onSelectScene={onSelectScene}
                                         move={move}
-                                    >
-                                        {(line) => (
-                                            <LineColumn
-                                                line={line}
-                                                onAddSequence={onAddSequence}
-                                                onAddScene={onAddScene}
-                                                onSelectLine={onSelectLine}
-                                                onSelectSequence={
-                                                    onSelectSequence
-                                                }
-                                                onSelectScene={onSelectScene}
-                                                move={move}
-                                            />
-                                        )}
-                                    </UnitList>
-                                </div>
-                            </div>
+                                    />
+                                )}
+                            </UnitList>
                         </div>
-                    )}
+                    </div>
                 </div>
-            </main>
-        </div>
+            )}
+        </StoryPageLayout>
     );
 }

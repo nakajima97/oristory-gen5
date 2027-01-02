@@ -1,5 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
+import {
+    expectStoryNavPosition,
+    expectStoryPageTabOrder,
+} from '@/test/helpers/story-page-layout';
 import { MotifListPage } from '.';
 
 const meta = {
@@ -34,6 +38,9 @@ export const Default: Story = {
         ],
     },
     play: async ({ args, canvasElement }) => {
+        await expectStoryNavPosition(canvasElement);
+        await expectStoryPageTabOrder(canvasElement, '作品一覧に戻る');
+
         const canvas = within(canvasElement);
 
         await expect(
@@ -106,6 +113,8 @@ export const LongText: Story = {
         ],
     },
     play: async ({ args, canvasElement }) => {
+        await expectStoryNavPosition(canvasElement);
+
         for (const text of [
             args.storyTitle,
             ...args.motifs.map((motif) => motif.name),
@@ -134,6 +143,8 @@ export const Many: Story = {
         })),
     },
     play: async ({ canvasElement }) => {
+        await expectStoryNavPosition(canvasElement);
+
         const list = within(canvasElement).getByRole('list', {
             name: 'モチーフ',
         });
