@@ -13,4 +13,15 @@ readonly class Story
         public string $title,
         public DateTimeImmutable $updatedAt,
     ) {}
+
+    public function rename(string $title): self
+    {
+        return new self(
+            id: $this->id,
+            publicId: $this->publicId,
+            ownerId: $this->ownerId,
+            title: $title,
+            updatedAt: $this->updatedAt,
+        );
+    }
 }
