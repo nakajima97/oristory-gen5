@@ -100,6 +100,7 @@ test('追加した単位は、URL で指した親の中の最後に並び、ほ�
             'publicId' => StructureScenario::latestRow($unit)['public_id'],
             'summary' => $summary,
             'detail' => null,
+            'presenceChangeCount' => 0,
         ]);
     }
 

@@ -5,6 +5,7 @@ namespace App\Infrastructure\Structure;
 use App\Domain\Structure\NewLine;
 use App\Domain\Structure\NewScene;
 use App\Domain\Structure\NewSequence;
+use App\Domain\Structure\SiblingOrder;
 use App\Domain\Structure\StructureRepository;
 use App\Domain\Structure\StructureUnitPublicId;
 use App\Models\Line;
@@ -73,6 +74,60 @@ class EloquentStructureRepository implements StructureRepository
             'detail' => $scene->detail,
             'sort_order' => 1 + (int) Scene::query()->where('sequence_id', $scene->sequenceId)->max('sort_order'),
         ]);
+    }
+
+    public function findLineOrderInStory(int $storyId): SiblingOrder
+    {
+        return new SiblingOrder(array_values(Line::query()
+            ->where('story_id', $storyId)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get(['id'])
+            ->map(fn (Line $line): int => $line->id)
+            ->all()));
+    }
+
+    public function findSequenceOrderInLine(int $lineId): SiblingOrder
+    {
+        return new SiblingOrder(array_values(Sequence::query()
+            ->where('line_id', $lineId)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get(['id'])
+            ->map(fn (Sequence $sequence): int => $sequence->id)
+            ->all()));
+    }
+
+    public function findSceneOrderInSequence(int $sequenceId): SiblingOrder
+    {
+        return new SiblingOrder(array_values(Scene::query()
+            ->where('sequence_id', $sequenceId)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get(['id'])
+            ->map(fn (Scene $scene): int => $scene->id)
+            ->all()));
+    }
+
+    public function saveLineOrder(SiblingOrder $order): void
+    {
+        foreach ($order->ids as $index => $id) {
+            Line::query()->whereKey($id)->update(['sort_order' => $index + 1]);
+        }
+    }
+
+    public function saveSequenceOrderInLine(int $lineId, SiblingOrder $order): void
+    {
+        foreach ($order->ids as $index => $id) {
+            Sequence::query()->whereKey($id)->update(['line_id' => $lineId, 'sort_order' => $index + 1]);
+        }
+    }
+
+    public function saveSceneOrderInSequence(int $sequenceId, SiblingOrder $order): void
+    {
+        foreach ($order->ids as $index => $id) {
+            Scene::query()->whereKey($id)->update(['sequence_id' => $sequenceId, 'sort_order' => $index + 1]);
+        }
     }
 
     public function updateLine(int $id, string $summary, ?string $detail): void
