@@ -13,5 +13,7 @@ class SceneData extends Data
         public ?string $detail,
         /** このシーンに記録した登場・退場の件数 */
         public int $presenceChangeCount,
+        /** このシーンに記録した関係の変化の件数 */
+        public int $relationshipChangeCount,
     ) {}
 }

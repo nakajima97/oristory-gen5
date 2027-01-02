@@ -24,21 +24,25 @@ const lines: App.Data.RelationshipMap.RelationshipMapLineData[] = [
         publicId: birthId,
         summary: '誕生',
         presenceChangeCount: 0,
+        relationshipChangeCount: 0,
         sequences: [
             {
                 publicId: 'Q1pEaCh7JcW9aQx4VoZk0',
                 summary: '桃が流れてくる',
                 presenceChangeCount: 0,
+                relationshipChangeCount: 0,
                 scenes: [
                     {
                         publicId: 'S1rIvEr7JcW9aQx4VoZk0',
                         summary: '川で桃を拾う',
                         presenceChangeCount: 1,
+                        relationshipChangeCount: 0,
                     },
                     {
                         publicId: 'S2bAbYy7JcW9aQx4VoZk0',
                         summary: '桃から赤ん坊が生まれる',
                         presenceChangeCount: 2,
+                        relationshipChangeCount: 4,
                     },
                 ],
             },
@@ -46,6 +50,7 @@ const lines: App.Data.RelationshipMap.RelationshipMapLineData[] = [
                 publicId: 'Q2gRoWs7JcW9aQx4VoZk0',
                 summary: '桃太郎が育つ',
                 presenceChangeCount: 0,
+                relationshipChangeCount: 0,
                 scenes: [],
             },
         ],
@@ -54,16 +59,19 @@ const lines: App.Data.RelationshipMap.RelationshipMapLineData[] = [
         publicId: departureId,
         summary: '旅立ち',
         presenceChangeCount: 1,
+        relationshipChangeCount: 0,
         sequences: [
             {
                 publicId: 'Q3dEcId7JcW9aQx4VoZk0',
                 summary: '決意する',
                 presenceChangeCount: 0,
+                relationshipChangeCount: 0,
                 scenes: [
                     {
                         publicId: dangoId,
                         summary: 'きびだんごを受け取る',
                         presenceChangeCount: 2,
+                        relationshipChangeCount: 0,
                     },
                 ],
             },
@@ -71,21 +79,25 @@ const lines: App.Data.RelationshipMap.RelationshipMapLineData[] = [
                 publicId: 'Q4pArTy7JcW9aQx4VoZk0',
                 summary: '仲間が増える',
                 presenceChangeCount: 0,
+                relationshipChangeCount: 0,
                 scenes: [
                     {
                         publicId: 'S4dOgGy7JcW9aQx4VoZk0',
                         summary: '犬と出会う',
                         presenceChangeCount: 1,
+                        relationshipChangeCount: 1,
                     },
                     {
                         publicId: monkeySceneId,
                         summary: '猿と出会う',
                         presenceChangeCount: 2,
+                        relationshipChangeCount: 3,
                     },
                     {
                         publicId: 'S6kIjIu7JcW9aQx4VoZk0',
                         summary: '雉と出会う',
                         presenceChangeCount: 1,
+                        relationshipChangeCount: 1,
                     },
                 ],
             },
@@ -95,9 +107,48 @@ const lines: App.Data.RelationshipMap.RelationshipMapLineData[] = [
         publicId: 'L3bAtTl7JcW9aQx4VoZk0',
         summary: '鬼退治',
         presenceChangeCount: 1,
+        relationshipChangeCount: 3,
         sequences: [],
     },
 ];
+
+type RelationshipChangeData = App.Data.RelationshipMap.RelationshipChangeData;
+
+const unchanged = { changedHere: false };
+const changed = { changedHere: true };
+
+function relationship(
+    source: { publicId: string },
+    target: { publicId: string },
+    label: string,
+    { changedHere } = unchanged,
+): App.Data.RelationshipMap.RelationshipData {
+    return {
+        sourcePublicId: source.publicId,
+        targetPublicId: target.publicId,
+        label,
+        changedHere,
+    };
+}
+
+function relationshipChange(
+    id: number,
+    source: { name: string },
+    target: { name: string },
+    label: string | null,
+    overrides: Partial<RelationshipChangeData> = {},
+): RelationshipChangeData {
+    return {
+        publicId: `R${id}cHaNg7JcW9aQx4VoZk0`,
+        sourceName: source.name,
+        targetName: target.name,
+        label,
+        isEffective: true,
+        overriddenBy: null,
+        absentCharacterNames: [],
+        ...overrides,
+    };
+}
 
 const entered = { enteredHere: true };
 const stayed = { enteredHere: false };
@@ -122,12 +173,20 @@ const meta = {
             `${storyPath}/relationship-map?position=${position}`,
         lines,
         startPresenceChangeCount: 0,
+        startRelationshipChangeCount: 0,
         exitedCharacters: [],
         presenceChanges: [],
+        relationships: [],
+        hiddenRelationshipCount: 0,
+        endedRelationships: [],
+        relationshipChanges: [],
         processing: false,
         onEnter: fn(),
         onSelectCharacter: fn(),
         onDeleteChange: fn(),
+        onAddRelationship: fn(),
+        onSelectRelationship: fn(),
+        onDeleteRelationshipChange: fn(),
     },
 } satisfies Meta<typeof RelationshipMapPage>;
 
@@ -189,18 +248,24 @@ function expectedPositions(
     return [
         cell('start', '物語の始まり', startPresenceChangeCount),
         ...lines.flatMap((line) => [
-            cell(line.publicId, line.summary, line.presenceChangeCount),
+            cell(
+                line.publicId,
+                line.summary,
+                line.presenceChangeCount + line.relationshipChangeCount,
+            ),
             ...line.sequences.flatMap((sequence) => [
                 cell(
                     sequence.publicId,
                     sequence.summary,
-                    sequence.presenceChangeCount,
+                    sequence.presenceChangeCount +
+                        sequence.relationshipChangeCount,
                 ),
                 ...sequence.scenes.map((scene) =>
                     cell(
                         scene.publicId,
                         scene.summary,
-                        scene.presenceChangeCount,
+                        scene.presenceChangeCount +
+                            scene.relationshipChangeCount,
                     ),
                 ),
             ]),
@@ -257,7 +322,7 @@ export const Scene: Story = {
         ).toBeVisible();
         await expect(
             canvas.getByText(
-                'ここで記録した登場と退場は、次に変わるまで後ろの位置に引き継がれます',
+                'ここで記録した変化は、次に変わるまで後ろの位置に引き継がれます',
             ),
         ).toBeVisible();
         await expect(shownCharacters(canvas)).toEqual([
@@ -347,6 +412,123 @@ export const LineOverriddenInside: Story = {
             'href',
             `${storyPath}/relationship-map?position=S4dOgGy7JcW9aQx4VoZk0`,
         );
+    },
+};
+
+/** 両方の向きの関係がある。この位置で始まった関係と、前から続く関係がある */
+export const Relationships: Story = {
+    args: {
+        ...Scene.args,
+        relationships: [
+            relationship(dog, momotaro, '忠誠'),
+            relationship(dog, monkey, '反発', changed),
+            relationship(monkey, momotaro, '忠誠', changed),
+            relationship(monkey, dog, '対抗心', changed),
+        ],
+        hiddenRelationshipCount: 4,
+        relationshipChanges: [
+            relationshipChange(1, monkey, momotaro, '忠誠'),
+            relationshipChange(2, dog, monkey, '反発'),
+            relationshipChange(3, monkey, dog, '対抗心'),
+        ],
+    },
+};
+
+/** この位置で、ラベルが変わった関係と、終わった関係がある */
+export const RelationshipChangedAndEnded: Story = {
+    args: {
+        selected: { position: 'L3bAtTl7JcW9aQx4VoZk0', summary: '鬼退治' },
+        presentCharacters: [
+            { ...momotaro, ...stayed },
+            { ...dog, ...stayed },
+            { ...monkey, ...stayed },
+            { ...pheasant, ...stayed },
+            { ...ogre, ...entered },
+        ],
+        absentCharacters: [grandfather, grandmother],
+        presenceChanges: [
+            {
+                publicId: 'P8oGrEn7JcW9aQx4VoZk0',
+                characterName: ogre.name,
+                type: 'entrance',
+                isEffective: true,
+                overriddenBy: null,
+            },
+        ],
+        relationships: [
+            relationship(momotaro, ogre, '討伐', changed),
+            relationship(dog, momotaro, '忠誠'),
+            relationship(dog, monkey, '信頼', changed),
+            relationship(monkey, momotaro, '忠誠'),
+            relationship(pheasant, momotaro, '忠誠'),
+        ],
+        hiddenRelationshipCount: 4,
+        endedRelationships: [
+            {
+                sourceName: monkey.name,
+                targetName: dog.name,
+                label: '対抗心',
+            },
+        ],
+        relationshipChanges: [
+            relationshipChange(1, momotaro, ogre, '討伐'),
+            relationshipChange(2, dog, monkey, '信頼'),
+            relationshipChange(3, monkey, dog, null),
+        ],
+    },
+};
+
+/** 記録した関係の変化が、効いていないか、図に表れない */
+export const RelationshipChangeNotes: Story = {
+    args: {
+        selected: { position: departureId, summary: '旅立ち' },
+        presentCharacters: [
+            { ...momotaro, ...stayed },
+            { ...dog, ...entered },
+            { ...monkey, ...entered },
+            { ...pheasant, ...entered },
+        ],
+        absentCharacters: [grandfather, grandmother, ogre],
+        relationships: [
+            relationship(dog, momotaro, '忠誠', changed),
+            relationship(dog, monkey, '反発', changed),
+            relationship(pheasant, momotaro, '忠誠', changed),
+        ],
+        hiddenRelationshipCount: 1,
+        relationshipChanges: [
+            relationshipChange(1, dog, monkey, '無関心', {
+                overriddenBy: {
+                    position: {
+                        position: monkeySceneId,
+                        summary: '猿と出会う',
+                    },
+                    label: '反発',
+                },
+            }),
+            relationshipChange(2, monkey, dog, '警戒', {
+                overriddenBy: {
+                    position: {
+                        position: monkeySceneId,
+                        summary: '猿と出会う',
+                    },
+                    label: null,
+                },
+            }),
+            relationshipChange(3, pheasant, momotaro, null, {
+                isEffective: false,
+                overriddenBy: {
+                    position: {
+                        position: 'S6kIjIu7JcW9aQx4VoZk0',
+                        summary: '雉と出会う',
+                    },
+                    label: '忠誠',
+                },
+            }),
+            relationshipChange(4, grandfather, grandmother, '夫婦', {
+                isEffective: false,
+                absentCharacterNames: [grandfather.name, grandmother.name],
+            }),
+        ],
     },
 };
 
@@ -487,7 +669,7 @@ export const WithoutStructure: Story = {
         await expect(
             canvas.getByText(/^まだ構成がありません。/),
         ).toHaveTextContent(
-            'まだ構成がありません。構成にラインを追加すると、その位置ごとに登場と退場を記録できます。',
+            'まだ構成がありません。構成にラインを追加すると、その位置ごとに変化を記録できます。',
         );
         await expect(
             canvas.getByRole('link', { name: '構成' }),
@@ -543,14 +725,17 @@ export const ManyAndLong: Story = {
                     ? 'とても長い概要のライン'.repeat(23)
                     : `ライン ${i + 1}`,
             presenceChangeCount: i,
+            relationshipChangeCount: 0,
             sequences: Array.from({ length: 3 }, (_, j) => ({
                 publicId: `Q8vMd3XqTf6RzN1sLb5${i}${j}`,
                 summary: `シークエンス ${i + 1}-${j + 1}`,
                 presenceChangeCount: 0,
+                relationshipChangeCount: 0,
                 scenes: Array.from({ length: 4 }, (_, k) => ({
                     publicId: `S8vMd3XqTf6RzN1sLb${i}${j}${k}`,
                     summary: `シーン ${i + 1}-${j + 1}-${k + 1}`,
                     presenceChangeCount: k,
+                    relationshipChangeCount: 0,
                 })),
             })),
         })),
@@ -599,9 +784,47 @@ export const ManyAndLong: Story = {
     },
 };
 
+/** 人物と関係が多く、長いラベルもある */
+export const ManyRelationships: Story = {
+    args: {
+        selected: { position: departureId, summary: '旅立ち' },
+        presentCharacters: [
+            momotaro,
+            grandfather,
+            grandmother,
+            dog,
+            monkey,
+            pheasant,
+            ogre,
+            villager,
+        ].map((character) => ({ ...character, ...stayed })),
+        absentCharacters: [],
+        relationships: [
+            relationship(momotaro, grandfather, '恩義'),
+            relationship(momotaro, ogre, '討伐', changed),
+            relationship(grandfather, momotaro, '育ての親'),
+            relationship(grandfather, grandmother, '夫婦'),
+            relationship(grandmother, momotaro, '育ての親'),
+            relationship(grandmother, grandfather, '夫婦'),
+            relationship(dog, momotaro, '忠誠'),
+            relationship(dog, monkey, '反発'),
+            relationship(monkey, momotaro, '忠誠'),
+            relationship(monkey, dog, '対抗心'),
+            relationship(pheasant, momotaro, '忠誠'),
+            relationship(ogre, momotaro, '侮り'),
+            relationship(ogre, villager, '略奪'),
+            relationship(
+                villager,
+                ogre,
+                'いつか必ず復讐したいと思っている'.repeat(15),
+            ),
+        ],
+    },
+};
+
 /** 記録を消している間 */
 export const Processing: Story = {
-    args: { ...Scene.args, processing: true },
+    args: { ...Relationships.args, processing: true },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
 
@@ -609,7 +832,7 @@ export const Processing: Story = {
             name: /の記録を消す$/,
         });
 
-        await expect(deleteButtons).toHaveLength(2);
+        await expect(deleteButtons).toHaveLength(5);
 
         for (const deleteButton of deleteButtons) {
             await expect(deleteButton).toBeDisabled();

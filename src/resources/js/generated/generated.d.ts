@@ -108,6 +108,11 @@ title: string,
 };
 }
 namespace RelationshipMap {
+export type EndedRelationshipData = {
+sourceName: string,
+targetName: string,
+label: string,
+};
 export type PresenceChangeData = {
 publicId: string,
 characterName: string,
@@ -121,6 +126,21 @@ publicId: string,
 name: string,
 enteredHere: boolean,
 };
+export type RelationshipChangeData = {
+publicId: string,
+sourceName: string,
+targetName: string,
+label: string | null,
+isEffective: boolean,
+overriddenBy: App.Data.RelationshipMap.RelationshipOverrideData | null,
+absentCharacterNames: string[],
+};
+export type RelationshipData = {
+sourcePublicId: string,
+targetPublicId: string,
+label: string,
+changedHere: boolean,
+};
 export type RelationshipMapCharacterData = {
 publicId: string,
 name: string,
@@ -129,6 +149,7 @@ export type RelationshipMapLineData = {
 publicId: string,
 summary: string,
 presenceChangeCount: number,
+relationshipChangeCount: number,
 sequences: App.Data.RelationshipMap.RelationshipMapSequenceData[],
 };
 export type RelationshipMapPositionData = {
@@ -139,26 +160,37 @@ export type RelationshipMapSceneData = {
 publicId: string,
 summary: string,
 presenceChangeCount: number,
+relationshipChangeCount: number,
 };
 export type RelationshipMapSequenceData = {
 publicId: string,
 summary: string,
 presenceChangeCount: number,
+relationshipChangeCount: number,
 scenes: App.Data.RelationshipMap.RelationshipMapSceneData[],
 };
 export type RelationshipMapShowPageData = {
 story: App.Data.RelationshipMap.RelationshipMapStoryData,
 lines: App.Data.RelationshipMap.RelationshipMapLineData[],
 startPresenceChangeCount: number,
+startRelationshipChangeCount: number,
 selected: App.Data.RelationshipMap.RelationshipMapPositionData,
 presentCharacters: App.Data.RelationshipMap.PresentCharacterData[],
 absentCharacters: App.Data.RelationshipMap.RelationshipMapCharacterData[],
 exitedCharacters: App.Data.RelationshipMap.RelationshipMapCharacterData[],
 presenceChanges: App.Data.RelationshipMap.PresenceChangeData[],
+relationships: App.Data.RelationshipMap.RelationshipData[],
+hiddenRelationshipCount: number,
+endedRelationships: App.Data.RelationshipMap.EndedRelationshipData[],
+relationshipChanges: App.Data.RelationshipMap.RelationshipChangeData[],
 };
 export type RelationshipMapStoryData = {
 publicId: string,
 title: string,
+};
+export type RelationshipOverrideData = {
+position: App.Data.RelationshipMap.RelationshipMapPositionData,
+label: string | null,
 };
 }
 namespace Story {
@@ -185,6 +217,7 @@ publicId: string,
 summary: string,
 detail: string | null,
 presenceChangeCount: number,
+relationshipChangeCount: number,
 sequences: App.Data.Structure.SequenceData[],
 };
 export type SceneData = {
@@ -192,12 +225,14 @@ publicId: string,
 summary: string,
 detail: string | null,
 presenceChangeCount: number,
+relationshipChangeCount: number,
 };
 export type SequenceData = {
 publicId: string,
 summary: string,
 detail: string | null,
 presenceChangeCount: number,
+relationshipChangeCount: number,
 scenes: App.Data.Structure.SceneData[],
 };
 export type StructureShowPageData = {

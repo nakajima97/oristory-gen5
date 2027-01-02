@@ -13,12 +13,14 @@ export const meetDogScene = {
     publicId: 'S9jRz4MmSc2XgWd6PyVf8',
     summary: '犬と出会う',
     presenceChangeCount: 2,
+    relationshipChangeCount: 0,
 };
 
 export const companionsSequence = {
     publicId: 'Q2HgPu7JcW9aQx4VoZk0B',
     summary: '仲間',
     presenceChangeCount: 0,
+    relationshipChangeCount: 0,
     scenes: [meetDogScene],
 };
 
@@ -26,6 +28,7 @@ export const departureLine = {
     publicId: 'L8vMd3XqTf6RzN1sLb5Yw',
     summary: '旅立ち',
     presenceChangeCount: 0,
+    relationshipChangeCount: 0,
     sequences: [companionsSequence],
 };
 
@@ -33,6 +36,7 @@ const battleLine = {
     publicId: 'L6RzN1sLb5YwK8vMd3XqT',
     summary: '鬼退治',
     presenceChangeCount: 0,
+    relationshipChangeCount: 0,
     sequences: [],
 };
 
@@ -60,6 +64,7 @@ export function makeRelationshipMapShowProps(
         story: { publicId: 'q7RkZ2mWc9TbX4LpVn8Ys', title: '桃太郎' },
         lines: [departureLine, battleLine],
         startPresenceChangeCount: 0,
+        startRelationshipChangeCount: 0,
         selected: {
             position: meetDogScene.publicId,
             summary: meetDogScene.summary,
@@ -71,6 +76,10 @@ export function makeRelationshipMapShowProps(
         absentCharacters,
         exitedCharacters: [],
         presenceChanges: [dogEntrance, grandfatherExit],
+        relationships: [],
+        hiddenRelationshipCount: 0,
+        endedRelationships: [],
+        relationshipChanges: [],
         ...overrides,
     };
 }

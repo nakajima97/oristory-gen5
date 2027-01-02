@@ -1,8 +1,8 @@
 import { Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { RelationshipFigure } from '@/features/relationshipMap/presentational/RelationshipFigure';
 import {
     StoryNav,
     type StoryNavItem,
@@ -13,6 +13,7 @@ type PageData = App.Data.RelationshipMap.RelationshipMapShowPageData;
 type LineData = App.Data.RelationshipMap.RelationshipMapLineData;
 type SequenceData = App.Data.RelationshipMap.RelationshipMapSequenceData;
 type PresenceChangeData = App.Data.RelationshipMap.PresenceChangeData;
+type RelationshipChangeData = App.Data.RelationshipMap.RelationshipChangeData;
 
 type Props = Omit<PageData, 'story'> & {
     storyTitle: string;
@@ -27,6 +28,11 @@ type Props = Omit<PageData, 'story'> & {
     onEnter: () => void;
     onSelectCharacter: (publicId: string) => void;
     onDeleteChange: (publicId: string) => void;
+    onAddRelationship: () => void;
+    onSelectRelationship: (
+        relationship: App.Data.RelationshipMap.RelationshipData,
+    ) => void;
+    onDeleteRelationshipChange: (publicId: string) => void;
 };
 
 const startPosition = 'start';
@@ -35,7 +41,8 @@ const startLabel = '物語の始まり';
 const textLinkClass =
     'rounded-sm underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50';
 
-type BandProps = Pick<PageData, 'lines' | 'startPresenceChangeCount'> & {
+type BandProps = Pick<PageData, 'lines'> & {
+    startChangeCount: number;
     selectedPosition: string;
     positionHref: (position: string) => string;
 };
@@ -45,14 +52,14 @@ type CellContext = Pick<BandProps, 'selectedPosition' | 'positionHref'>;
 type PositionCellProps = CellContext & {
     position: string;
     label: string;
-    presenceChangeCount: number;
+    changeCount: number;
     className?: string;
 };
 
 function PositionCell({
     position,
     label,
-    presenceChangeCount,
+    changeCount,
     selectedPosition,
     positionHref,
     className,
@@ -70,14 +77,19 @@ function PositionCell({
         >
             <span className="sticky left-8 flex w-24 flex-col gap-0.5">
                 <span className="line-clamp-2 wrap-anywhere">{label}</span>
-                {presenceChangeCount > 0 && (
-                    <span className="font-normal">
-                        変化{presenceChangeCount}件
-                    </span>
+                {changeCount > 0 && (
+                    <span className="font-normal">変化{changeCount}件</span>
                 )}
             </span>
         </Link>
     );
+}
+
+function countChanges(unit: {
+    presenceChangeCount: number;
+    relationshipChangeCount: number;
+}) {
+    return unit.presenceChangeCount + unit.relationshipChangeCount;
 }
 
 function SequenceColumn({
@@ -90,7 +102,7 @@ function SequenceColumn({
                 {...context}
                 position={sequence.publicId}
                 label={sequence.summary}
-                presenceChangeCount={sequence.presenceChangeCount}
+                changeCount={countChanges(sequence)}
                 className="bg-secondary"
             />
             {sequence.scenes.length > 0 && (
@@ -104,7 +116,7 @@ function SequenceColumn({
                                 {...context}
                                 position={scene.publicId}
                                 label={scene.summary}
-                                presenceChangeCount={scene.presenceChangeCount}
+                                changeCount={countChanges(scene)}
                                 className="bg-card"
                             />
                         </li>
@@ -122,7 +134,7 @@ function LineColumn({ line, ...context }: CellContext & { line: LineData }) {
                 {...context}
                 position={line.publicId}
                 label={line.summary}
-                presenceChangeCount={line.presenceChangeCount}
+                changeCount={countChanges(line)}
                 className="bg-secondary font-medium"
             />
             {line.sequences.length > 0 && (
@@ -154,11 +166,7 @@ function LaneLabel({ children }: { children: string }) {
     );
 }
 
-function PositionBand({
-    lines,
-    startPresenceChangeCount,
-    ...context
-}: BandProps) {
+function PositionBand({ lines, startChangeCount, ...context }: BandProps) {
     return (
         <nav aria-label="構成の位置" className="overflow-x-auto pb-3">
             <div className="grid w-max grid-cols-[1.5rem_auto_auto] grid-rows-[repeat(3,auto)] gap-1">
@@ -170,7 +178,7 @@ function PositionBand({
                         {...context}
                         position={startPosition}
                         label={startLabel}
-                        presenceChangeCount={startPresenceChangeCount}
+                        changeCount={startChangeCount}
                         className="bg-card"
                     />
                 </div>
@@ -191,58 +199,6 @@ function PositionBand({
     );
 }
 
-type FigureProps = Pick<PageData, 'presentCharacters'> &
-    Pick<Props, 'onSelectCharacter'> & { emptyMessage: ReactNode };
-
-function Figure({
-    presentCharacters,
-    onSelectCharacter,
-    emptyMessage,
-}: FigureProps) {
-    return (
-        <div className="flex min-h-64 flex-col justify-center rounded-xl border bg-card p-6">
-            {presentCharacters.length === 0 ? (
-                <div className="text-center text-sm text-muted-foreground">
-                    {emptyMessage}
-                </div>
-            ) : (
-                <ul
-                    aria-label="登場している人物"
-                    className="flex flex-wrap justify-center gap-x-6 gap-y-8"
-                >
-                    {presentCharacters.map((character) => (
-                        <li
-                            key={character.publicId}
-                            className="relative max-w-full"
-                        >
-                            <button
-                                type="button"
-                                aria-haspopup="dialog"
-                                onClick={() =>
-                                    onSelectCharacter(character.publicId)
-                                }
-                                className={cn(
-                                    'max-w-64 cursor-pointer rounded-lg border bg-background px-5 py-3 font-medium shadow-xs outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring',
-                                    character.enteredHere && 'border-primary',
-                                )}
-                            >
-                                <span className="line-clamp-2 wrap-anywhere">
-                                    {character.name}
-                                </span>
-                            </button>
-                            {character.enteredHere && (
-                                <Badge className="pointer-events-none absolute -top-2.5 left-2">
-                                    登場
-                                </Badge>
-                            )}
-                        </li>
-                    ))}
-                </ul>
-            )}
-        </div>
-    );
-}
-
 const changeTexts = {
     entrance: {
         label: '登場',
@@ -251,41 +207,33 @@ const changeTexts = {
     exit: { label: '退場', overridden: 'で登場するため、図に残ります' },
 };
 
-type ChangeItemProps = Pick<
-    Props,
-    'positionHref' | 'processing' | 'onDeleteChange'
-> & { change: PresenceChangeData };
+type ChangeItemProps = Pick<Props, 'processing'> & {
+    text: string;
+    isEffective: boolean;
+    /** 図に表れない理由など。なければ null */
+    note: ReactNode;
+    onDelete: () => void;
+};
 
 function ChangeItem({
-    change,
-    positionHref,
+    text,
+    isEffective,
+    note,
     processing,
-    onDeleteChange,
+    onDelete,
 }: ChangeItemProps) {
-    const { label, overridden } = changeTexts[change.type];
-    const text = `${change.characterName}が${label}`;
-
     return (
         <li className="flex items-center justify-between gap-4 py-2">
             <div className="flex min-w-0 flex-col gap-0.5">
                 <p className="text-sm wrap-anywhere">{text}</p>
-                {!change.isEffective && (
+                {!isEffective && (
                     <p className="text-xs text-muted-foreground">
                         今の順番では効いていません
                     </p>
                 )}
-                {change.overriddenBy && (
+                {note !== null && (
                     <p className="text-xs wrap-anywhere text-muted-foreground">
-                        中の「
-                        <Link
-                            href={positionHref(change.overriddenBy.position)}
-                            preserveScroll
-                            preserveState
-                            className={textLinkClass}
-                        >
-                            {change.overriddenBy.summary}
-                        </Link>
-                        」{overridden}
+                        {note}
                     </p>
                 )}
             </div>
@@ -295,11 +243,123 @@ function ChangeItem({
                 size="sm"
                 disabled={processing}
                 aria-label={`「${text}」の記録を消す`}
-                onClick={() => onDeleteChange(change.publicId)}
+                onClick={onDelete}
             >
                 記録を消す
             </Button>
         </li>
+    );
+}
+
+type InnerUnitNoteProps = Pick<Props, 'positionHref'> & {
+    unit: App.Data.RelationshipMap.RelationshipMapPositionData;
+    /** 「中の『…』」の後に続ける文 */
+    consequence: string;
+};
+
+function InnerUnitNote({
+    unit,
+    consequence,
+    positionHref,
+}: InnerUnitNoteProps) {
+    return (
+        <>
+            中の「
+            <Link
+                href={positionHref(unit.position)}
+                preserveScroll
+                preserveState
+                className={textLinkClass}
+            >
+                {unit.summary}
+            </Link>
+            」{consequence}
+        </>
+    );
+}
+
+type ItemProps<T> = Pick<Props, 'positionHref' | 'processing'> & {
+    change: T;
+    onDelete: (publicId: string) => void;
+};
+
+function PresenceChangeItem({
+    change,
+    positionHref,
+    processing,
+    onDelete,
+}: ItemProps<PresenceChangeData>) {
+    const { label, overridden } = changeTexts[change.type];
+
+    return (
+        <ChangeItem
+            text={`${change.characterName}が${label}`}
+            isEffective={change.isEffective}
+            note={
+                change.overriddenBy && (
+                    <InnerUnitNote
+                        unit={change.overriddenBy}
+                        consequence={overridden}
+                        positionHref={positionHref}
+                    />
+                )
+            }
+            processing={processing}
+            onDelete={() => onDelete(change.publicId)}
+        />
+    );
+}
+
+function relationshipConsequence(label: string | null, last: string | null) {
+    if (label === null) {
+        return `で「${last}」が始まるため、この位置の終わりには残っています`;
+    }
+
+    return last === null
+        ? 'で終わるため、図には表れません'
+        : `で「${last}」に変わるため、図には表れません`;
+}
+
+function RelationshipChangeItem({
+    change,
+    positionHref,
+    processing,
+    onDelete,
+}: ItemProps<RelationshipChangeData>) {
+    const { label, overriddenBy, absentCharacterNames } = change;
+    const direction = `${change.sourceName} → ${change.targetName}`;
+
+    const note = () => {
+        if (overriddenBy) {
+            return (
+                <InnerUnitNote
+                    unit={overriddenBy.position}
+                    consequence={relationshipConsequence(
+                        label,
+                        overriddenBy.label,
+                    )}
+                    positionHref={positionHref}
+                />
+            );
+        }
+
+        return absentCharacterNames.length > 0
+            ? `${absentCharacterNames.join('と')}が登場していないため、図には表れません`
+            : null;
+    };
+
+    return (
+        <ChangeItem
+            text={
+                label === null
+                    ? `${direction} の関係が終わる`
+                    : `${direction}「${label}」`
+            }
+            isEffective={change.isEffective}
+            note={note()}
+            processing={processing}
+            onDelete={() => onDelete(change.publicId)}
+        />
     );
 }
 
@@ -311,16 +371,24 @@ export function RelationshipMapPage({
     navItems,
     lines,
     startPresenceChangeCount,
+    startRelationshipChangeCount,
     selected,
     presentCharacters,
     absentCharacters,
     exitedCharacters,
     presenceChanges,
+    relationships,
+    hiddenRelationshipCount,
+    endedRelationships,
+    relationshipChanges,
     positionHref,
     processing,
     onEnter,
     onSelectCharacter,
     onDeleteChange,
+    onAddRelationship,
+    onSelectRelationship,
+    onDeleteRelationshipChange,
 }: Props) {
     const hasCharacters =
         presentCharacters.length > 0 || absentCharacters.length > 0;
@@ -342,15 +410,25 @@ export function RelationshipMapPage({
                     <StoryNav items={navItems} />
                 </div>
                 <div className="flex min-w-0 flex-col gap-6 md:col-start-2">
-                    <div className="flex items-center justify-between gap-4">
+                    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                         <h1 className="text-xl font-medium">相関図</h1>
-                        <Button
-                            type="button"
-                            disabled={absentCharacters.length === 0}
-                            onClick={onEnter}
-                        >
-                            人物を登場させる
-                        </Button>
+                        <div className="flex flex-wrap gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                disabled={presentCharacters.length < 2}
+                                onClick={onAddRelationship}
+                            >
+                                関係を追加
+                            </Button>
+                            <Button
+                                type="button"
+                                disabled={absentCharacters.length === 0}
+                                onClick={onEnter}
+                            >
+                                人物を登場させる
+                            </Button>
+                        </div>
                     </div>
                     {lines.length === 0 ? (
                         <p className="text-sm text-muted-foreground">
@@ -361,12 +439,15 @@ export function RelationshipMapPage({
                             >
                                 構成
                             </Link>
-                            にラインを追加すると、その位置ごとに登場と退場を記録できます。
+                            にラインを追加すると、その位置ごとに変化を記録できます。
                         </p>
                     ) : (
                         <PositionBand
                             lines={lines}
-                            startPresenceChangeCount={startPresenceChangeCount}
+                            startChangeCount={
+                                startPresenceChangeCount +
+                                startRelationshipChangeCount
+                            }
                             selectedPosition={selected.position}
                             positionHref={positionHref}
                         />
@@ -385,14 +466,19 @@ export function RelationshipMapPage({
                                     : `「${selected.summary}」の終わりの時点`}
                             </h2>
                             <p className="text-sm text-muted-foreground">
-                                ここで記録した登場と退場は、次に変わるまで後ろの位置に引き継がれます
+                                ここで記録した変化は、次に変わるまで後ろの位置に引き継がれます
                             </p>
                         </div>
-                        <Figure
-                            presentCharacters={presentCharacters}
-                            onSelectCharacter={onSelectCharacter}
-                            emptyMessage={
-                                hasCharacters ? (
+                        {presentCharacters.length > 0 ? (
+                            <RelationshipFigure
+                                characters={presentCharacters}
+                                relationships={relationships}
+                                onSelectCharacter={onSelectCharacter}
+                                onSelectRelationship={onSelectRelationship}
+                            />
+                        ) : (
+                            <div className="flex min-h-64 flex-col justify-center rounded-xl border bg-card p-6 text-center text-sm text-muted-foreground">
+                                {hasCharacters ? (
                                     <p>この時点で登場している人物はいません</p>
                                 ) : (
                                     <p>
@@ -405,15 +491,40 @@ export function RelationshipMapPage({
                                         </Link>
                                         してください。
                                     </p>
-                                )
-                            }
-                        />
+                                )}
+                            </div>
+                        )}
+                        {relationships.some(
+                            ({ changedHere }) => changedHere,
+                        ) && (
+                            <p className="text-sm text-muted-foreground">
+                                太い線は、この位置で変わった関係です
+                            </p>
+                        )}
                         {exitedCharacters.length > 0 && (
                             <p className="text-sm wrap-anywhere text-muted-foreground">
                                 この位置で退場:{' '}
                                 {exitedCharacters
                                     .map(({ name }) => name)
                                     .join('、')}
+                            </p>
+                        )}
+                        {endedRelationships.length > 0 && (
+                            <p className="text-sm wrap-anywhere text-muted-foreground">
+                                この位置で終わった関係:{' '}
+                                {endedRelationships
+                                    .map(
+                                        ({ sourceName, targetName, label }) =>
+                                            `${sourceName} → ${targetName}「${label}」`,
+                                    )
+                                    .join('、')}
+                            </p>
+                        )}
+                        {hiddenRelationshipCount > 0 && (
+                            <p className="text-sm text-muted-foreground">
+                                登場していない人物の関係が
+                                {hiddenRelationshipCount}
+                                件あります。2人とも登場すると図に表れます
                             </p>
                         )}
                     </section>
@@ -427,7 +538,8 @@ export function RelationshipMapPage({
                         >
                             この位置に記録した変化
                         </h2>
-                        {presenceChanges.length === 0 ? (
+                        {presenceChanges.length + relationshipChanges.length ===
+                        0 ? (
                             <p className="text-sm text-muted-foreground">
                                 変化はありません
                             </p>
@@ -437,12 +549,21 @@ export function RelationshipMapPage({
                                 className="divide-y"
                             >
                                 {presenceChanges.map((change) => (
-                                    <ChangeItem
+                                    <PresenceChangeItem
                                         key={change.publicId}
                                         change={change}
                                         positionHref={positionHref}
                                         processing={processing}
-                                        onDeleteChange={onDeleteChange}
+                                        onDelete={onDeleteChange}
+                                    />
+                                ))}
+                                {relationshipChanges.map((change) => (
+                                    <RelationshipChangeItem
+                                        key={change.publicId}
+                                        change={change}
+                                        positionHref={positionHref}
+                                        processing={processing}
+                                        onDelete={onDeleteRelationshipChange}
                                     />
                                 ))}
                             </ul>

@@ -14,6 +14,8 @@ class RelationshipMapSequenceData extends Data
         public string $summary,
         /** このシークエンスに記録した登場・退場の件数。中のシーンの分は含まない */
         public int $presenceChangeCount,
+        /** このシークエンスに記録した関係の変化の件数。中のシーンの分は含まない */
+        public int $relationshipChangeCount,
         public array $scenes,
     ) {}
 }

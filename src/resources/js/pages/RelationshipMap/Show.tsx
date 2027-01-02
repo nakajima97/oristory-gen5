@@ -117,6 +117,9 @@ export default function RelationshipMapShow({
                 onEnter={handleOpenEnter}
                 onSelectCharacter={handleSelectCharacter}
                 onDeleteChange={handleDeleteChange}
+                onAddRelationship={() => {}}
+                onSelectRelationship={() => {}}
+                onDeleteRelationshipChange={() => {}}
             />
             <EnterCharactersDialog
                 open={entering}

@@ -393,6 +393,7 @@ describe('追加のモーダルの送信', () => {
                             summary: '霧の夜',
                             detail: '書いた詳細',
                             presenceChangeCount: 0,
+                            relationshipChangeCount: 0,
                             sequences: [],
                         },
                     ])}

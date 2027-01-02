@@ -44,6 +44,7 @@ class RelationshipMapShowController extends Controller
             ),
             lines: array_map($this->toLineData(...), $output->lines),
             startPresenceChangeCount: $output->startPresenceChangeCount,
+            startRelationshipChangeCount: 0,
             selected: $this->toPositionData($output->selected),
             presentCharacters: array_map(
                 fn (PresentCharacterOutput $character): PresentCharacterData => new PresentCharacterData(
@@ -56,6 +57,10 @@ class RelationshipMapShowController extends Controller
             absentCharacters: array_map($this->toCharacterData(...), $output->absentCharacters),
             exitedCharacters: array_map($this->toCharacterData(...), $output->exitedCharacters),
             presenceChanges: array_map($this->toPresenceChangeData(...), $output->presenceChanges),
+            relationships: [],
+            hiddenRelationshipCount: 0,
+            endedRelationships: [],
+            relationshipChanges: [],
         );
 
         return Inertia::render('RelationshipMap/Show', $page->toArray());
@@ -67,6 +72,7 @@ class RelationshipMapShowController extends Controller
             publicId: $line->publicId,
             summary: $line->summary,
             presenceChangeCount: $line->presenceChangeCount,
+            relationshipChangeCount: 0,
             sequences: array_map($this->toSequenceData(...), $line->children),
         );
     }
@@ -77,11 +83,13 @@ class RelationshipMapShowController extends Controller
             publicId: $sequence->publicId,
             summary: $sequence->summary,
             presenceChangeCount: $sequence->presenceChangeCount,
+            relationshipChangeCount: 0,
             scenes: array_map(
                 fn (UnitOutput $scene): RelationshipMapSceneData => new RelationshipMapSceneData(
                     publicId: $scene->publicId,
                     summary: $scene->summary,
                     presenceChangeCount: $scene->presenceChangeCount,
+                    relationshipChangeCount: 0,
                 ),
                 $sequence->children,
             ),
