@@ -238,6 +238,11 @@ export default function StructureShow({
                 onSelectLine={handleSelectLine}
                 onSelectSequence={handleSelectSequence}
                 onSelectScene={handleSelectScene}
+                moving={null}
+                moveProcessing={false}
+                onStartMove={() => {}}
+                onCancelMove={() => {}}
+                onMove={() => {}}
             />
             <StructureUnitFormDialog
                 open={formOpen}

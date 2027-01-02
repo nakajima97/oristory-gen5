@@ -22,6 +22,11 @@ const meta = {
         onSelectLine: fn(),
         onSelectSequence: fn(),
         onSelectScene: fn(),
+        moving: null,
+        moveProcessing: false,
+        onStartMove: fn(),
+        onCancelMove: fn(),
+        onMove: fn(),
     },
 } satisfies Meta<typeof StructurePage>;
 
@@ -30,6 +35,64 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 type Lines = App.Data.Structure.LineData[];
+
+const threeTierLines: Lines = [
+    {
+        publicId: 'L8vMd3XqTf6RzN1sLb5Yw',
+        summary: '灯台の街に着く',
+        detail: '星が降らなくなった街に、灯守の見習いとしてミオがやって来る。',
+        sequences: [
+            {
+                publicId: 'Q2HgPu7JcW9aQx4VoZk0B',
+                summary: '街の入口',
+                detail: null,
+                scenes: [
+                    {
+                        publicId: 'S5nRt1CyEi8DmU6jGf3Lp',
+                        summary: '最終列車を降りる',
+                        detail: '駅にはミオのほかに誰もいない。遠くに消えた灯台が見える。',
+                    },
+                    {
+                        publicId: 'S4BzYh9LoKs2FpN7dTq6M',
+                        summary: '灯台守と出会う',
+                        detail: null,
+                    },
+                ],
+            },
+            {
+                publicId: 'Q9LoKs2FpN7dTq6Mw4BzY',
+                summary: '見習いの日々',
+                detail: '灯台の仕事を覚えながら、街の人が星の話を避けることに気づく。',
+                scenes: [
+                    {
+                        publicId: 'S1CyEi8DmU6jGf3LpS5nR',
+                        summary: '星の記録帳を見つける',
+                        detail: '最後の頁だけが破り取られている。',
+                    },
+                ],
+            },
+        ],
+    },
+    {
+        publicId: 'L3XqTf6RzN1sLb5YwK8vM',
+        summary: '星が消えた理由を追う',
+        detail: null,
+        sequences: [
+            {
+                publicId: 'Q7JcW9aQx4VoZk0Be2HgP',
+                summary: '破られた頁を探す',
+                detail: null,
+                scenes: [],
+            },
+        ],
+    },
+    {
+        publicId: 'L6RzN1sLb5YwK8vMd3XqT',
+        summary: '灯台に火がともる',
+        detail: null,
+        sequences: [],
+    },
+];
 
 /** リストの直下の項目。入れ子のリストの項目は含めない */
 function itemsOf(list: HTMLElement) {
@@ -99,63 +162,7 @@ async function expectLeftToRight(elements: HTMLElement[]) {
 
 export const Default: Story = {
     args: {
-        lines: [
-            {
-                publicId: 'L8vMd3XqTf6RzN1sLb5Yw',
-                summary: '灯台の街に着く',
-                detail: '星が降らなくなった街に、灯守の見習いとしてミオがやって来る。',
-                sequences: [
-                    {
-                        publicId: 'Q2HgPu7JcW9aQx4VoZk0B',
-                        summary: '街の入口',
-                        detail: null,
-                        scenes: [
-                            {
-                                publicId: 'S5nRt1CyEi8DmU6jGf3Lp',
-                                summary: '最終列車を降りる',
-                                detail: '駅にはミオのほかに誰もいない。遠くに消えた灯台が見える。',
-                            },
-                            {
-                                publicId: 'S4BzYh9LoKs2FpN7dTq6M',
-                                summary: '灯台守と出会う',
-                                detail: null,
-                            },
-                        ],
-                    },
-                    {
-                        publicId: 'Q9LoKs2FpN7dTq6Mw4BzY',
-                        summary: '見習いの日々',
-                        detail: '灯台の仕事を覚えながら、街の人が星の話を避けることに気づく。',
-                        scenes: [
-                            {
-                                publicId: 'S1CyEi8DmU6jGf3LpS5nR',
-                                summary: '星の記録帳を見つける',
-                                detail: '最後の頁だけが破り取られている。',
-                            },
-                        ],
-                    },
-                ],
-            },
-            {
-                publicId: 'L3XqTf6RzN1sLb5YwK8vM',
-                summary: '星が消えた理由を追う',
-                detail: null,
-                sequences: [
-                    {
-                        publicId: 'Q7JcW9aQx4VoZk0Be2HgP',
-                        summary: '破られた頁を探す',
-                        detail: null,
-                        scenes: [],
-                    },
-                ],
-            },
-            {
-                publicId: 'L6RzN1sLb5YwK8vMd3XqT',
-                summary: '灯台に火がともる',
-                detail: null,
-                sequences: [],
-            },
-        ],
+        lines: threeTierLines,
     },
     play: async ({ args, canvasElement }) => {
         const canvas = within(canvasElement);
@@ -438,5 +445,55 @@ export const Many: Story = {
             scroller.clientWidth,
         );
         await expectNoPageOverflow(canvasElement);
+    },
+};
+
+export const MovingLine: Story = {
+    args: {
+        lines: threeTierLines,
+        moving: { unit: 'line', publicId: threeTierLines[0].publicId },
+    },
+};
+
+/** 中が空のラインにも動かせる */
+export const MovingSequence: Story = {
+    args: {
+        lines: threeTierLines,
+        moving: {
+            unit: 'sequence',
+            publicId: threeTierLines[0].sequences[0].publicId,
+        },
+    },
+};
+
+/** 中が空のシークエンスにも動かせる */
+export const MovingScene: Story = {
+    args: {
+        lines: threeTierLines,
+        moving: {
+            unit: 'scene',
+            publicId: threeTierLines[0].sequences[0].scenes[0].publicId,
+        },
+    },
+};
+
+export const MoveProcessing: Story = {
+    args: { ...MovingScene.args, lines: threeTierLines, moveProcessing: true },
+};
+
+/** 動かす先が無いので、動かすボタンを出さない */
+export const NothingToMove: Story = {
+    args: {
+        lines: [
+            {
+                ...threeTierLines[0],
+                sequences: [
+                    {
+                        ...threeTierLines[0].sequences[0],
+                        scenes: [threeTierLines[0].sequences[0].scenes[0]],
+                    },
+                ],
+            },
+        ],
     },
 };
