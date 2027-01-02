@@ -9,5 +9,6 @@ readonly class SceneOutput
         public string $summary,
         public ?string $detail,
         public int $presenceChangeCount,
+        public int $relationshipChangeCount,
     ) {}
 }

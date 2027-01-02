@@ -16,10 +16,10 @@ class EloquentStructureQueryService implements StructureQueryService
     public function findLinesByStoryId(int $storyId): array
     {
         return Line::query()
-            ->withCount('presenceChanges')
+            ->withCount(['presenceChanges', 'relationshipChanges'])
             ->with([
-                'sequences' => fn (Relation $sequences) => $sequences->withCount('presenceChanges'),
-                'sequences.scenes' => fn (Relation $scenes) => $scenes->withCount('presenceChanges'),
+                'sequences' => fn (Relation $sequences) => $sequences->withCount(['presenceChanges', 'relationshipChanges']),
+                'sequences.scenes' => fn (Relation $scenes) => $scenes->withCount(['presenceChanges', 'relationshipChanges']),
             ])
             ->where('story_id', $storyId)
             ->orderBy('sort_order')
@@ -30,6 +30,7 @@ class EloquentStructureQueryService implements StructureQueryService
                 summary: $line->summary,
                 detail: $line->detail,
                 presenceChangeCount: (int) $line->presence_changes_count,
+                relationshipChangeCount: (int) $line->relationship_changes_count,
                 sequences: $line->sequences->map($this->toSequenceOutput(...))->values()->all(),
             ))
             ->values()
@@ -43,11 +44,13 @@ class EloquentStructureQueryService implements StructureQueryService
             summary: $sequence->summary,
             detail: $sequence->detail,
             presenceChangeCount: (int) $sequence->presence_changes_count,
+            relationshipChangeCount: (int) $sequence->relationship_changes_count,
             scenes: $sequence->scenes->map(fn (Scene $scene): SceneOutput => new SceneOutput(
                 publicId: $scene->public_id,
                 summary: $scene->summary,
                 detail: $scene->detail,
                 presenceChangeCount: (int) $scene->presence_changes_count,
+                relationshipChangeCount: (int) $scene->relationship_changes_count,
             ))->values()->all(),
         );
     }

@@ -1,5 +1,9 @@
 import { Head, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { useAddRelationship } from '@/features/relationshipMap/hooks/use-add-relationship';
+import { useEditRelationship } from '@/features/relationshipMap/hooks/use-edit-relationship';
+import { AddRelationshipDialog } from '@/features/relationshipMap/presentational/AddRelationshipDialog';
+import { EditRelationshipDialog } from '@/features/relationshipMap/presentational/EditRelationshipDialog';
 import { EnterCharactersDialog } from '@/features/relationshipMap/presentational/EnterCharactersDialog';
 import { ExitCharacterDialog } from '@/features/relationshipMap/presentational/ExitCharacterDialog';
 import { RelationshipMapPage } from '@/features/relationshipMap/presentational/RelationshipMapPage';
@@ -10,6 +14,7 @@ import {
     destroy as destroyPresenceChange,
     store as storePresenceChanges,
 } from '@/routes/stories/presence-changes';
+import { destroy as destroyRelationshipChange } from '@/routes/stories/relationship-changes';
 import { show as showRelationshipMap } from '@/routes/stories/relationship-map';
 import { show as showStructure } from '@/routes/stories/structure';
 
@@ -23,7 +28,8 @@ export default function RelationshipMapShow({
     story,
     ...map
 }: App.Data.RelationshipMap.RelationshipMapShowPageData) {
-    const { selected, presentCharacters, absentCharacters } = map;
+    const { selected, presentCharacters, absentCharacters, relationships } =
+        map;
     const positionLabel = selected.summary ?? '物語の始まり';
 
     const [entering, setEntering] = useState(false);
@@ -38,6 +44,16 @@ export default function RelationshipMapShow({
         characters: [],
     });
     const deleteForm = useForm({});
+    const { openAddDialog, addDialogProps } = useAddRelationship({
+        storyPublicId: story.publicId,
+        position: selected.position,
+        relationships,
+    });
+    const { openEditDialog, editDialogProps } = useEditRelationship({
+        storyPublicId: story.publicId,
+        position: selected.position,
+        presentCharacters,
+    });
 
     const record = (
         type: PresenceChangeForm['type'],
@@ -98,6 +114,15 @@ export default function RelationshipMapShow({
             { preserveScroll: true },
         );
 
+    const handleDeleteRelationshipChange = (publicId: string) =>
+        deleteForm.delete(
+            destroyRelationshipChange.url({
+                story: story.publicId,
+                relationshipChange: publicId,
+            }),
+            { preserveScroll: true },
+        );
+
     return (
         <>
             <Head title={`相関図 - ${story.title}`} />
@@ -117,6 +142,9 @@ export default function RelationshipMapShow({
                 onEnter={handleOpenEnter}
                 onSelectCharacter={handleSelectCharacter}
                 onDeleteChange={handleDeleteChange}
+                onAddRelationship={openAddDialog}
+                onSelectRelationship={openEditDialog}
+                onDeleteRelationshipChange={handleDeleteRelationshipChange}
             />
             <EnterCharactersDialog
                 open={entering}
@@ -135,6 +163,15 @@ export default function RelationshipMapShow({
                 processing={recordForm.processing}
                 onConfirm={handleExit}
                 onClose={() => setExiting(false)}
+            />
+            <AddRelationshipDialog
+                {...addDialogProps}
+                positionLabel={positionLabel}
+                characters={presentCharacters}
+            />
+            <EditRelationshipDialog
+                {...editDialogProps}
+                positionLabel={positionLabel}
             />
         </>
     );

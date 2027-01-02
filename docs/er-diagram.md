@@ -152,6 +152,19 @@ erDiagram
     timestamp created_at "nullable"
     timestamp updated_at "nullable"
   }
+  relationship_changes {
+    bigint id PK
+    char public_id UK "21文字, ascii / ascii_bin"
+    bigint story_id FK "人物・ライン・シークエンス・シーンの ID とそれぞれ組で参照"
+    bigint source_character_id FK "(source_character_id, story_id) → characters (id, story_id), ON DELETE CASCADE"
+    bigint target_character_id FK "(target_character_id, story_id) → characters (id, story_id), ON DELETE CASCADE"
+    bigint line_id FK "nullable, (line_id, story_id) → lines (id, story_id), ON DELETE CASCADE"
+    bigint sequence_id FK "nullable, (sequence_id, story_id) → sequences (id, story_id), ON DELETE CASCADE"
+    bigint scene_id FK "nullable, (scene_id, story_id) → scenes (id, story_id), ON DELETE CASCADE"
+    string label "nullable, null なら関係の終わり"
+    timestamp created_at "nullable"
+    timestamp updated_at "nullable"
+  }
 
   users |o--o{ sessions : "has"
   users ||--o{ stories : "owns"
@@ -170,6 +183,11 @@ erDiagram
   lines |o--o{ presence_changes : "at"
   sequences |o--o{ presence_changes : "at"
   scenes |o--o{ presence_changes : "at"
+  characters ||--o{ relationship_changes : "source of"
+  characters ||--o{ relationship_changes : "target of"
+  lines |o--o{ relationship_changes : "at"
+  sequences |o--o{ relationship_changes : "at"
+  scenes |o--o{ relationship_changes : "at"
 ```
 
 - `sessions.user_id` は外部キー制約を持たない論理的な参照。
@@ -185,9 +203,11 @@ erDiagram
 - `references` は作品の参考文献で、1 作品に複数の行を持てる。`title` はタイトル、`author` は著者、`source` は出典（出版社・掲載紙・日付・ページ・URL など、資料を見つけ直すための情報）、`memo` はメモで、タイトル以外は未記入なら `null`。同じ作品に同じタイトルの参考文献があってもよい。`public_id` は `stories.public_id` と同じく、URL とブラウザに渡すデータで参考文献を指すためのランダムな値。作品を削除すると、その参考文献も削除される。`references` は MySQL の予約語なので、手書きの SQL ではバッククォートで囲む。
 - `lines`・`sequences`・`scenes` は作品の構成（ライン・シークエンス・シーン）。シークエンスは必ず 1 つのラインに、シーンは必ず 1 つのシークエンスに属する。`summary` は概要、`detail` は詳細で、詳細が未記入なら `null`。同じ概要のものがあってもよい。`public_id` は `stories.public_id` と同じく、ブラウザに渡すデータで指すためのランダムな値。作品・ライン・シークエンスを削除すると、その中のものも削除される。
 - `lines`・`sequences`・`scenes` の `sort_order` は、同じ親の中での時系列の順番。並べ替えの途中で番号が重なるので、ユニーク制約は付けない。インデックスは `lines (story_id, sort_order)`・`sequences (line_id, sort_order)`・`scenes (sequence_id, sort_order)`。
-- `sequences` と `scenes` は、親の `id` と `story_id` を組で参照するので、別の作品の親にはつなげられない。参照される側の `lines` と `sequences` には `(id, story_id)` のユニーク制約がある。`characters` と `scenes` にも、`presence_changes` から参照するための同じ制約がある。`lines` は MySQL の予約語なので、手書きの SQL ではバッククォートで囲む。
+- `sequences` と `scenes` は、親の `id` と `story_id` を組で参照するので、別の作品の親にはつなげられない。参照される側の `lines` と `sequences` には `(id, story_id)` のユニーク制約がある。`characters` と `scenes` にも、`presence_changes` と `relationship_changes` から参照するための同じ制約がある。`lines` は MySQL の予約語なので、手書きの SQL ではバッククォートで囲む。
 - `presence_changes` は登場人物の登場（`entrance`）と退場（`exit`）の記録。記録した位置は `line_id`・`sequence_id`・`scene_id` のどれか 1 つで表し、すべて `null` なら物語の始まり。人物・ライン・シークエンス・シーン・作品を削除すると、その記録も削除される。並び順は持たず、適用する順番は構成の `sort_order` から求める。
 - `presence_changes` は、1 つの位置に 1 人の記録を 1 つだけ持つ。`(character_id, line_id)`・`(character_id, sequence_id)`・`(character_id, scene_id)` のユニーク制約で防ぐが、物語の始まりの重複と、位置が 2 つ以上入ることは DB では防げないので、アプリで防ぐ。
+- `relationship_changes` は登場人物どうしの関係の変化の記録。`source_character_id` から `target_character_id` への関係が、その位置から `label` になることを表し、`label` が `null` ならその位置で終わることを表す。位置の表し方・連動する削除・適用する順番は `presence_changes` と同じ。人物の登場・退場とは結びつけない。
+- `relationship_changes` は、1 つの位置に、同じ向きの記録を 1 つだけ持つ。`(source_character_id, target_character_id)` と `line_id`・`sequence_id`・`scene_id` それぞれとのユニーク制約で防ぐが、物語の始まりの重複、位置が 2 つ以上入ること、関係元と関係先が同じ人物になることは DB では防げないので、アプリで防ぐ。
 
 ## フレームワーク管理テーブル
 

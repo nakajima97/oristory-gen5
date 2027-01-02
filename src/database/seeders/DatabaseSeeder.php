@@ -10,6 +10,7 @@ use Database\Factories\LocationFactory;
 use Database\Factories\MotifFactory;
 use Database\Factories\PresenceChangeFactory;
 use Database\Factories\ReferenceFactory;
+use Database\Factories\RelationshipChangeFactory;
 use Database\Factories\SceneFactory;
 use Database\Factories\SequenceFactory;
 use Database\Factories\StoryFactory;
@@ -64,11 +65,20 @@ class DatabaseSeeder extends Seeder
         $secondScene = SceneFactory::new()->summaryOnly()->create(['sequence_id' => $firstSequence->id, 'sort_order' => 2]);
         PresenceChangeFactory::new()->exit()->create(['character_id' => $visitorId, 'scene_id' => $secondScene->id]);
         $secondSequence = SequenceFactory::new()->summaryOnly()->create(['line_id' => $firstLine->id, 'sort_order' => 2]);
-        SceneFactory::new()->create(['sequence_id' => $secondSequence->id, 'sort_order' => 1]);
+        $thirdScene = SceneFactory::new()->create(['sequence_id' => $secondSequence->id, 'sort_order' => 1]);
 
         $secondLine = LineFactory::new()->create(['story_id' => $storyId, 'sort_order' => 2]);
         SequenceFactory::new()->create(['line_id' => $secondLine->id, 'sort_order' => 1]);
 
         LineFactory::new()->summaryOnly()->create(['story_id' => $storyId, 'sort_order' => 3]);
+
+        $fromProtagonist = RelationshipChangeFactory::new()->state(['source_character_id' => $protagonistId, 'target_character_id' => $companionId]);
+        $fromCompanion = RelationshipChangeFactory::new()->state(['source_character_id' => $companionId, 'target_character_id' => $protagonistId]);
+        $fromVisitor = RelationshipChangeFactory::new()->state(['source_character_id' => $visitorId, 'target_character_id' => $protagonistId]);
+        $fromProtagonist->create(['label' => '反発', 'line_id' => $firstLine->id]);
+        $fromCompanion->create(['label' => '憧れ', 'line_id' => $firstLine->id]);
+        $fromVisitor->create(['label' => '警戒', 'scene_id' => $firstScene->id]);
+        $fromProtagonist->create(['label' => '信頼', 'scene_id' => $thirdScene->id]);
+        $fromCompanion->end()->create(['line_id' => $secondLine->id]);
     }
 }

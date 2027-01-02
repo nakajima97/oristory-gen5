@@ -3,13 +3,14 @@
 use Database\Factories\StoryFactory;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Feature\RelationshipMap\RelationshipMapScenario as Scenario;
+use Tests\Feature\RelationshipMap\RelationshipScenario;
 
 beforeEach(function () {
     $this->withoutVite();
 });
 
 test('RelationshipMap/Show が描画され、契約どおりの props が渡される', function () {
-    $scenario = Scenario::create();
+    $scenario = RelationshipScenario::create();
 
     $response = $this->actingAs($scenario->userA)->get(Scenario::mapPath(Scenario::DEPARTURE));
 
@@ -19,35 +20,39 @@ test('RelationshipMap/Show が描画され、契約どおりの props が渡さ�
         ->component('RelationshipMap/Show')
         ->where('story', ['publicId' => Scenario::STORY_ID, 'title' => '桃太郎'])
         ->where('startPresenceChangeCount', 1)
+        ->where('startRelationshipChangeCount', 1)
         ->where('selected', ['position' => Scenario::DEPARTURE, 'summary' => '旅立ち'])
         ->where('lines', [
             [
                 'publicId' => Scenario::DEPARTURE,
                 'summary' => '旅立ち',
                 'presenceChangeCount' => 1,
+                'relationshipChangeCount' => 2,
                 'sequences' => [
                     [
                         'publicId' => Scenario::DECISION,
                         'summary' => '決意する',
                         'presenceChangeCount' => 0,
+                        'relationshipChangeCount' => 0,
                         'scenes' => [
-                            ['publicId' => Scenario::RUMOR, 'summary' => '鬼の噂', 'presenceChangeCount' => 0],
-                            ['publicId' => Scenario::DANGO, 'summary' => 'きびだんご', 'presenceChangeCount' => 1],
+                            ['publicId' => Scenario::RUMOR, 'summary' => '鬼の噂', 'presenceChangeCount' => 0, 'relationshipChangeCount' => 1],
+                            ['publicId' => Scenario::DANGO, 'summary' => 'きびだんご', 'presenceChangeCount' => 1, 'relationshipChangeCount' => 0],
                         ],
                     ],
                     [
                         'publicId' => Scenario::COMPANIONS,
                         'summary' => '仲間',
                         'presenceChangeCount' => 1,
+                        'relationshipChangeCount' => 1,
                         'scenes' => [
-                            ['publicId' => Scenario::MEET_DOG, 'summary' => '犬と出会う', 'presenceChangeCount' => 1],
-                            ['publicId' => Scenario::PART_DOG, 'summary' => '犬と別れる', 'presenceChangeCount' => 1],
+                            ['publicId' => Scenario::MEET_DOG, 'summary' => '犬と出会う', 'presenceChangeCount' => 1, 'relationshipChangeCount' => 2],
+                            ['publicId' => Scenario::PART_DOG, 'summary' => '犬と別れる', 'presenceChangeCount' => 1, 'relationshipChangeCount' => 1],
                         ],
                     ],
                 ],
             ],
-            ['publicId' => Scenario::BATTLE, 'summary' => '鬼退治', 'presenceChangeCount' => 2, 'sequences' => []],
-            ['publicId' => Scenario::HOMECOMING, 'summary' => '帰郷', 'presenceChangeCount' => 2, 'sequences' => []],
+            ['publicId' => Scenario::BATTLE, 'summary' => '鬼退治', 'presenceChangeCount' => 2, 'relationshipChangeCount' => 3, 'sequences' => []],
+            ['publicId' => Scenario::HOMECOMING, 'summary' => '帰郷', 'presenceChangeCount' => 2, 'relationshipChangeCount' => 2, 'sequences' => []],
         ])
         ->where('presentCharacters', [
             ['publicId' => Scenario::MOMOTARO, 'name' => '桃太郎', 'enteredHere' => false],
@@ -65,6 +70,29 @@ test('RelationshipMap/Show が描画され、契約どおりの props が渡さ�
                 'type' => 'entrance',
                 'isEffective' => true,
                 'overriddenBy' => ['position' => Scenario::DANGO, 'summary' => 'きびだんご'],
+            ],
+        ])
+        ->where('relationships', [])
+        ->where('hiddenRelationshipCount', 3)
+        ->where('endedRelationships', [])
+        ->where('relationshipChanges', [
+            [
+                'publicId' => RelationshipScenario::FOSTER_AT_DEPARTURE,
+                'sourceName' => 'おじいさん',
+                'targetName' => '桃太郎',
+                'label' => '育ての親',
+                'isEffective' => true,
+                'overriddenBy' => null,
+                'absentCharacterNames' => ['おじいさん'],
+            ],
+            [
+                'publicId' => RelationshipScenario::FRIENDSHIP_AT_DEPARTURE,
+                'sourceName' => '桃太郎',
+                'targetName' => '犬',
+                'label' => '友情',
+                'isEffective' => true,
+                'overriddenBy' => ['position' => ['position' => Scenario::MEET_DOG, 'summary' => '犬と出会う'], 'label' => '信頼'],
+                'absentCharacterNames' => [],
             ],
         ])
     );

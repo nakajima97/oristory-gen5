@@ -393,6 +393,7 @@ describe('追加のモーダルの送信', () => {
                             summary: '霧の夜',
                             detail: '書いた詳細',
                             presenceChangeCount: 0,
+                            relationshipChangeCount: 0,
                             sequences: [],
                         },
                     ])}
@@ -1154,20 +1155,34 @@ describe('単位の削除', () => {
         },
     );
 
-    const countedScene = { ...arrivalScene, presenceChangeCount: 4 };
+    const countedScene = {
+        ...arrivalScene,
+        presenceChangeCount: 4,
+        relationshipChangeCount: 32,
+    };
     const countedSequence = {
         ...entranceSequence,
         presenceChangeCount: 2,
-        scenes: [countedScene, { ...meetingScene, presenceChangeCount: 8 }],
+        relationshipChangeCount: 64,
+        scenes: [
+            countedScene,
+            {
+                ...meetingScene,
+                presenceChangeCount: 8,
+                relationshipChangeCount: 128,
+            },
+        ],
     };
     const countedLine = {
         ...arrivalLine,
         presenceChangeCount: 1,
+        relationshipChangeCount: 256,
         sequences: [
             countedSequence,
             {
                 ...emptyBranch,
                 presenceChangeCount: 16,
+                relationshipChangeCount: 512,
             },
         ],
     };
@@ -1175,24 +1190,29 @@ describe('単位の削除', () => {
     test.each([
         {
             ...editLine,
-            inside: '中にあるシークエンス2件とシーン2件も削除されます。相関図に記録した登場・退場31件も消えます。',
+            inside: '中にあるシークエンス2件とシーン2件も削除されます。相関図に記録した登場・退場31件と関係の変化992件も消えます。',
         },
         {
             ...editSequence,
-            inside: '中にあるシーン2件も削除されます。相関図に記録した登場・退場14件も消えます。',
+            inside: '中にあるシーン2件も削除されます。相関図に記録した登場・退場14件と関係の変化224件も消えます。',
         },
         {
             ...editScene,
-            inside: '相関図に記録した登場・退場4件も消えます。',
+            inside: '相関図に記録した登場・退場4件と関係の変化32件も消えます。',
         },
         {
             ...editLine,
             openButton: mysteryLine.summary,
             inside: '中にあるシークエンス1件も削除されます。相関図に記録した登場・退場3件も消えます。',
         },
+        {
+            ...editLine,
+            openButton: branchedLine.summary,
+            inside: '中にあるシークエンス3件とシーン3件も削除されます。相関図に記録した関係の変化7件も消えます。',
+        },
         { ...editLine, openButton: lightLine.summary, inside: '' },
     ])(
-        '$target「$openButton」の削除の確認に、その単位と中の単位すべての登場・退場の件数の合計「$inside」が出る',
+        '$target「$openButton」の削除の確認に、その単位と中の単位すべての登場・退場と関係の変化それぞれの件数の合計「$inside」が出る',
         async ({ inside, ...edit }) => {
             const { openButton, deleteHeading } = edit;
             const user = userEvent.setup();
@@ -1206,6 +1226,7 @@ describe('単位の削除', () => {
                                 { ...searchSequence, presenceChangeCount: 3 },
                             ],
                         },
+                        { ...branchedLine, relationshipChangeCount: 7 },
                         lightLine,
                     ])}
                 />,

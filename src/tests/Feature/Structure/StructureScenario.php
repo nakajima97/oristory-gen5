@@ -274,7 +274,7 @@ final class StructureScenario
     }
 
     /**
-     * @param  string  $countColumn  登場・退場の記録から、この段の単位を指す列
+     * @param  string  $countColumn  登場・退場と関係の記録から、この段の単位を指す列
      * @param  callable(stdClass): array<string, mixed>  $nested
      * @return list<array<string, mixed>>
      */
@@ -291,6 +291,7 @@ final class StructureScenario
                 'summary' => $row->summary,
                 'detail' => $row->detail,
                 'presenceChangeCount' => DB::table('presence_changes')->where($countColumn, $row->id)->count(),
+                'relationshipChangeCount' => DB::table('relationship_changes')->where($countColumn, $row->id)->count(),
                 ...$nested($row),
             ])
             ->all();

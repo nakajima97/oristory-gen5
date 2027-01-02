@@ -12,6 +12,7 @@ const meta = {
         sequenceCount: 2,
         sceneCount: 6,
         presenceChangeCount: 0,
+        relationshipChangeCount: 0,
         processing: false,
         onCancel: fn(),
         onConfirm: fn(),
@@ -86,6 +87,27 @@ export const LineWithPresenceChanges: Story = {
         await expectDescription(
             'ライン',
             '「灯台の街に着く」を削除します。中にあるシークエンス2件とシーン6件も削除されます。相関図に記録した登場・退場5件も消えます。削除すると元に戻せません。',
+        );
+    },
+};
+
+/** 登場・退場と、関係の変化の両方が記録されている */
+export const LineWithBothChanges: Story = {
+    args: { presenceChangeCount: 5, relationshipChangeCount: 3 },
+    play: async () => {
+        await expectDescription(
+            'ライン',
+            '「灯台の街に着く」を削除します。中にあるシークエンス2件とシーン6件も削除されます。相関図に記録した登場・退場5件と関係の変化3件も消えます。削除すると元に戻せません。',
+        );
+    },
+};
+
+export const LineWithRelationshipChanges: Story = {
+    args: { relationshipChangeCount: 3 },
+    play: async () => {
+        await expectDescription(
+            'ライン',
+            '「灯台の街に着く」を削除します。中にあるシークエンス2件とシーン6件も削除されます。相関図に記録した関係の変化3件も消えます。削除すると元に戻せません。',
         );
     },
 };

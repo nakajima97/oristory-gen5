@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read int|null $presence_changes_count
+ * @property-read int|null $relationship_changes_count
  */
 #[Fillable(['public_id', 'story_id', 'sequence_id', 'summary', 'detail', 'sort_order'])]
 class Scene extends Model
@@ -50,5 +51,13 @@ class Scene extends Model
     public function presenceChanges(): HasMany
     {
         return $this->hasMany(PresenceChange::class);
+    }
+
+    /**
+     * @return HasMany<RelationshipChange, $this>
+     */
+    public function relationshipChanges(): HasMany
+    {
+        return $this->hasMany(RelationshipChange::class);
     }
 }

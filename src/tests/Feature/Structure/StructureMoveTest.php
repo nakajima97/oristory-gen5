@@ -2,6 +2,7 @@
 
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Feature\RelationshipMap\RelationshipMapScenario;
+use Tests\Feature\RelationshipMap\RelationshipScenario;
 use Tests\Feature\Structure\StructureScenario;
 
 beforeEach(function () {
@@ -276,9 +277,10 @@ test('動かした後に追加した単位は、その親の中の最後に並�
     'シーンを中が空のシークエンスへ動かす' => ['scene', StructureScenario::DIARY_SCENE_ID, StructureScenario::ARCHIVE_SEQUENCE_ID, StructureScenario::VOYAGE_SEQUENCE_ID, null],
 ]);
 
-test('登場・退場の記録がある構成を動かしても、記録は変わらず、件数も単位と一緒に動き、相関図は新しい順番で求め直される', function (string $unit, string $target, ?string $parent, ?string $after, string $message, array $figures) {
-    $scenario = RelationshipMapScenario::create();
+test('登場・退場と関係の記録がある構成を動かしても、記録は変わらず、件数も単位と一緒に動き、相関図は新しい順番で求め直される', function (string $unit, string $target, ?string $parent, ?string $after, string $message, array $figures, array $relationshipFigures) {
+    $scenario = RelationshipScenario::create();
     $changes = RelationshipMapScenario::changeRows();
+    $relationshipChanges = RelationshipScenario::relationshipRows();
     $expected = structureTreeWithMoved(StructureScenario::tree(), $unit, $target, $parent, $after);
 
     $this->actingAs($scenario->userA);
@@ -289,6 +291,7 @@ test('登場・退場の記録がある構成を動かしても、記録は変�
     $response->assertInertiaFlash('toast.type', 'success');
     $response->assertInertiaFlash('toast.message', $message);
     expect(RelationshipMapScenario::changeRows())->toBe($changes);
+    expect(RelationshipScenario::relationshipRows())->toBe($relationshipChanges);
     expect(StructureScenario::tree())->toBe($expected);
     StructureScenario::send($this, 'show')->assertInertia(fn (Assert $page) => $page
         ->where('lines', $expected[StructureScenario::STORY_ID])
@@ -296,6 +299,9 @@ test('登場・退場の記録がある構成を動かしても、記録は変�
 
     foreach ($figures as $position => $figure) {
         expect(RelationshipMapScenario::figure($this, $position))->toMatchArray($figure);
+    }
+    foreach ($relationshipFigures as $position => $figure) {
+        expect(RelationshipScenario::figure($this, $position))->toBe($figure);
     }
 })->with([
     'ライン「帰郷」を「旅立ち」のすぐ後ろへ' => [
@@ -307,6 +313,20 @@ test('登場・退場の記録がある構成を動かしても、記録は変�
             ],
             RelationshipMapScenario::BATTLE => ['present' => ['桃太郎', '鬼']],
         ],
+        [
+            RelationshipMapScenario::HOMECOMING => [
+                'shown' => [],
+                'hidden' => 3,
+                'ended' => [],
+                'changes' => ['桃太郎→鬼終わり（効いていない）', '桃太郎→おじいさん「感謝」（おじいさんが登場していない）'],
+            ],
+            RelationshipMapScenario::BATTLE => [
+                'shown' => ['桃太郎→鬼「討伐」太', '鬼→桃太郎「侮り」太'],
+                'hidden' => 3,
+                'ended' => [],
+                'changes' => ['桃太郎→鬼「討伐」', '鬼→桃太郎「侮り」', '犬→桃太郎終わり（効いていない）'],
+            ],
+        ],
     ],
     'シークエンス「決意する」を、ライン「鬼退治」の先頭へ' => [
         'sequence', RelationshipMapScenario::DECISION, RelationshipMapScenario::BATTLE, null, 'シークエンスを動かしました',
@@ -315,6 +335,26 @@ test('登場・退場の記録がある構成を動かしても、記録は変�
             RelationshipMapScenario::RUMOR => ['present' => ['桃太郎', 'おじいさん', '鬼']],
             RelationshipMapScenario::DANGO => ['present' => ['桃太郎', '鬼']],
             RelationshipMapScenario::BATTLE => ['present' => ['桃太郎', '鬼']],
+        ],
+        [
+            RelationshipMapScenario::DEPARTURE => [
+                'shown' => ['桃太郎→おじいさん「恩義」', 'おじいさん→桃太郎「育ての親」太'],
+                'hidden' => 1,
+                'ended' => [],
+                'changes' => ['おじいさん→桃太郎「育ての親」', '桃太郎→犬「友情」（中の「犬と出会う」で「信頼」）'],
+            ],
+            RelationshipMapScenario::RUMOR => [
+                'shown' => ['桃太郎→おじいさん「恩義」', '桃太郎→鬼「討伐」', 'おじいさん→桃太郎「育ての親」', '鬼→桃太郎「侮り」'],
+                'hidden' => 1,
+                'ended' => [],
+                'changes' => ['桃太郎→おじいさん「恩義」（効いていない）'],
+            ],
+            RelationshipMapScenario::BATTLE => [
+                'shown' => ['桃太郎→鬼「討伐」太', '鬼→桃太郎「侮り」太'],
+                'hidden' => 3,
+                'ended' => [],
+                'changes' => ['桃太郎→鬼「討伐」', '鬼→桃太郎「侮り」', '犬→桃太郎終わり（効いていない）'],
+            ],
         ],
     ],
     'シーン「犬と別れる」を、シークエンス「決意する」の最後へ' => [
@@ -328,15 +368,35 @@ test('登場・退場の記録がある構成を動かしても、記録は変�
             RelationshipMapScenario::BATTLE => ['present' => ['桃太郎', '犬', '鬼']],
             RelationshipMapScenario::HOMECOMING => ['present' => ['桃太郎']],
         ],
+        [
+            RelationshipMapScenario::PART_DOG => [
+                'shown' => [],
+                'hidden' => 3,
+                'ended' => [],
+                'changes' => ['犬→桃太郎終わり（効いていない）'],
+            ],
+            RelationshipMapScenario::COMPANIONS => [
+                'shown' => ['桃太郎→犬「信頼」太', '犬→桃太郎「忠誠」太'],
+                'hidden' => 2,
+                'ended' => [],
+                'changes' => ['犬→桃太郎「警戒」（中の「犬と出会う」で「忠誠」）'],
+            ],
+            RelationshipMapScenario::BATTLE => [
+                'shown' => ['桃太郎→犬「信頼」', '桃太郎→鬼「討伐」太', '鬼→桃太郎「侮り」太'],
+                'hidden' => 2,
+                'ended' => ['犬→桃太郎「忠誠」'],
+                'changes' => ['桃太郎→鬼「討伐」', '鬼→桃太郎「侮り」', '犬→桃太郎終わり'],
+            ],
+        ],
     ],
     // 合意した期待値の表に無い動かし方なので、相関図は確かめない
     '3 段すべてに記録があるライン「旅立ち」を最後へ' => [
-        'line', RelationshipMapScenario::DEPARTURE, null, RelationshipMapScenario::HOMECOMING, 'ラインを動かしました', [],
+        'line', RelationshipMapScenario::DEPARTURE, null, RelationshipMapScenario::HOMECOMING, 'ラインを動かしました', [], [],
     ],
     '自身と中のシーンに記録があるシークエンス「仲間」を、ライン「帰郷」へ' => [
-        'sequence', RelationshipMapScenario::COMPANIONS, RelationshipMapScenario::HOMECOMING, null, 'シークエンスを動かしました', [],
+        'sequence', RelationshipMapScenario::COMPANIONS, RelationshipMapScenario::HOMECOMING, null, 'シークエンスを動かしました', [], [],
     ],
     '記録があるシーン「犬と出会う」を、同じシークエンスの最後へ' => [
-        'scene', RelationshipMapScenario::MEET_DOG, RelationshipMapScenario::COMPANIONS, RelationshipMapScenario::PART_DOG, 'シーンを動かしました', [],
+        'scene', RelationshipMapScenario::MEET_DOG, RelationshipMapScenario::COMPANIONS, RelationshipMapScenario::PART_DOG, 'シーンを動かしました', [], [],
     ],
 ]);
