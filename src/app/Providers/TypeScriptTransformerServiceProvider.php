@@ -17,7 +17,7 @@ class TypeScriptTransformerServiceProvider extends BaseTypeScriptTransformerServ
             ->extension(new LaravelDataTypeScriptTransformerExtension)
             ->transformer(AttributedClassTransformer::class)
             ->transformer(EnumTransformer::class)
-            ->transformDirectories(app_path())
+            ->transformDirectories(app_path('Data'))
             ->writer(new GlobalNamespaceWriter('generated.d.ts'))
             ->withoutManifest();
     }

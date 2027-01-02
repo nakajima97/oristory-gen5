@@ -104,21 +104,25 @@ export const Default: Story = {
                 publicId: 'L8vMd3XqTf6RzN1sLb5Yw',
                 summary: '灯台の街に着く',
                 detail: '星が降らなくなった街に、灯守の見習いとしてミオがやって来る。',
+                presenceChangeCount: 0,
                 sequences: [
                     {
                         publicId: 'Q2HgPu7JcW9aQx4VoZk0B',
                         summary: '街の入口',
                         detail: null,
+                        presenceChangeCount: 0,
                         scenes: [
                             {
                                 publicId: 'S5nRt1CyEi8DmU6jGf3Lp',
                                 summary: '最終列車を降りる',
                                 detail: '駅にはミオのほかに誰もいない。遠くに消えた灯台が見える。',
+                                presenceChangeCount: 0,
                             },
                             {
                                 publicId: 'S4BzYh9LoKs2FpN7dTq6M',
                                 summary: '灯台守と出会う',
                                 detail: null,
+                                presenceChangeCount: 0,
                             },
                         ],
                     },
@@ -126,11 +130,13 @@ export const Default: Story = {
                         publicId: 'Q9LoKs2FpN7dTq6Mw4BzY',
                         summary: '見習いの日々',
                         detail: '灯台の仕事を覚えながら、街の人が星の話を避けることに気づく。',
+                        presenceChangeCount: 0,
                         scenes: [
                             {
                                 publicId: 'S1CyEi8DmU6jGf3LpS5nR',
                                 summary: '星の記録帳を見つける',
                                 detail: '最後の頁だけが破り取られている。',
+                                presenceChangeCount: 0,
                             },
                         ],
                     },
@@ -140,11 +146,13 @@ export const Default: Story = {
                 publicId: 'L3XqTf6RzN1sLb5YwK8vM',
                 summary: '星が消えた理由を追う',
                 detail: null,
+                presenceChangeCount: 0,
                 sequences: [
                     {
                         publicId: 'Q7JcW9aQx4VoZk0Be2HgP',
                         summary: '破られた頁を探す',
                         detail: null,
+                        presenceChangeCount: 0,
                         scenes: [],
                     },
                 ],
@@ -153,6 +161,7 @@ export const Default: Story = {
                 publicId: 'L6RzN1sLb5YwK8vMd3XqT',
                 summary: '灯台に火がともる',
                 detail: null,
+                presenceChangeCount: 0,
                 sequences: [],
             },
         ],
@@ -277,6 +286,7 @@ export const LinesOnly: Story = {
             publicId: `L8vMd3XqTf6RzN1sLb5Y${i}`,
             summary,
             detail: null,
+            presenceChangeCount: 0,
             sequences: [],
         })),
     },
@@ -325,21 +335,25 @@ export const LongText: Story = {
                 publicId: 'L8vMd3XqTf6RzN1sLb5Yw',
                 summary: 'とても長い概要のライン'.repeat(23),
                 detail: '長い詳細を書いたときの見え方です。'.repeat(20),
+                presenceChangeCount: 0,
                 sequences: [
                     {
                         publicId: 'Q2HgPu7JcW9aQx4VoZk0B',
                         summary: 'とても長い概要の場面'.repeat(25),
                         detail: '長い詳細を書いたときの見え方です。'.repeat(20),
+                        presenceChangeCount: 0,
                         scenes: [
                             {
                                 publicId: 'S5nRt1CyEi8DmU6jGf3Lp',
                                 summary: 'a'.repeat(255),
                                 detail: 'a'.repeat(1000),
+                                presenceChangeCount: 0,
                             },
                             {
                                 publicId: 'S4BzYh9LoKs2FpN7dTq6M',
                                 summary: '短い概要',
                                 detail: null,
+                                presenceChangeCount: 0,
                             },
                         ],
                     },
@@ -408,14 +422,17 @@ export const Many: Story = {
             publicId: `L8vMd3XqTf6RzN1sLb5Y${i}`,
             summary: `ライン ${i + 1}`,
             detail: `ライン ${i + 1} の詳細`,
+            presenceChangeCount: 0,
             sequences: Array.from({ length: 3 }, (_, j) => ({
                 publicId: `Q8vMd3XqTf6RzN1sLb5${i}${j}`,
                 summary: `シークエンス ${i + 1}-${j + 1}`,
                 detail: null,
+                presenceChangeCount: 0,
                 scenes: Array.from({ length: 4 }, (_, k) => ({
                     publicId: `S8vMd3XqTf6RzN1sLb${i}${j}${k}`,
                     summary: `シーン ${i + 1}-${j + 1}-${k + 1}`,
                     detail: null,
+                    presenceChangeCount: 0,
                 })),
             })),
         })),

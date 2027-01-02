@@ -11,6 +11,8 @@ readonly class LineOutput
         public string $publicId,
         public string $summary,
         public ?string $detail,
+        /** 中の単位の分は含まない */
+        public int $presenceChangeCount,
         public array $sequences,
     ) {}
 }
