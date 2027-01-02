@@ -50,6 +50,50 @@ export const lightLine = {
     sequences: [],
 };
 
+/** シークエンスが複数あり、シーンが 2 つのシークエンスに分かれたライン */
+export const branchedLine = {
+    publicId: 'L4kPw7ZrEh9CuJm2XgVn5',
+    summary: '灯台の秘密を知る',
+    detail: null,
+    sequences: [
+        {
+            publicId: 'Q5tYm8BvSd3WqLz6HfRc1',
+            summary: '地下の書庫',
+            detail: null,
+            scenes: [
+                {
+                    publicId: 'S7gNx2KjPa9VeUb4MwTd6',
+                    summary: '鍵のかかった扉',
+                    detail: null,
+                },
+                {
+                    publicId: 'S8hQy3LkRb1WfVc5NxUe7',
+                    summary: '古い灯台日誌',
+                    detail: null,
+                },
+            ],
+        },
+        {
+            publicId: 'Q6uZn9CwTe4XrMa7JgSd2',
+            summary: '島への船旅',
+            detail: null,
+            scenes: [],
+        },
+        {
+            publicId: 'Q8vAp1DxUf5YsNb9KhTe3',
+            summary: '先代の灯守',
+            detail: null,
+            scenes: [
+                {
+                    publicId: 'S9jRz4MmSc2XgWd6PyVf8',
+                    summary: '先代との再会',
+                    detail: null,
+                },
+            ],
+        },
+    ],
+};
+
 export function makeStructureShowProps(
     lines: StructureShowProps['lines'] = [arrivalLine, mysteryLine, lightLine],
 ): StructureShowProps {

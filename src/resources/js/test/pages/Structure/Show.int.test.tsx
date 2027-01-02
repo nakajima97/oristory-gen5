@@ -6,6 +6,7 @@ import { controlRouterVisits } from '@/test/helpers/inertia';
 import {
     arrivalLine,
     arrivalScene,
+    branchedLine,
     entranceSequence,
     lightLine,
     makeEmptyStructureShowProps,
@@ -137,13 +138,19 @@ async function expectOpenDialogs(headings: string[]) {
     );
 }
 
-async function openForm(user: User, { openButton, heading }: Target) {
+async function openForm(
+    user: User,
+    { openButton, heading }: Pick<Target, 'openButton' | 'heading'>,
+) {
     await user.click(screen.getByRole('button', { name: openButton }));
     await expectOpenDialogs([heading]);
 }
 
+// モーダルが重なっているときは、いちばん上のモーダルの外側を押す
 async function clickOutside(user: User) {
-    const overlay = document.querySelector('[data-slot="dialog-overlay"]');
+    const overlay = [
+        ...document.querySelectorAll('[data-slot="dialog-overlay"]'),
+    ].at(-1);
 
     if (!overlay) {
         throw new Error('モーダルの外側が無い');
@@ -152,7 +159,12 @@ async function clickOutside(user: User) {
     await user.click(overlay);
 }
 
-const commonCloseWays = [
+const closeWays = [
+    {
+        way: '「キャンセル」',
+        close: (user: User, heading: string) =>
+            user.click(button(heading, 'キャンセル')),
+    },
     {
         way: '閉じるボタン',
         close: (user: User, heading: string) =>
@@ -162,29 +174,23 @@ const commonCloseWays = [
     { way: 'モーダルの外', close: clickOutside },
 ];
 
-const formCloseWays = [
+const stayWays = [
     {
-        way: '「キャンセル」',
-        close: (user: User, heading: string) =>
-            user.click(button(heading, 'キャンセル')),
+        way: '「入力に戻る」',
+        stay: (user: User) => user.click(button(discardHeading, '入力に戻る')),
     },
-    ...commonCloseWays,
-];
-
-const detailCloseWays = [
     {
-        way: '「閉じる」',
-        close: (user: User, heading: string) =>
-            user.click(button(heading, '閉じる')),
+        way: '閉じるボタン',
+        stay: (user: User) => user.click(button(discardHeading, 'Close')),
     },
-    ...commonCloseWays,
+    { way: 'Esc', stay: (user: User) => user.keyboard('{Escape}') },
 ];
 
 // 送信・確認の動きは追加先の親によらないので、単位ごとに 1 つだけで確かめる
 const units = [targets[0], targets[1], targets[3]];
 
 const unitsAndCloseWays = units.flatMap((unit) =>
-    formCloseWays.map((closeWay) => ({ ...unit, ...closeWay })),
+    closeWays.map((closeWay) => ({ ...unit, ...closeWay })),
 );
 
 const unitsAndFields = units.flatMap((unit) =>
@@ -246,6 +252,11 @@ describe('追加のモーダルを開く', () => {
             await openForm(user, target);
 
             expectFields(target.heading, emptyValues);
+            expect(
+                within(dialog(target.heading)).queryByRole('button', {
+                    name: '削除',
+                }),
+            ).not.toBeInTheDocument();
 
             if (target.parentSummary !== null) {
                 expect(dialog(target.heading)).toHaveAccessibleDescription(
@@ -446,7 +457,7 @@ describe('追加のモーダルの送信', () => {
             await user.click(button(heading, '追加'));
             await user.type(field(heading, '概要'), '{Enter}');
 
-            for (const { close } of formCloseWays) {
+            for (const { close } of closeWays) {
                 await close(user, heading);
 
                 expect(openDialogHeadings()).toEqual([heading]);
@@ -457,7 +468,7 @@ describe('追加のモーダルの送信', () => {
     );
 });
 
-describe('未保存の入力があるときの確認', () => {
+describe('追加のモーダルの、未保存の入力があるときの確認', () => {
     test.each(unitsAndCloseWays)(
         '$target の追加で未保存の入力があるまま $way を押すと、閉じずに確認が出る',
         async ({ close, ...target }) => {
@@ -526,19 +537,6 @@ describe('未保存の入力があるときの確認', () => {
         },
     );
 
-    const stayWays = [
-        {
-            way: '「入力に戻る」',
-            stay: (user: User) =>
-                user.click(button(discardHeading, '入力に戻る')),
-        },
-        {
-            way: '閉じるボタン',
-            stay: (user: User) => user.click(button(discardHeading, 'Close')),
-        },
-        { way: 'Esc', stay: (user: User) => user.keyboard('{Escape}') },
-    ];
-
     test.each(
         units.flatMap((unit) =>
             stayWays.map((stayWay) => ({ ...unit, ...stayWay })),
@@ -586,91 +584,684 @@ describe('未保存の入力があるときの確認', () => {
     );
 });
 
-describe('単位の詳細', () => {
-    const details = [
-        { ...arrivalLine, unit: 'ライン', ancestors: [] },
-        {
-            ...entranceSequence,
-            unit: 'シークエンス',
-            ancestors: [arrivalLine.summary],
-        },
-        {
-            ...arrivalScene,
-            unit: 'シーン',
-            ancestors: [arrivalLine.summary, entranceSequence.summary],
-        },
-    ];
+type EditTarget = {
+    target: string;
+    heading: string;
+    openButton: string;
+    saved: Values;
+    ancestors: string | null;
+    url: string;
+    deleteHeading: string;
+};
 
-    test.each(details)(
-        '$unit の概要を押すと、概要と詳細の全文、属する単位の概要が出る閲覧だけのモーダルが開く',
-        async ({ unit, summary, detail, ancestors }) => {
+const editLine: EditTarget = {
+    target: 'ライン',
+    heading: 'ラインを編集',
+    openButton: arrivalLine.summary,
+    saved: { summary: arrivalLine.summary, detail: arrivalLine.detail },
+    ancestors: null,
+    url: `${storyPath}/lines/${arrivalLine.publicId}`,
+    deleteHeading: 'ラインを削除しますか？',
+};
+
+const editSequence: EditTarget = {
+    target: 'シークエンス',
+    heading: 'シークエンスを編集',
+    openButton: entranceSequence.summary,
+    saved: {
+        summary: entranceSequence.summary,
+        detail: entranceSequence.detail,
+    },
+    ancestors: arrivalLine.summary,
+    url: `${storyPath}/sequences/${entranceSequence.publicId}`,
+    deleteHeading: 'シークエンスを削除しますか？',
+};
+
+const editScene: EditTarget = {
+    target: 'シーン',
+    heading: 'シーンを編集',
+    openButton: arrivalScene.summary,
+    saved: { summary: arrivalScene.summary, detail: arrivalScene.detail },
+    ancestors: `${arrivalLine.summary} › ${entranceSequence.summary}`,
+    url: `${storyPath}/scenes/${arrivalScene.publicId}`,
+    deleteHeading: 'シーンを削除しますか？',
+};
+
+const edits = [editLine, editSequence, editScene];
+
+const editsWithoutDetail: EditTarget[] = [
+    {
+        ...editLine,
+        openButton: lightLine.summary,
+        saved: { summary: lightLine.summary, detail: '' },
+        url: `${storyPath}/lines/${lightLine.publicId}`,
+    },
+    {
+        ...editSequence,
+        openButton: searchSequence.summary,
+        saved: { summary: searchSequence.summary, detail: '' },
+        ancestors: mysteryLine.summary,
+        url: `${storyPath}/sequences/${searchSequence.publicId}`,
+    },
+    {
+        ...editScene,
+        openButton: meetingScene.summary,
+        saved: { summary: meetingScene.summary, detail: '' },
+        url: `${storyPath}/scenes/${meetingScene.publicId}`,
+    },
+];
+
+const editsAndCloseWays = edits.flatMap((edit) =>
+    closeWays.map((closeWay) => ({ ...edit, ...closeWay })),
+);
+
+const editsAndFields = edits.flatMap((edit) =>
+    fields.map((target) => ({ ...edit, ...target })),
+);
+
+function expectSavedValues({ heading, saved, ancestors }: EditTarget) {
+    expectFields(heading, saved);
+
+    if (ancestors === null) {
+        expect(dialog(heading)).not.toHaveAccessibleDescription();
+    } else {
+        expect(dialog(heading)).toHaveAccessibleDescription(ancestors);
+    }
+}
+
+function expectNoErrors(heading: string) {
+    for (const { label } of fields) {
+        expect(field(heading, label)).not.toHaveAttribute(
+            'aria-invalid',
+            'true',
+        );
+    }
+
+    expect(screen.queryByText(summaryError)).not.toBeInTheDocument();
+}
+
+async function replaceAllFields(user: User, heading: string, values: Values) {
+    for (const { label } of fields) {
+        await user.clear(field(heading, label));
+    }
+
+    await typeIntoAllFields(user, heading, values);
+}
+
+async function openDeleteDialog(
+    user: User,
+    { heading, deleteHeading }: EditTarget,
+) {
+    await user.click(button(heading, '削除'));
+    await expectOpenDialogs([heading, deleteHeading]);
+}
+
+describe('編集のモーダルを開く', () => {
+    test.each([...edits, ...editsWithoutDetail])(
+        '$target「$openButton」の概要を押すと、保存済みの値が入り、属する単位の概要が出る編集のモーダルだけが開く',
+        async (edit) => {
             const user = userEvent.setup();
             render(<StructureShow {...makeStructureShowProps()} />);
 
-            await user.click(screen.getByRole('button', { name: summary }));
-            await expectOpenDialogs([summary]);
+            await openForm(user, edit);
 
-            expect(dialog(summary)).toHaveAccessibleDescription(
-                [...ancestors, unit].join(' › '),
-            );
-            expect(
-                within(dialog(summary)).getByText(
-                    (_, element) => element?.textContent === detail,
-                ),
-            ).toBeVisible();
-            expect(
-                within(dialog(summary)).queryByRole('textbox'),
-            ).not.toBeInTheDocument();
+            expectSavedValues(edit);
         },
     );
 
-    test('別の単位を続けて開くと、押した単位の内容に変わる', async () => {
+    test('別の単位を続けて開くと、押した単位の値に変わり、前の入力とエラーは残らない', async () => {
+        const visits = controlRouterVisits();
         const user = userEvent.setup();
         render(<StructureShow {...makeStructureShowProps()} />);
 
-        for (const { unit, summary, ancestors } of [
-            details[2],
-            {
-                ...meetingScene,
-                unit: 'シーン',
-                ancestors: [arrivalLine.summary, entranceSequence.summary],
-            },
-            {
-                ...searchSequence,
-                unit: 'シークエンス',
-                ancestors: [mysteryLine.summary],
-            },
-            { ...lightLine, unit: 'ライン', ancestors: [] },
+        for (const edit of [
+            editScene,
+            editsWithoutDetail[2],
+            editSequence,
+            editsWithoutDetail[1],
+            editLine,
+            editsWithoutDetail[0],
         ]) {
-            await user.click(screen.getByRole('button', { name: summary }));
-            await expectOpenDialogs([summary]);
+            const { heading } = edit;
 
-            expect(dialog(summary)).toHaveAccessibleDescription(
-                [...ancestors, unit].join(' › '),
-            );
+            await openForm(user, edit);
+            expectSavedValues(edit);
+            expectNoErrors(heading);
 
-            await user.click(button(summary, '閉じる'));
+            await replaceAllFields(user, heading, {
+                summary: ' ',
+                detail: '書きかけ',
+            });
+            await user.click(button(heading, '保存'));
+            await visits.fail({ summary: summaryError });
+            expect(screen.getByText(summaryError)).toBeVisible();
+
+            await user.click(button(heading, 'キャンセル'));
+            await user.click(button(discardHeading, '保存せずに閉じる'));
             await expectOpenDialogs([]);
         }
     });
 
     test.each(
-        details.flatMap((detail) =>
-            detailCloseWays.map((closeWay) => ({ ...detail, ...closeWay })),
-        ),
+        edits.map((edit, index) => ({ ...edit, addition: units[index] })),
     )(
-        '$unit の詳細のモーダルは、$way を押すと閉じ、何も送信されない',
-        async ({ summary, close }) => {
+        '$target の編集のモーダルを閉じてから追加のモーダルを開くと、欄は空で、前の入力とエラーは残らない',
+        async ({ addition, ...edit }) => {
+            const { heading } = edit;
             const visits = controlRouterVisits();
             const user = userEvent.setup();
             render(<StructureShow {...makeStructureShowProps()} />);
 
-            await user.click(screen.getByRole('button', { name: summary }));
-            await expectOpenDialogs([summary]);
-            await close(user, summary);
+            await openForm(user, edit);
+            await replaceAllFields(user, heading, {
+                summary: ' ',
+                detail: '書きかけ',
+            });
+            await user.click(button(heading, '保存'));
+            await visits.fail({ summary: summaryError });
+            await user.click(button(heading, 'キャンセル'));
+            await user.click(button(discardHeading, '保存せずに閉じる'));
+            await expectOpenDialogs([]);
+            await openForm(user, addition);
+
+            expectFields(addition.heading, emptyValues);
+            expectNoErrors(addition.heading);
+        },
+    );
+});
+
+describe('編集のモーダルの送信', () => {
+    test.each([...edits, ...editsWithoutDetail])(
+        '$target「$openButton」は、入力した値が空白を削らずにそのまま、その単位の URL へ PUT で送られる',
+        async (edit) => {
+            const { heading, url } = edit;
+            const visits = controlRouterVisits();
+            const user = userEvent.setup();
+            render(<StructureShow {...makeStructureShowProps()} />);
+
+            await openForm(user, edit);
+            await replaceAllFields(user, heading, {
+                summary: '　 霧の夜 ',
+                detail: ' 一行目{Enter}{Enter}三行目　',
+            });
+            await user.click(button(heading, '保存'));
+
+            expect(visits.sent()).toEqual([
+                {
+                    url,
+                    method: 'put',
+                    data: {
+                        summary: '　 霧の夜 ',
+                        detail: ' 一行目\n\n三行目　',
+                    },
+                },
+            ]);
+        },
+    );
+
+    test.each(edits)(
+        '$target の「概要」で Enter を押すと 1 回送信される',
+        async (edit) => {
+            const { heading, saved, url } = edit;
+            const visits = controlRouterVisits();
+            const user = userEvent.setup();
+            render(<StructureShow {...makeStructureShowProps()} />);
+
+            await openForm(user, edit);
+            await user.type(field(heading, '概要'), 'と霧{Enter}');
+
+            expect(visits.sent()).toEqual([
+                {
+                    url,
+                    method: 'put',
+                    data: { ...saved, summary: `${saved.summary}と霧` },
+                },
+            ]);
+        },
+    );
+
+    test.each(edits)(
+        '$target の「詳細」で Enter を押すと改行が入り、送信されない',
+        async (edit) => {
+            const { heading, saved } = edit;
+            const visits = controlRouterVisits();
+            const user = userEvent.setup();
+            render(<StructureShow {...makeStructureShowProps()} />);
+
+            await openForm(user, edit);
+            await user.type(field(heading, '詳細'), '{Enter}続き');
+
+            expect(field(heading, '詳細')).toHaveValue(`${saved.detail}\n続き`);
+            expect(visits.sent()).toHaveLength(0);
+        },
+    );
+
+    const updated: Values = { summary: '霧の夜', detail: '書き直した詳細' };
+    const updatedLines = [
+        {
+            ...editLine,
+            lines: [{ ...arrivalLine, ...updated }, mysteryLine, lightLine],
+        },
+        {
+            ...editSequence,
+            lines: [
+                {
+                    ...arrivalLine,
+                    sequences: [{ ...entranceSequence, ...updated }],
+                },
+                mysteryLine,
+                lightLine,
+            ],
+        },
+        {
+            ...editScene,
+            lines: [
+                {
+                    ...arrivalLine,
+                    sequences: [
+                        {
+                            ...entranceSequence,
+                            scenes: [
+                                { ...arrivalScene, ...updated },
+                                meetingScene,
+                            ],
+                        },
+                    ],
+                },
+                mysteryLine,
+                lightLine,
+            ],
+        },
+    ];
+
+    test.each(updatedLines)(
+        '$target の保存に成功すると、モーダルが閉じて構成に戻り、未保存の確認は出ず、開き直すと保存した値になる',
+        async ({ lines, ...edit }) => {
+            const { heading } = edit;
+            const visits = controlRouterVisits();
+            const user = userEvent.setup();
+            const { rerender } = render(
+                <StructureShow {...makeStructureShowProps()} />,
+            );
+
+            await openForm(user, edit);
+            await replaceAllFields(user, heading, updated);
+            await user.click(button(heading, '保存'));
+            // Inertia は、新しい props を渡してから onSuccess を呼ぶ
+            rerender(<StructureShow {...makeStructureShowProps(lines)} />);
+            await visits.succeed();
+
+            await expectOpenDialogs([]);
+
+            await openForm(user, { heading, openButton: updated.summary });
+            expectFields(heading, updated);
+
+            await user.click(button(heading, 'キャンセル'));
+            await expectOpenDialogs([]);
+        },
+    );
+
+    test.each(editsAndFields)(
+        '$target の保存でサーバーが「$label」のエラーを返すと、モーダルは開いたままで、その欄にメッセージが付き、入力した値が残る',
+        async ({ key, label, error, ...edit }) => {
+            const { heading } = edit;
+            const visits = controlRouterVisits();
+            const user = userEvent.setup();
+            render(<StructureShow {...makeStructureShowProps()} />);
+            const values = { summary: ' 霧の夜 ', detail: ' 書いた詳細 ' };
+
+            await openForm(user, edit);
+            await replaceAllFields(user, heading, values);
+            await user.click(button(heading, '保存'));
+            await visits.fail({ [key]: error });
+
+            await expectOpenDialogs([heading]);
+            expect(screen.getByText(error)).toBeVisible();
+            expect(field(heading, label)).toHaveAttribute(
+                'aria-invalid',
+                'true',
+            );
+            expect(field(heading, label)).toHaveAccessibleDescription(error);
+
+            for (const other of fields.filter((f) => f.key !== key)) {
+                expect(field(heading, other.label)).not.toHaveAttribute(
+                    'aria-invalid',
+                    'true',
+                );
+            }
+
+            expectFields(heading, values);
+        },
+    );
+
+    test.each(edits)(
+        '$target の保存の送信中は、重ねて押しても送信は 1 回だけで、どの操作でもモーダルは閉じない',
+        async (edit) => {
+            const { heading } = edit;
+            const visits = controlRouterVisits();
+            const user = userEvent.setup();
+            render(<StructureShow {...makeStructureShowProps()} />);
+
+            await openForm(user, edit);
+            await user.type(field(heading, '概要'), 'と霧');
+            await user.click(button(heading, '保存'));
+            await user.click(button(heading, '保存'));
+            await user.type(field(heading, '概要'), '{Enter}');
+
+            for (const { close } of closeWays) {
+                await close(user, heading);
+
+                expect(openDialogHeadings()).toEqual([heading]);
+            }
+
+            expect(visits.sent()).toHaveLength(1);
+        },
+    );
+});
+
+describe('編集のモーダルの、未保存の入力があるときの確認', () => {
+    test.each(editsAndCloseWays)(
+        '$target の編集で未保存の入力があるまま $way を押すと、閉じずに確認が出る',
+        async ({ close, ...edit }) => {
+            const { heading } = edit;
+            const user = userEvent.setup();
+            render(<StructureShow {...makeStructureShowProps()} />);
+
+            await openForm(user, edit);
+            await user.type(field(heading, '概要'), '書きかけ');
+            await close(user, heading);
+
+            await expectOpenDialogs([heading, discardHeading]);
+        },
+    );
+
+    const changes = [
+        {
+            change: '書き足した',
+            edit: (user: User, element: HTMLElement) =>
+                user.type(element, '書きかけ'),
+        },
+        {
+            change: '末尾に空白を足した',
+            edit: (user: User, element: HTMLElement) => user.type(element, ' '),
+        },
+        {
+            change: '空にした',
+            edit: (user: User, element: HTMLElement) => user.clear(element),
+        },
+    ];
+
+    test.each(
+        editsAndFields.flatMap((editAndField) =>
+            changes.map(({ change, edit }) => ({
+                ...editAndField,
+                change,
+                edit,
+            })),
+        ),
+    )(
+        '$target の編集で「$label」だけを$changeときも、確認が出る',
+        async ({ label, edit, ...target }) => {
+            const { heading } = target;
+            const user = userEvent.setup();
+            render(<StructureShow {...makeStructureShowProps()} />);
+
+            await openForm(user, target);
+            await edit(user, field(heading, label));
+            await user.click(button(heading, 'キャンセル'));
+
+            await expectOpenDialogs([heading, discardHeading]);
+        },
+    );
+
+    test.each(editsAndCloseWays)(
+        '$target の編集で何も変えずに $way を押すと、確認は出ずに閉じる',
+        async ({ close, ...edit }) => {
+            const visits = controlRouterVisits();
+            const user = userEvent.setup();
+            render(<StructureShow {...makeStructureShowProps()} />);
+
+            await openForm(user, edit);
+            await close(user, edit.heading);
 
             await expectOpenDialogs([]);
             expect(visits.sent()).toHaveLength(0);
+        },
+    );
+
+    test.each([...edits, ...editsWithoutDetail])(
+        '$target「$openButton」の編集で、打ってから元の値に戻したら、確認は出ずに閉じる',
+        async (edit) => {
+            const { heading, saved } = edit;
+            const user = userEvent.setup();
+            render(<StructureShow {...makeStructureShowProps()} />);
+
+            await openForm(user, edit);
+            await typeIntoAllFields(user, heading, {
+                summary: 'あ{Backspace}',
+                detail: 'あ{Backspace}',
+            });
+            expectFields(heading, saved);
+            await user.click(button(heading, 'キャンセル'));
+
+            await expectOpenDialogs([]);
+        },
+    );
+
+    test.each(
+        edits.flatMap((edit) =>
+            stayWays.map((stayWay) => ({ ...edit, ...stayWay })),
+        ),
+    )(
+        '確認を $way で閉じると、$target の編集のモーダルに戻り、入力した値が残る',
+        async ({ stay, ...edit }) => {
+            const { heading } = edit;
+            const visits = controlRouterVisits();
+            const user = userEvent.setup();
+            render(<StructureShow {...makeStructureShowProps()} />);
+            const values = { summary: '途中の概要', detail: '途中の詳細' };
+
+            await openForm(user, edit);
+            await replaceAllFields(user, heading, values);
+            await user.click(button(heading, 'キャンセル'));
+            await expectOpenDialogs([heading, discardHeading]);
+            await stay(user);
+
+            await expectOpenDialogs([heading]);
+            expectFields(heading, values);
+            expect(visits.sent()).toHaveLength(0);
+        },
+    );
+
+    test.each(edits)(
+        '「保存せずに閉じる」を押すと、確認も $target の編集のモーダルも閉じ、何も送信されず、開き直すと保存済みの値になる',
+        async (edit) => {
+            const { heading } = edit;
+            const visits = controlRouterVisits();
+            const user = userEvent.setup();
+            render(<StructureShow {...makeStructureShowProps()} />);
+
+            await openForm(user, edit);
+            await replaceAllFields(user, heading, {
+                summary: '途中の概要',
+                detail: '途中の詳細',
+            });
+            await user.click(button(heading, 'キャンセル'));
+            await user.click(button(discardHeading, '保存せずに閉じる'));
+
+            await expectOpenDialogs([]);
+            expect(visits.sent()).toHaveLength(0);
+
+            await openForm(user, edit);
+            expectSavedValues(edit);
+        },
+    );
+});
+
+describe('単位の削除', () => {
+    const [firstBranch, emptyBranch] = branchedLine.sequences;
+
+    test.each([
+        {
+            ...editLine,
+            inside: '中にあるシークエンス1件とシーン2件も削除されます。',
+        },
+        {
+            ...editLine,
+            openButton: branchedLine.summary,
+            inside: '中にあるシークエンス3件とシーン3件も削除されます。',
+        },
+        {
+            ...editLine,
+            openButton: mysteryLine.summary,
+            inside: '中にあるシークエンス1件も削除されます。',
+        },
+        { ...editLine, openButton: lightLine.summary, inside: '' },
+        { ...editSequence, inside: '中にあるシーン2件も削除されます。' },
+        {
+            ...editSequence,
+            openButton: firstBranch.summary,
+            inside: '中にあるシーン2件も削除されます。',
+        },
+        { ...editSequence, openButton: emptyBranch.summary, inside: '' },
+        { ...editScene, inside: '' },
+    ])(
+        '$target「$openButton」の編集で「削除」を押すと、保存済みの概要と中の件数「$inside」が出る確認が開き、まだ何も送信されない',
+        async ({ inside, ...edit }) => {
+            const { heading, openButton, deleteHeading } = edit;
+            const visits = controlRouterVisits();
+            const user = userEvent.setup();
+            render(
+                <StructureShow
+                    {...makeStructureShowProps([
+                        arrivalLine,
+                        mysteryLine,
+                        lightLine,
+                        branchedLine,
+                    ])}
+                />,
+            );
+
+            await openForm(user, edit);
+            await user.type(field(heading, '概要'), '書きかけ');
+            await openDeleteDialog(user, edit);
+
+            expect(dialog(deleteHeading)).toHaveAccessibleDescription(
+                `「${openButton}」を削除します。${inside}削除すると元に戻せません。`,
+            );
+            expect(visits.sent()).toHaveLength(0);
+        },
+    );
+
+    // 確認の外を押したときの動きは、合意した振る舞いに無い
+    const cancelWays = closeWays.filter(({ close }) => close !== clickOutside);
+
+    test.each(
+        edits.flatMap((edit) =>
+            cancelWays.map((cancelWay) => ({ ...edit, ...cancelWay })),
+        ),
+    )(
+        '$target の削除の確認を $way で閉じると、編集のモーダルに戻り、入力した値が残る',
+        async ({ close, ...edit }) => {
+            const { heading, deleteHeading } = edit;
+            const visits = controlRouterVisits();
+            const user = userEvent.setup();
+            render(<StructureShow {...makeStructureShowProps()} />);
+            const values = { summary: '途中の概要', detail: '途中の詳細' };
+
+            await openForm(user, edit);
+            await replaceAllFields(user, heading, values);
+            await openDeleteDialog(user, edit);
+            await close(user, deleteHeading);
+
+            await expectOpenDialogs([heading]);
+            expectFields(heading, values);
+            expect(visits.sent()).toHaveLength(0);
+        },
+    );
+
+    const linesAfterDelete = [
+        { ...editLine, lines: [mysteryLine, lightLine] },
+        {
+            ...editSequence,
+            lines: [{ ...arrivalLine, sequences: [] }, mysteryLine, lightLine],
+        },
+        {
+            ...editScene,
+            lines: [
+                {
+                    ...arrivalLine,
+                    sequences: [
+                        { ...entranceSequence, scenes: [meetingScene] },
+                    ],
+                },
+                mysteryLine,
+                lightLine,
+            ],
+        },
+    ];
+
+    test.each(
+        linesAfterDelete.flatMap((edit) => [
+            { ...edit, state: '何も変えずに', text: '' },
+            { ...edit, state: '未保存の入力があるまま', text: '書きかけ' },
+        ]),
+    )(
+        '$target を$state「削除する」を押すと、その単位の URL へ DELETE が送られ、成功すると未保存の確認は出ずにすべて閉じる',
+        async ({ lines, text, ...edit }) => {
+            const { heading, openButton, deleteHeading, url } = edit;
+            const visits = controlRouterVisits();
+            const user = userEvent.setup();
+            const { rerender } = render(
+                <StructureShow {...makeStructureShowProps()} />,
+            );
+
+            await openForm(user, edit);
+
+            if (text !== '') {
+                await user.type(field(heading, '概要'), text);
+            }
+
+            await openDeleteDialog(user, edit);
+            await user.click(button(deleteHeading, '削除する'));
+
+            expect(
+                visits.sent().map((visit) => [visit.method, visit.url]),
+            ).toEqual([['delete', url]]);
+
+            // Inertia は、新しい props を渡してから onSuccess を呼ぶ
+            rerender(<StructureShow {...makeStructureShowProps(lines)} />);
+            await visits.succeed();
+
+            await expectOpenDialogs([]);
+            expect(
+                screen.queryByRole('button', { name: openButton }),
+            ).not.toBeInTheDocument();
+        },
+    );
+
+    test.each(edits)(
+        '$target の削除の送信中は、重ねて押しても送信は 1 回だけで、どの操作でも確認は閉じない',
+        async (edit) => {
+            const { heading, deleteHeading } = edit;
+            const visits = controlRouterVisits();
+            const user = userEvent.setup();
+            render(<StructureShow {...makeStructureShowProps()} />);
+
+            await openForm(user, edit);
+            await openDeleteDialog(user, edit);
+            await user.click(button(deleteHeading, '削除する'));
+            await user.click(button(deleteHeading, '削除する'));
+
+            for (const { close } of closeWays) {
+                await close(user, deleteHeading);
+
+                expect(openDialogHeadings().toSorted()).toEqual(
+                    [heading, deleteHeading].toSorted(),
+                );
+            }
+
+            expect(visits.sent()).toHaveLength(1);
         },
     );
 });
