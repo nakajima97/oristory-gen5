@@ -11,6 +11,8 @@ use App\Domain\RelationshipMap\PositionNotFoundException;
 use App\Domain\RelationshipMap\PresenceChangePublicIdGenerator;
 use App\Domain\RelationshipMap\PresenceChangeRepository;
 use App\Domain\RelationshipMap\PresenceChangeType;
+use App\Domain\RelationshipMap\PresenceTimeline;
+use App\Domain\RelationshipMap\TimelineRepository;
 use App\Domain\Story\StoryNotFoundException;
 use App\Domain\Story\StoryPolicy;
 use App\Domain\Story\StoryPublicId;
@@ -22,6 +24,7 @@ class RecordPresenceChangesInteractor implements RecordPresenceChangesUseCase
         private StoryRepository $stories,
         private StoryPolicy $policy,
         private CharacterRepository $characters,
+        private TimelineRepository $timelines,
         private PresenceChangeRepository $presenceChanges,
         private PresenceChangePublicIdGenerator $publicIdGenerator,
         private TransactionExecutor $transaction,
@@ -50,11 +53,12 @@ class RecordPresenceChangesInteractor implements RecordPresenceChangesUseCase
         $this->transaction->run(function () use ($story, $input, $characterPublicIds, $type): void {
             // 作品の行をロックするので、今の記録を読むより先に呼ぶ。後にすると、同時に記録したときに同じ人物の記録が重なる
             $this->stories->touch($story->id);
-            $timeline = $this->presenceChanges->findTimeline($story->id);
+            $timeline = $this->timelines->findByStoryId($story->id);
             $unit = $timeline->findUnit($input->position) ?? throw new PositionNotFoundException;
+            $presence = new PresenceTimeline($timeline, $this->presenceChanges->findByStoryId($story->id));
 
             foreach ($characterPublicIds as $characterPublicId) {
-                $plan = $timeline->planRecording($unit, $characterPublicId, $type);
+                $plan = $presence->planRecording($unit, $characterPublicId, $type);
 
                 if ($plan->changeToDelete !== null) {
                     $this->presenceChanges->delete($plan->changeToDelete->id);

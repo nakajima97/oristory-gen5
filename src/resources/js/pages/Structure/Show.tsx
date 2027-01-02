@@ -10,9 +10,9 @@ import {
     type StructureUnitTarget,
 } from '@/features/structure/presentational/StructureUnitFormDialog';
 import {
-    countLinePresenceChanges,
-    countSequencePresenceChanges,
-} from '@/features/structure/utils/count-presence-changes';
+    countLineChanges,
+    countSequenceChanges,
+} from '@/features/structure/utils/count-changes';
 import {
     findLine,
     findScene,
@@ -51,6 +51,7 @@ type Edit = {
         sequenceCount: number;
         sceneCount: number;
         presenceChangeCount: number;
+        relationshipChangeCount: number;
     };
 };
 
@@ -148,7 +149,7 @@ export default function StructureShow({
                     sequenceCount: line.sequences.length,
                     sceneCount: line.sequences.flatMap(({ scenes }) => scenes)
                         .length,
-                    presenceChangeCount: countLinePresenceChanges(line),
+                    ...countLineChanges(line),
                 },
             });
         }
@@ -176,7 +177,7 @@ export default function StructureShow({
                     url: destroySequence.url(params),
                     sequenceCount: 0,
                     sceneCount: sequence.scenes.length,
-                    presenceChangeCount: countSequencePresenceChanges(sequence),
+                    ...countSequenceChanges(sequence),
                 },
             });
         }
@@ -203,6 +204,7 @@ export default function StructureShow({
                     sequenceCount: 0,
                     sceneCount: 0,
                     presenceChangeCount: scene.presenceChangeCount,
+                    relationshipChangeCount: scene.relationshipChangeCount,
                 },
             });
         }
@@ -279,7 +281,9 @@ export default function StructureShow({
                 sequenceCount={edit?.deletion.sequenceCount ?? 0}
                 sceneCount={edit?.deletion.sceneCount ?? 0}
                 presenceChangeCount={edit?.deletion.presenceChangeCount ?? 0}
-                relationshipChangeCount={0}
+                relationshipChangeCount={
+                    edit?.deletion.relationshipChangeCount ?? 0
+                }
                 processing={deleteForm.processing}
                 onCancel={() => setConfirmingDelete(false)}
                 onConfirm={handleDelete}

@@ -6,6 +6,7 @@ use App\Domain\Motif\MotifNotFoundException;
 use App\Domain\Reference\ReferenceNotFoundException;
 use App\Domain\RelationshipMap\PositionNotFoundException;
 use App\Domain\RelationshipMap\PresenceChangeNotFoundException;
+use App\Domain\RelationshipMap\RelationshipChangeNotFoundException;
 use App\Domain\Story\StoryNotFoundException;
 use App\Domain\Structure\LineNotFoundException;
 use App\Domain\Structure\SceneNotFoundException;
@@ -89,5 +90,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->map(
             PresenceChangeNotFoundException::class,
             fn (PresenceChangeNotFoundException $e) => new NotFoundHttpException(previous: $e),
+        );
+
+        $exceptions->map(
+            RelationshipChangeNotFoundException::class,
+            fn (RelationshipChangeNotFoundException $e) => new NotFoundHttpException(previous: $e),
         );
     })->create();

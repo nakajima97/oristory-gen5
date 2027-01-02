@@ -44,8 +44,12 @@ use App\Application\Reference\UpdateReferenceInteractor;
 use App\Application\Reference\UpdateReferenceUseCase;
 use App\Application\RelationshipMap\DeletePresenceChangeInteractor;
 use App\Application\RelationshipMap\DeletePresenceChangeUseCase;
+use App\Application\RelationshipMap\DeleteRelationshipChangeInteractor;
+use App\Application\RelationshipMap\DeleteRelationshipChangeUseCase;
 use App\Application\RelationshipMap\RecordPresenceChangesInteractor;
 use App\Application\RelationshipMap\RecordPresenceChangesUseCase;
+use App\Application\RelationshipMap\RecordRelationshipChangeInteractor;
+use App\Application\RelationshipMap\RecordRelationshipChangeUseCase;
 use App\Application\RelationshipMap\ShowRelationshipMapInteractor;
 use App\Application\RelationshipMap\ShowRelationshipMapUseCase;
 use App\Application\Shared\TransactionExecutor;
@@ -109,6 +113,9 @@ use App\Domain\Reference\ReferencePublicIdGenerator;
 use App\Domain\Reference\ReferenceRepository;
 use App\Domain\RelationshipMap\PresenceChangePublicIdGenerator;
 use App\Domain\RelationshipMap\PresenceChangeRepository;
+use App\Domain\RelationshipMap\RelationshipChangePublicIdGenerator;
+use App\Domain\RelationshipMap\RelationshipChangeRepository;
+use App\Domain\RelationshipMap\TimelineRepository;
 use App\Domain\Story\StoryPublicIdGenerator;
 use App\Domain\Story\StoryRepository;
 use App\Domain\Structure\StructureRepository;
@@ -130,7 +137,10 @@ use App\Infrastructure\Reference\EloquentReferenceListQueryService;
 use App\Infrastructure\Reference\EloquentReferenceRepository;
 use App\Infrastructure\Reference\RandomReferencePublicIdGenerator;
 use App\Infrastructure\RelationshipMap\EloquentPresenceChangeRepository;
+use App\Infrastructure\RelationshipMap\EloquentRelationshipChangeRepository;
+use App\Infrastructure\RelationshipMap\EloquentTimelineRepository;
 use App\Infrastructure\RelationshipMap\RandomPresenceChangePublicIdGenerator;
+use App\Infrastructure\RelationshipMap\RandomRelationshipChangePublicIdGenerator;
 use App\Infrastructure\Shared\LaravelTransactionExecutor;
 use App\Infrastructure\Story\EloquentStoryListQueryService;
 use App\Infrastructure\Story\EloquentStoryRepository;
@@ -224,6 +234,11 @@ class AppServiceProvider extends ServiceProvider
         DeletePresenceChangeUseCase::class => DeletePresenceChangeInteractor::class,
         PresenceChangeRepository::class => EloquentPresenceChangeRepository::class,
         PresenceChangePublicIdGenerator::class => RandomPresenceChangePublicIdGenerator::class,
+        RecordRelationshipChangeUseCase::class => RecordRelationshipChangeInteractor::class,
+        DeleteRelationshipChangeUseCase::class => DeleteRelationshipChangeInteractor::class,
+        RelationshipChangeRepository::class => EloquentRelationshipChangeRepository::class,
+        RelationshipChangePublicIdGenerator::class => RandomRelationshipChangePublicIdGenerator::class,
+        TimelineRepository::class => EloquentTimelineRepository::class,
     ];
 
     /**

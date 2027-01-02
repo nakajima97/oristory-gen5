@@ -22,6 +22,8 @@ use App\Http\Controllers\Reference\ReferenceStoreController;
 use App\Http\Controllers\Reference\ReferenceUpdateController;
 use App\Http\Controllers\RelationshipMap\PresenceChangeDestroyController;
 use App\Http\Controllers\RelationshipMap\PresenceChangeStoreController;
+use App\Http\Controllers\RelationshipMap\RelationshipChangeDestroyController;
+use App\Http\Controllers\RelationshipMap\RelationshipChangeStoreController;
 use App\Http\Controllers\RelationshipMap\RelationshipMapShowController;
 use App\Http\Controllers\Story\StoryIndexController;
 use App\Http\Controllers\Story\StoryShowController;
@@ -97,4 +99,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/stories/{story}/relationship-map', RelationshipMapShowController::class)->name('stories.relationship-map.show');
     Route::post('/stories/{story}/presence-changes', PresenceChangeStoreController::class)->name('stories.presence-changes.store');
     Route::delete('/stories/{story}/presence-changes/{presenceChange}', PresenceChangeDestroyController::class)->name('stories.presence-changes.destroy');
+    Route::post('/stories/{story}/relationship-changes', RelationshipChangeStoreController::class)->name('stories.relationship-changes.store');
+    Route::delete('/stories/{story}/relationship-changes/{relationshipChange}', RelationshipChangeDestroyController::class)->name('stories.relationship-changes.destroy');
 });

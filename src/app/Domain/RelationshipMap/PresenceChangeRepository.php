@@ -4,7 +4,10 @@ namespace App\Domain\RelationshipMap;
 
 interface PresenceChangeRepository
 {
-    public function findTimeline(int $storyId): PresenceTimeline;
+    /**
+     * @return list<PresenceChange> 記録した順
+     */
+    public function findByStoryId(int $storyId): array;
 
     /**
      * 別の作品の記録は返さない

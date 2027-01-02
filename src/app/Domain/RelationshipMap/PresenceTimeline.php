@@ -9,52 +9,19 @@ use App\Domain\Character\CharacterPublicId;
  */
 readonly class PresenceTimeline
 {
-    public TimelineUnit $start;
-
-    /** @var list<TimelineUnit> 記録を適用する順 */
-    private array $units;
-
     /** @var array<string, list<PresenceChange>> キーが位置の値 */
     private array $changesByPosition;
 
     /**
-     * @param  list<TimelineUnit>  $lines  時系列の順
      * @param  list<PresenceChange>  $changes  記録した順
      */
-    public function __construct(public array $lines, array $changes)
+    public function __construct(private Timeline $timeline, array $changes)
     {
-        $this->start = new TimelineUnit(Position::start(), null, []);
-
-        $units = [$this->start];
-        foreach ($lines as $line) {
-            array_push($units, $line, ...$line->descendants());
-        }
-        $this->units = $units;
-
         $changesByPosition = [];
         foreach ($changes as $change) {
             $changesByPosition[$change->position->value][] = $change;
         }
         $this->changesByPosition = $changesByPosition;
-    }
-
-    /**
-     * 位置を指定しないときに選ぶ単位
-     */
-    public function defaultUnit(): TimelineUnit
-    {
-        return $this->lines[0] ?? $this->start;
-    }
-
-    public function findUnit(string $position): ?TimelineUnit
-    {
-        foreach ($this->units as $unit) {
-            if ($unit->position->value === $position) {
-                return $unit;
-            }
-        }
-
-        return null;
     }
 
     /**
@@ -72,10 +39,7 @@ readonly class PresenceTimeline
     {
         $changes = [];
 
-        foreach ($this->units as $earlier) {
-            if ($earlier->position->value === $unit->position->value) {
-                break;
-            }
+        foreach ($this->timeline->unitsBefore($unit) as $earlier) {
             array_push($changes, ...$this->changesAt($earlier));
         }
 
