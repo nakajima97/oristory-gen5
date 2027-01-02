@@ -1,6 +1,7 @@
 <?php
 
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Feature\RelationshipMap\RelationshipMapScenario;
 use Tests\Feature\Structure\StructureScenario;
 
 beforeEach(function () {
@@ -8,7 +9,7 @@ beforeEach(function () {
 });
 
 /**
- * 作品「星降る街の記録」の構成を、公開 ID だけの入れ子にする
+ * STORY_ID の作品の構成を、公開 ID だけの入れ子にする
  *
  * @return array<string, array<string, list<string>>>
  */
@@ -273,4 +274,69 @@ test('動かした後に追加した単位は、その親の中の最後に並�
     'シーンを同じシークエンスの最後へ動かす' => ['scene', StructureScenario::DOOR_SCENE_ID, StructureScenario::ARCHIVE_SEQUENCE_ID, StructureScenario::ARCHIVE_SEQUENCE_ID, StructureScenario::SECRET_SCENE_ID],
     'シーンを別のシークエンスの最後へ動かす' => ['scene', StructureScenario::DIARY_SCENE_ID, StructureScenario::ARCHIVE_SEQUENCE_ID, StructureScenario::SEQUENCE_ID, StructureScenario::SCENE_ID],
     'シーンを中が空のシークエンスへ動かす' => ['scene', StructureScenario::DIARY_SCENE_ID, StructureScenario::ARCHIVE_SEQUENCE_ID, StructureScenario::VOYAGE_SEQUENCE_ID, null],
+]);
+
+test('登場・退場の記録がある構成を動かしても、記録は変わらず、件数も単位と一緒に動き、相関図は新しい順番で求め直される', function (string $unit, string $target, ?string $parent, ?string $after, string $message, array $figures) {
+    $scenario = RelationshipMapScenario::create();
+    $changes = RelationshipMapScenario::changeRows();
+    $expected = structureTreeWithMoved(StructureScenario::tree(), $unit, $target, $parent, $after);
+
+    $this->actingAs($scenario->userA);
+    $response = StructureScenario::send($this, "{$unit}.move", target: $target, payload: structureMoveInput($unit, $parent, $after));
+
+    $response->assertRedirect(StructureScenario::structurePath());
+    $response->assertSessionHasNoErrors();
+    $response->assertInertiaFlash('toast.type', 'success');
+    $response->assertInertiaFlash('toast.message', $message);
+    expect(RelationshipMapScenario::changeRows())->toBe($changes);
+    expect(StructureScenario::tree())->toBe($expected);
+    StructureScenario::send($this, 'show')->assertInertia(fn (Assert $page) => $page
+        ->where('lines', $expected[StructureScenario::STORY_ID])
+    );
+
+    foreach ($figures as $position => $figure) {
+        expect(RelationshipMapScenario::figure($this, $position))->toMatchArray($figure);
+    }
+})->with([
+    'ライン「帰郷」を「旅立ち」のすぐ後ろへ' => [
+        'line', RelationshipMapScenario::HOMECOMING, null, RelationshipMapScenario::DEPARTURE, 'ラインを動かしました',
+        [
+            RelationshipMapScenario::HOMECOMING => [
+                'present' => ['桃太郎'],
+                'changes' => ['鬼 退場（効いていない）', '犬 退場（効いていない）'],
+            ],
+            RelationshipMapScenario::BATTLE => ['present' => ['桃太郎', '鬼']],
+        ],
+    ],
+    'シークエンス「決意する」を、ライン「鬼退治」の先頭へ' => [
+        'sequence', RelationshipMapScenario::DECISION, RelationshipMapScenario::BATTLE, null, 'シークエンスを動かしました',
+        [
+            RelationshipMapScenario::DEPARTURE => ['present' => ['桃太郎', 'おじいさん']],
+            RelationshipMapScenario::RUMOR => ['present' => ['桃太郎', 'おじいさん', '鬼']],
+            RelationshipMapScenario::DANGO => ['present' => ['桃太郎', '鬼']],
+            RelationshipMapScenario::BATTLE => ['present' => ['桃太郎', '鬼']],
+        ],
+    ],
+    'シーン「犬と別れる」を、シークエンス「決意する」の最後へ' => [
+        'scene', RelationshipMapScenario::PART_DOG, RelationshipMapScenario::DECISION, RelationshipMapScenario::DANGO, 'シーンを動かしました',
+        [
+            RelationshipMapScenario::PART_DOG => [
+                'present' => ['桃太郎'],
+                'changes' => ['犬 退場（効いていない）'],
+            ],
+            RelationshipMapScenario::COMPANIONS => ['present' => ['桃太郎', '犬']],
+            RelationshipMapScenario::BATTLE => ['present' => ['桃太郎', '犬', '鬼']],
+            RelationshipMapScenario::HOMECOMING => ['present' => ['桃太郎']],
+        ],
+    ],
+    // 合意した期待値の表に無い動かし方なので、相関図は確かめない
+    '3 段すべてに記録があるライン「旅立ち」を最後へ' => [
+        'line', RelationshipMapScenario::DEPARTURE, null, RelationshipMapScenario::HOMECOMING, 'ラインを動かしました', [],
+    ],
+    '自身と中のシーンに記録があるシークエンス「仲間」を、ライン「帰郷」へ' => [
+        'sequence', RelationshipMapScenario::COMPANIONS, RelationshipMapScenario::HOMECOMING, null, 'シークエンスを動かしました', [],
+    ],
+    '記録があるシーン「犬と出会う」を、同じシークエンスの最後へ' => [
+        'scene', RelationshipMapScenario::MEET_DOG, RelationshipMapScenario::COMPANIONS, RelationshipMapScenario::PART_DOG, 'シーンを動かしました', [],
+    ],
 ]);

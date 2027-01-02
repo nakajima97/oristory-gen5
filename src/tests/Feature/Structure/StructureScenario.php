@@ -254,7 +254,7 @@ final class StructureScenario
     }
 
     /**
-     * 全作品の構成を、作品の公開 ID ごとに、並び順どおりの入れ子にする
+     * 全作品の構成を、作品の公開 ID ごとに、並び順どおりの入れ子にする。作品ごとの中身は、構成ページの props の lines と同じ形
      *
      * @return array<string, list<array<string, mixed>>>
      */
@@ -263,9 +263,9 @@ final class StructureScenario
         $tree = [];
 
         foreach (DB::table('stories')->orderBy('id')->get() as $story) {
-            $tree[$story->public_id] = self::children('lines', 'story_id', $story->id, fn (stdClass $line): array => [
-                'sequences' => self::children('sequences', 'line_id', $line->id, fn (stdClass $sequence): array => [
-                    'scenes' => self::children('scenes', 'sequence_id', $sequence->id, fn (): array => []),
+            $tree[$story->public_id] = self::children('lines', 'story_id', $story->id, 'line_id', fn (stdClass $line): array => [
+                'sequences' => self::children('sequences', 'line_id', $line->id, 'sequence_id', fn (stdClass $sequence): array => [
+                    'scenes' => self::children('scenes', 'sequence_id', $sequence->id, 'scene_id', fn (): array => []),
                 ]),
             ]);
         }
@@ -274,10 +274,11 @@ final class StructureScenario
     }
 
     /**
+     * @param  string  $countColumn  登場・退場の記録から、この段の単位を指す列
      * @param  callable(stdClass): array<string, mixed>  $nested
      * @return list<array<string, mixed>>
      */
-    private static function children(string $table, string $parentColumn, int $parentId, callable $nested): array
+    private static function children(string $table, string $parentColumn, int $parentId, string $countColumn, callable $nested): array
     {
         return DB::table($table)
             ->where($parentColumn, $parentId)
@@ -289,6 +290,7 @@ final class StructureScenario
                 'publicId' => $row->public_id,
                 'summary' => $row->summary,
                 'detail' => $row->detail,
+                'presenceChangeCount' => DB::table('presence_changes')->where($countColumn, $row->id)->count(),
                 ...$nested($row),
             ])
             ->all();
