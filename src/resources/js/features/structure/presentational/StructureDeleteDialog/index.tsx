@@ -17,6 +17,8 @@ type Props = {
     sequenceCount: number;
     /** 一緒に削除されるシーンの件数 */
     sceneCount: number;
+    /** 一緒に消える登場・退場の記録の件数。中の単位の分も含む */
+    presenceChangeCount: number;
     processing: boolean;
     onCancel: () => void;
     onConfirm: () => void;
@@ -34,6 +36,7 @@ export function StructureDeleteDialog({
     summary,
     sequenceCount,
     sceneCount,
+    presenceChangeCount,
     processing,
     onCancel,
     onConfirm,
@@ -63,6 +66,12 @@ export function StructureDeleteDialog({
                         {contents !== '' && (
                             <strong className="font-medium text-foreground">
                                 中にある{contents}も削除されます。
+                            </strong>
+                        )}
+                        {presenceChangeCount > 0 && (
+                            <strong className="font-medium text-foreground">
+                                相関図に記録した登場・退場
+                                {presenceChangeCount}件も消えます。
                             </strong>
                         )}
                         削除すると元に戻せません。

@@ -42,6 +42,12 @@ use App\Application\Reference\ListReferencesUseCase;
 use App\Application\Reference\ReferenceListQueryService;
 use App\Application\Reference\UpdateReferenceInteractor;
 use App\Application\Reference\UpdateReferenceUseCase;
+use App\Application\RelationshipMap\DeletePresenceChangeInteractor;
+use App\Application\RelationshipMap\DeletePresenceChangeUseCase;
+use App\Application\RelationshipMap\RecordPresenceChangesInteractor;
+use App\Application\RelationshipMap\RecordPresenceChangesUseCase;
+use App\Application\RelationshipMap\ShowRelationshipMapInteractor;
+use App\Application\RelationshipMap\ShowRelationshipMapUseCase;
 use App\Application\Shared\TransactionExecutor;
 use App\Application\Story\CreateStoryInteractor;
 use App\Application\Story\CreateStoryUseCase;
@@ -101,6 +107,8 @@ use App\Domain\Motif\MotifPublicIdGenerator;
 use App\Domain\Motif\MotifRepository;
 use App\Domain\Reference\ReferencePublicIdGenerator;
 use App\Domain\Reference\ReferenceRepository;
+use App\Domain\RelationshipMap\PresenceChangePublicIdGenerator;
+use App\Domain\RelationshipMap\PresenceChangeRepository;
 use App\Domain\Story\StoryPublicIdGenerator;
 use App\Domain\Story\StoryRepository;
 use App\Domain\Structure\StructureRepository;
@@ -121,6 +129,8 @@ use App\Infrastructure\Motif\RandomMotifPublicIdGenerator;
 use App\Infrastructure\Reference\EloquentReferenceListQueryService;
 use App\Infrastructure\Reference\EloquentReferenceRepository;
 use App\Infrastructure\Reference\RandomReferencePublicIdGenerator;
+use App\Infrastructure\RelationshipMap\EloquentPresenceChangeRepository;
+use App\Infrastructure\RelationshipMap\RandomPresenceChangePublicIdGenerator;
 use App\Infrastructure\Shared\LaravelTransactionExecutor;
 use App\Infrastructure\Story\EloquentStoryListQueryService;
 use App\Infrastructure\Story\EloquentStoryRepository;
@@ -209,6 +219,11 @@ class AppServiceProvider extends ServiceProvider
         StructureQueryService::class => EloquentStructureQueryService::class,
         StructureRepository::class => EloquentStructureRepository::class,
         StructureUnitPublicIdGenerator::class => RandomStructureUnitPublicIdGenerator::class,
+        ShowRelationshipMapUseCase::class => ShowRelationshipMapInteractor::class,
+        RecordPresenceChangesUseCase::class => RecordPresenceChangesInteractor::class,
+        DeletePresenceChangeUseCase::class => DeletePresenceChangeInteractor::class,
+        PresenceChangeRepository::class => EloquentPresenceChangeRepository::class,
+        PresenceChangePublicIdGenerator::class => RandomPresenceChangePublicIdGenerator::class,
     ];
 
     /**

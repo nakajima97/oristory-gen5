@@ -8,5 +8,6 @@ readonly class SceneOutput
         public string $publicId,
         public string $summary,
         public ?string $detail,
+        public int $presenceChangeCount,
     ) {}
 }

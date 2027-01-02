@@ -392,6 +392,7 @@ describe('追加のモーダルの送信', () => {
                             publicId: 'L1sLb5YwK8vMd3XqTf6Rz',
                             summary: '霧の夜',
                             detail: '書いた詳細',
+                            presenceChangeCount: 0,
                             sequences: [],
                         },
                     ])}
@@ -1150,6 +1151,72 @@ describe('単位の削除', () => {
                 `「${openButton}」を削除します。${inside}削除すると元に戻せません。`,
             );
             expect(visits.sent()).toHaveLength(0);
+        },
+    );
+
+    const countedScene = { ...arrivalScene, presenceChangeCount: 4 };
+    const countedSequence = {
+        ...entranceSequence,
+        presenceChangeCount: 2,
+        scenes: [countedScene, { ...meetingScene, presenceChangeCount: 8 }],
+    };
+    const countedLine = {
+        ...arrivalLine,
+        presenceChangeCount: 1,
+        sequences: [
+            countedSequence,
+            {
+                ...emptyBranch,
+                presenceChangeCount: 16,
+            },
+        ],
+    };
+
+    test.each([
+        {
+            ...editLine,
+            inside: '中にあるシークエンス2件とシーン2件も削除されます。相関図に記録した登場・退場31件も消えます。',
+        },
+        {
+            ...editSequence,
+            inside: '中にあるシーン2件も削除されます。相関図に記録した登場・退場14件も消えます。',
+        },
+        {
+            ...editScene,
+            inside: '相関図に記録した登場・退場4件も消えます。',
+        },
+        {
+            ...editLine,
+            openButton: mysteryLine.summary,
+            inside: '中にあるシークエンス1件も削除されます。相関図に記録した登場・退場3件も消えます。',
+        },
+        { ...editLine, openButton: lightLine.summary, inside: '' },
+    ])(
+        '$target「$openButton」の削除の確認に、その単位と中の単位すべての登場・退場の件数の合計「$inside」が出る',
+        async ({ inside, ...edit }) => {
+            const { openButton, deleteHeading } = edit;
+            const user = userEvent.setup();
+            render(
+                <StructureShow
+                    {...makeStructureShowProps([
+                        countedLine,
+                        {
+                            ...mysteryLine,
+                            sequences: [
+                                { ...searchSequence, presenceChangeCount: 3 },
+                            ],
+                        },
+                        lightLine,
+                    ])}
+                />,
+            );
+
+            await openForm(user, edit);
+            await openDeleteDialog(user, edit);
+
+            expect(dialog(deleteHeading)).toHaveAccessibleDescription(
+                `「${openButton}」を削除します。${inside}削除すると元に戻せません。`,
+            );
         },
     );
 

@@ -91,11 +91,13 @@ export type InertiaAppPage = {
 /**
  * 本物の Inertia の router と App でページを開き、通信だけを差し替える。
  * 履歴には 1 つ前のページ（/previous）があり、ブラウザの「戻る」で戻れる。
- * GET の移動先は、URL だけを表示する仮のページになる。
+ * GET の移動先は、linkedPages にクエリまで一致する URL があればそのページ、なければ URL だけを表示する仮のページになる。
+ * linkedPages は、どれも最初に開くページと同じコンポーネントで描画する。
  */
 export async function openInertiaPage(
     page: ServerPage,
     component: ResolvedComponent,
+    linkedPages: ServerPage[] = [],
 ): Promise<InertiaAppPage> {
     const sent: SentRequest[] = [];
     const pending: ((response: HttpResponse) => void)[] = [];
@@ -106,7 +108,13 @@ export async function openInertiaPage(
     components.set(page.component, component);
     http.setClient({
         request: ({ url, method, data }) => {
-            const path = new URL(url, window.location.origin).pathname;
+            const { pathname: path, search } = new URL(
+                url,
+                window.location.origin,
+            );
+            const linkedPage = linkedPages.find(
+                (linked) => linked.url === path + search,
+            );
 
             sent.push({ url: path, method: method.toLowerCase(), data });
 
@@ -115,7 +123,9 @@ export async function openInertiaPage(
             }
 
             return Promise.resolve(
-                toResponse(path === page.url ? page : otherPage(path)),
+                toResponse(
+                    linkedPage ?? (path === page.url ? page : otherPage(path)),
+                ),
             );
         },
     });

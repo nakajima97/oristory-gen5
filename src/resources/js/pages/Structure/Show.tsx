@@ -10,6 +10,10 @@ import {
     type StructureUnitTarget,
 } from '@/features/structure/presentational/StructureUnitFormDialog';
 import {
+    countLinePresenceChanges,
+    countSequencePresenceChanges,
+} from '@/features/structure/utils/count-presence-changes';
+import {
     findLine,
     findScene,
     findSequence,
@@ -42,7 +46,12 @@ type Edit = {
     target: Extract<StructureUnitTarget, { action: 'edit' }>;
     url: string;
     saved: FormValues;
-    deletion: { url: string; sequenceCount: number; sceneCount: number };
+    deletion: {
+        url: string;
+        sequenceCount: number;
+        sceneCount: number;
+        presenceChangeCount: number;
+    };
 };
 
 const emptyFormData: FormValues = { summary: '', detail: '' };
@@ -139,6 +148,7 @@ export default function StructureShow({
                     sequenceCount: line.sequences.length,
                     sceneCount: line.sequences.flatMap(({ scenes }) => scenes)
                         .length,
+                    presenceChangeCount: countLinePresenceChanges(line),
                 },
             });
         }
@@ -166,6 +176,7 @@ export default function StructureShow({
                     url: destroySequence.url(params),
                     sequenceCount: 0,
                     sceneCount: sequence.scenes.length,
+                    presenceChangeCount: countSequencePresenceChanges(sequence),
                 },
             });
         }
@@ -191,6 +202,7 @@ export default function StructureShow({
                     url: destroyScene.url(params),
                     sequenceCount: 0,
                     sceneCount: 0,
+                    presenceChangeCount: scene.presenceChangeCount,
                 },
             });
         }
@@ -266,6 +278,7 @@ export default function StructureShow({
                 summary={edit?.saved.summary ?? ''}
                 sequenceCount={edit?.deletion.sequenceCount ?? 0}
                 sceneCount={edit?.deletion.sceneCount ?? 0}
+                presenceChangeCount={edit?.deletion.presenceChangeCount ?? 0}
                 processing={deleteForm.processing}
                 onCancel={() => setConfirmingDelete(false)}
                 onConfirm={handleDelete}

@@ -14,6 +14,8 @@ class LineData extends Data
         public string $summary,
         /** 未記入なら null */
         public ?string $detail,
+        /** このラインに記録した登場・退場の件数。中の単位の分は含まない */
+        public int $presenceChangeCount,
         public array $sequences,
     ) {}
 }

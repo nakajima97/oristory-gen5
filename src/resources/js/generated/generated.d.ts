@@ -107,6 +107,60 @@ publicId: string,
 title: string,
 };
 }
+namespace RelationshipMap {
+export type PresenceChangeData = {
+publicId: string,
+characterName: string,
+type: App.Data.RelationshipMap.PresenceChangeTypeData,
+isEffective: boolean,
+overriddenBy: App.Data.RelationshipMap.RelationshipMapPositionData | null,
+};
+export type PresenceChangeTypeData = 'entrance' | 'exit';
+export type PresentCharacterData = {
+publicId: string,
+name: string,
+enteredHere: boolean,
+};
+export type RelationshipMapCharacterData = {
+publicId: string,
+name: string,
+};
+export type RelationshipMapLineData = {
+publicId: string,
+summary: string,
+presenceChangeCount: number,
+sequences: App.Data.RelationshipMap.RelationshipMapSequenceData[],
+};
+export type RelationshipMapPositionData = {
+position: string,
+summary: string | null,
+};
+export type RelationshipMapSceneData = {
+publicId: string,
+summary: string,
+presenceChangeCount: number,
+};
+export type RelationshipMapSequenceData = {
+publicId: string,
+summary: string,
+presenceChangeCount: number,
+scenes: App.Data.RelationshipMap.RelationshipMapSceneData[],
+};
+export type RelationshipMapShowPageData = {
+story: App.Data.RelationshipMap.RelationshipMapStoryData,
+lines: App.Data.RelationshipMap.RelationshipMapLineData[],
+startPresenceChangeCount: number,
+selected: App.Data.RelationshipMap.RelationshipMapPositionData,
+presentCharacters: App.Data.RelationshipMap.PresentCharacterData[],
+absentCharacters: App.Data.RelationshipMap.RelationshipMapCharacterData[],
+exitedCharacters: App.Data.RelationshipMap.RelationshipMapCharacterData[],
+presenceChanges: App.Data.RelationshipMap.PresenceChangeData[],
+};
+export type RelationshipMapStoryData = {
+publicId: string,
+title: string,
+};
+}
 namespace Story {
 export type StoryDetailData = {
 publicId: string,
@@ -130,17 +184,20 @@ export type LineData = {
 publicId: string,
 summary: string,
 detail: string | null,
+presenceChangeCount: number,
 sequences: App.Data.Structure.SequenceData[],
 };
 export type SceneData = {
 publicId: string,
 summary: string,
 detail: string | null,
+presenceChangeCount: number,
 };
 export type SequenceData = {
 publicId: string,
 summary: string,
 detail: string | null,
+presenceChangeCount: number,
 scenes: App.Data.Structure.SceneData[],
 };
 export type StructureShowPageData = {
