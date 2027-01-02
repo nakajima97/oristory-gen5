@@ -108,6 +108,38 @@ erDiagram
     timestamp created_at "nullable"
     timestamp updated_at "nullable"
   }
+  lines {
+    bigint id PK
+    char public_id UK "21文字, ascii / ascii_bin"
+    bigint story_id FK "stories.id, ON DELETE CASCADE"
+    string summary
+    text detail "nullable"
+    int sort_order "unsigned"
+    timestamp created_at "nullable"
+    timestamp updated_at "nullable"
+  }
+  sequences {
+    bigint id PK
+    char public_id UK "21文字, ascii / ascii_bin"
+    bigint story_id FK "line_id と組で lines を参照"
+    bigint line_id FK "(line_id, story_id) → lines (id, story_id), ON DELETE CASCADE"
+    string summary
+    text detail "nullable"
+    int sort_order "unsigned"
+    timestamp created_at "nullable"
+    timestamp updated_at "nullable"
+  }
+  scenes {
+    bigint id PK
+    char public_id UK "21文字, ascii / ascii_bin"
+    bigint story_id FK "stories.id, ON DELETE CASCADE。sequence_id と組で sequences も参照"
+    bigint sequence_id FK "(sequence_id, story_id) → sequences (id, story_id), ON DELETE CASCADE"
+    string summary
+    text detail "nullable"
+    int sort_order "unsigned"
+    timestamp created_at "nullable"
+    timestamp updated_at "nullable"
+  }
 
   users |o--o{ sessions : "has"
   users ||--o{ stories : "owns"
@@ -118,6 +150,10 @@ erDiagram
   stories ||--o{ characters : "has"
   stories ||--o{ terms : "has"
   stories ||--o{ references : "has"
+  stories ||--o{ lines : "has"
+  stories ||--o{ scenes : "has"
+  lines ||--o{ sequences : "has"
+  sequences ||--o{ scenes : "has"
 ```
 
 - `sessions.user_id` は外部キー制約を持たない論理的な参照。
@@ -131,6 +167,9 @@ erDiagram
 - `characters` は作品の登場人物で、1 作品に複数の行を持てる。`name` は名前で、ほかの 9 項目（`age_and_appearance` 〜 `memo`）は未記入なら `null`。同じ作品に同じ名前の登場人物がいてもよい。`public_id` は `stories.public_id` と同じく、URL とブラウザに渡すデータで登場人物を指すためのランダムな値。作品を削除すると、その登場人物も削除される。
 - `terms` は作品の用語で、1 作品に複数の行を持てる。`name` は名前、`reading` は読み、`description` は説明で、読みと説明は未記入なら `null`。同じ作品に同じ名前の用語があってもよい。`public_id` は `stories.public_id` と同じく、URL とブラウザに渡すデータで用語を指すためのランダムな値。作品を削除すると、その用語も削除される。
 - `references` は作品の参考文献で、1 作品に複数の行を持てる。`title` はタイトル、`author` は著者、`source` は出典（出版社・掲載紙・日付・ページ・URL など、資料を見つけ直すための情報）、`memo` はメモで、タイトル以外は未記入なら `null`。同じ作品に同じタイトルの参考文献があってもよい。`public_id` は `stories.public_id` と同じく、URL とブラウザに渡すデータで参考文献を指すためのランダムな値。作品を削除すると、その参考文献も削除される。`references` は MySQL の予約語なので、手書きの SQL ではバッククォートで囲む。
+- `lines`・`sequences`・`scenes` は作品の構成（ライン・シークエンス・シーン）。シークエンスは必ず 1 つのラインに、シーンは必ず 1 つのシークエンスに属する。`summary` は概要、`detail` は詳細で、詳細が未記入なら `null`。同じ概要のものがあってもよい。`public_id` は `stories.public_id` と同じく、ブラウザに渡すデータで指すためのランダムな値。作品・ライン・シークエンスを削除すると、その中のものも削除される。
+- `lines`・`sequences`・`scenes` の `sort_order` は、同じ親の中での時系列の順番。並べ替えの途中で番号が重なるので、ユニーク制約は付けない。インデックスは `lines (story_id, sort_order)`・`sequences (line_id, sort_order)`・`scenes (sequence_id, sort_order)`。
+- `sequences` と `scenes` は、親の `id` と `story_id` を組で参照するので、別の作品の親にはつなげられない。参照される側の `lines` と `sequences` には `(id, story_id)` のユニーク制約がある。`lines` は MySQL の予約語なので、手書きの SQL ではバッククォートで囲む。
 
 ## フレームワーク管理テーブル
 

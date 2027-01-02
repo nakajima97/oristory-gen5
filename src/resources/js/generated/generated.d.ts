@@ -125,6 +125,33 @@ export type StoryShowPageData = {
 story: App.Data.Story.StoryDetailData,
 };
 }
+namespace Structure {
+export type LineData = {
+publicId: string,
+summary: string,
+detail: string | null,
+sequences: App.Data.Structure.SequenceData[],
+};
+export type SceneData = {
+publicId: string,
+summary: string,
+detail: string | null,
+};
+export type SequenceData = {
+publicId: string,
+summary: string,
+detail: string | null,
+scenes: App.Data.Structure.SceneData[],
+};
+export type StructureShowPageData = {
+story: App.Data.Structure.StructureStoryData,
+lines: App.Data.Structure.LineData[],
+};
+export type StructureStoryData = {
+publicId: string,
+title: string,
+};
+}
 namespace Term {
 export type TermData = {
 publicId: string,

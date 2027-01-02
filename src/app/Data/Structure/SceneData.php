@@ -1,0 +1,15 @@
+<?php
+
+namespace App\Data\Structure;
+
+use Spatie\LaravelData\Data;
+
+class SceneData extends Data
+{
+    public function __construct(
+        public string $publicId,
+        public string $summary,
+        /** 未記入なら null */
+        public ?string $detail,
+    ) {}
+}
