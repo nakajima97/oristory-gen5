@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import { StoryDetailPage } from '.';
 
 const meta = {
@@ -66,6 +66,11 @@ export const Default: Story = {
             canvas.getByRole('link', { name: '作品一覧に戻る' }),
         ).toHaveAttribute('href', args.storiesHref);
         await expect(canvas.queryByRole('navigation')).not.toBeInTheDocument();
+
+        await userEvent.click(
+            canvas.getByRole('button', { name: 'タイトルを編集' }),
+        );
+        await expect(args.onEditTitle).toHaveBeenCalledTimes(1);
     },
 };
 
