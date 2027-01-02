@@ -236,6 +236,31 @@ function shownRelationships(canvas: Canvas) {
         });
 }
 
+/** 図の枠。図が収まらなければ、この中で横にスクロールする */
+function figureFrame(canvas: Canvas) {
+    const frame: HTMLElement | null = canvas
+        .getByRole('list', { name: '登場している人物' })
+        .closest('.overflow-x-auto');
+
+    if (!frame) {
+        throw new Error('図の枠が無い');
+    }
+
+    return frame;
+}
+
+/** 図の人物全体の、左端と右端 */
+function charactersExtent(canvas: Canvas) {
+    const rects = within(canvas.getByRole('list', { name: '登場している人物' }))
+        .getAllByRole('button')
+        .map((button) => button.getBoundingClientRect());
+
+    return {
+        left: Math.min(...rects.map(({ left }) => left)),
+        right: Math.max(...rects.map(({ right }) => right)),
+    };
+}
+
 /** この位置に記録した変化。説明があれば、変化の後に続ける */
 function shownChanges(canvas: Canvas) {
     return within(canvas.getByRole('list', { name: 'この位置に記録した変化' }))
@@ -1048,4 +1073,53 @@ export const WideScreen: Story = {
 export const WideScreenWithRelationships: Story = {
     args: RelationshipChangedAndEnded.args,
     globals: { viewport: { value: 'wide' } },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+        const frame = figureFrame(canvas);
+
+        await expectStoryNavPosition(canvasElement);
+        await expect(shownCharacters(canvas)).toHaveLength(
+            args.presentCharacters.length,
+        );
+        await expect(shownRelationships(canvas)).toHaveLength(
+            args.relationships.length,
+        );
+        await expectFullWidth(canvasElement, frame);
+
+        const { left, right } = charactersExtent(canvas);
+        const { left: frameLeft, right: frameRight } =
+            frame.getBoundingClientRect();
+
+        await expect(
+            Math.abs(left - frameLeft - (frameRight - right)),
+        ).toBeLessThanOrEqual(1);
+
+        const { width } = canvasElement.style;
+        canvasElement.style.width = '1200px';
+
+        try {
+            const narrowed = charactersExtent(canvas);
+
+            await expect(frame.getBoundingClientRect().width).toBeLessThan(
+                frameRight - frameLeft,
+            );
+            await expect(narrowed.right - narrowed.left).toBeCloseTo(
+                right - left,
+                0,
+            );
+        } finally {
+            canvasElement.style.width = width;
+        }
+
+        for (const text of [
+            canvas.getByText('太い線は、この位置で変わった関係です'),
+            canvas.getByText(/^この位置で終わった関係/),
+            canvas.getByText(/^登場していない人物の関係/),
+            canvas.getByRole('list', { name: 'この位置に記録した変化' }),
+        ]) {
+            await expectReadableWidth(text);
+        }
+
+        await expectNoPageOverflow(canvasElement);
+    },
 };
