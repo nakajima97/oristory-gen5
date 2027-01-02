@@ -758,3 +758,8 @@ export const NothingToMove: Story = {
         }
     },
 };
+
+export const WideScreen: Story = {
+    args: Many.args,
+    globals: { viewport: { value: 'wide' } },
+};

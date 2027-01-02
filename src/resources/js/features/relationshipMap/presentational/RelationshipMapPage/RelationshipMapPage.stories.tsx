@@ -616,3 +616,8 @@ export const Processing: Story = {
         }
     },
 };
+
+export const WideScreen: Story = {
+    args: ManyAndLong.args,
+    globals: { viewport: { value: 'wide' } },
+};

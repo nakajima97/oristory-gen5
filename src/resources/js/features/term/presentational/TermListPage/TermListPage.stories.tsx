@@ -209,3 +209,8 @@ export const Many: Story = {
         await expect(within(list).getAllByRole('listitem')).toHaveLength(30);
     },
 };
+
+export const WideScreen: Story = {
+    args: Default.args,
+    globals: { viewport: { value: 'wide' } },
+};

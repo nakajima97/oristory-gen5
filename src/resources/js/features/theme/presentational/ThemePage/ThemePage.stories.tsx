@@ -174,3 +174,8 @@ export const Processing: Story = {
         await expect(args.onSubmit).not.toHaveBeenCalled();
     },
 };
+
+export const WideScreen: Story = {
+    args: filled,
+    globals: { viewport: { value: 'wide' } },
+};
